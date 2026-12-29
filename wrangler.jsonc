@@ -1,0 +1,11 @@
+// RLR · Avatar en avatar.capitaltorreon.com — Ricardo López Reyero
+// Publica la carpeta web/ tal cual (sin servidor). El dominio lo crea Cloudflare solo en el primer despliegue.
+// Desplegar desde la raíz: env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx -y wrangler@latest deploy
+{
+  "name": "avatar",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./web", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "avatar.capitaltorreon.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

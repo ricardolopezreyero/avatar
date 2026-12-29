@@ -1,0 +1,41 @@
+<!-- RLR · Avatar — Ricardo López Reyero -->
+# Créditos y licencias
+
+| Pieza | Origen | Licencia | Dónde queda |
+|---|---|---|---|
+| Cuerpo, esqueleto, piel, ojos, pelo, cejas, pestañas, dientes y ropa de los avatares | **MakeHuman** (paquete `makehuman-data` 1.1.1 del archivo de Ubuntu), <http://www.makehumancommunity.org> | **CC0** (los assets y lo que se exporta con ellos) | dentro de `web/modelos/*.glb`, modificado por la fábrica |
+| Herramienta que arma el cuerpo | **MPFB 2**, <https://github.com/makehumancommunity/mpfb2> | GPLv3 (sólo se ejecuta al construir; no se copia ningún archivo suyo al repositorio) | no se redistribuye |
+| Movimientos «de pie» y «caminar» | **Microsoft Rocketbox Avatar Library**, <https://github.com/microsoft/Microsoft-Rocketbox>, Copyright (c) 2020 Microsoft | **MIT** | `fabrica/clips/*.glb` (personajes de Isla descomprimidos) y los clips dentro de `web/modelos/*.glb` |
+| Motor 3D | **three.js** r188, <https://threejs.org> | MIT (`web/lib/three/LICENSE`) | `web/lib/three/` |
+| Blender como módulo de Python (`bpy`) | <https://www.blender.org> | GPL (sólo se ejecuta al construir) | no se redistribuye |
+
+Hechos aquí por código: texturas de iris, relieve fino de piel, tinte de pelo y de ropa, maquillaje, el conjunto interior del
+cuerpo base, los gestos y la página.
+
+Ningún avatar parte de fotos ni de una persona real.
+
+## Texto de la licencia MIT de Rocketbox (debe acompañar a las copias)
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

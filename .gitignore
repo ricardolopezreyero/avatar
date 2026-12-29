@@ -1,0 +1,9 @@
+# RLR · Avatar
+.DS_Store
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.blend
+*.blend1
+__pycache__/
