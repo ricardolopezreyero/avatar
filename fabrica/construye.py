@@ -23,10 +23,11 @@ import bpy
 import bmesh            # (después de bpy: en Blender-como-módulo lo registra bpy)
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mpfb_entorno as E      # noqa: E402
+import anatomia as A          # noqa: E402
 import recetas as R           # noqa: E402
 import texturas as T          # noqa: E402
 
@@ -605,11 +606,16 @@ def prenda_interior(cuerpo, dirtex, rec):
     z_ap, x_ap = float(z[i]), float(abs(x[i]))
     d_banda = np.minimum(z - (z_ap - 0.075), (z_ap + 0.055 - 0.030 * atras) - z)
     x_t = x_ap * (1 - 0.10 * np.clip((z - z_ap) / 0.20, 0, 1))
-    d_tirante = np.minimum(0.016 - np.abs(np.abs(x) - x_t), z - z_ap)
+    rig = cuerpo.find_armature()                        # el tirante cruza el hombro y ahí acaba: no sube por el cuello
+    z_cuello = float((rig.matrix_world @ rig.data.bones["neck_01"].head_local).z) + 0.02
+    d_tirante = np.minimum(np.minimum(0.016 - np.abs(np.abs(x) - x_t), z - z_ap), z_cuello - z)
     d = np.maximum(d_calzon, np.maximum(d_banda, d_tirante))
     d[es_brazo] = -1.0
     w = np.clip(0.5 + d / 0.12, 0, 1).astype(np.float32)   # 0.5 = la orilla; rampa ancha para que interpole recto
     alfa = mascara_uv(cuerpo, w, 1024, 0)
+    # la máscara sale con rendijas entre triángulos: se cierran y se suaviza un pelo, para que la orilla no salga dentada
+    alfa = np.asarray(Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+                      .filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255.0
     rng = np.random.default_rng(31)
     tejido = 1.0 + (rng.random((1024, 1024)).astype(np.float32) - 0.5) * 0.10
     im = np.empty((1024, 1024, 4), np.float32)
@@ -617,6 +623,18 @@ def prenda_interior(cuerpo, dirtex, rec):
     im[..., 3] = alfa
     ruta = os.path.join(dirtex, rec["nombre"] + "_interior.png")
     Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8), "RGBA").save(ruta)
+    # La misma prenda se pinta también en la piel que tapa (7 mm adentro de la orilla, para que no asome): así el archivo
+    # no trae textura de cuerpo desnudo aunque alguien le quite la malla de la prenda o la vuelva transparente.
+    rp = os.path.join(dirtex, rec["nombre"] + "_piel.png")
+    piel = np.asarray(Image.open(rp).convert("RGB"), np.float32) / 255.0
+    # se cierra otra vez, más ancho, para que la pintura cruce también las costuras del mapa
+    cerrada = Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(9))
+    a = np.asarray(cerrada.resize(piel.shape[1::-1], Image.BILINEAR), np.float32) / 255.0
+    a = np.clip((a - 0.54) / 0.04, 0, 1)[..., None]
+    Image.fromarray((np.clip(piel * (1 - a) + im[..., :3].mean(axis=(0, 1)) * a, 0, 1) * 255).astype(np.uint8), "RGB").save(rp)
+    for img in bpy.data.images:
+        if img.filepath and os.path.abspath(bpy.path.abspath(img.filepath)) == os.path.abspath(rp):
+            img.reload()
     prenda = cuerpo.copy()
     prenda.data = cuerpo.data.copy()
     bpy.context.scene.collection.objects.link(prenda)
@@ -1072,6 +1090,10 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     med["hitos"] = {k: [round(float(x) * s + (-zmin if i == 2 else 0), 4) for i, x in enumerate(v)]
                     for k, v in h.items() if isinstance(v, np.ndarray)}
 
+    # ── auditoría anatómica: el esqueleto contra las proporciones reales (ver anatomia.py) ──
+    med["anatomia"] = A.audita(rig, med, bpy.data.objects["cuerpo"])
+    dice(A.texto(med["anatomia"]))
+
     # ── animación ──
     if clips:
         dur, fps = retarget(rig, clips, rec["estatura"])
@@ -1103,7 +1125,7 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(dirtrabajo, sal + ".blend")))
     dice("blend guardado;", tris, "triángulos,", med["huesos"], "huesos")
     if glb:
-        exporta(glb, {k: med[k] for k in ("nombre", "sexo", "cara", "cuerpo", "en_pose", "triangulos", "huesos", "blendshapes", "receta")
+        exporta(glb, {k: med[k] for k in ("nombre", "sexo", "cara", "cuerpo", "anatomia", "en_pose", "triangulos", "huesos", "blendshapes", "receta")
                       if k in med} | {"clips": med.get("clips", {})})
     return med
 

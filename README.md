@@ -10,6 +10,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 | Los modelos que se ven | `web/modelos/<nombre>.glb` (con ropa) y `<nombre>_base.glb` (cuerpo base) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
+| La auditoría del esqueleto | [`fabrica/anatomia.py`](fabrica/anatomia.py) |
 | Licencias | [`CREDITOS.md`](CREDITOS.md) |
 | Reglas | [`CLAUDE.md`](CLAUDE.md) |
 
@@ -20,13 +21,40 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 | Receta anterior (`mujer`, como llegó de Isla) | ![antes](docs/img/01-receta-anterior.jpg) |
 | Receta nueva (`ella`) | ![ahora](docs/img/02-ella-01.jpg) |
 | Cuerpo base de `ella` | ![cuerpo base](docs/img/03-ella-01-cuerpo-base.jpg) |
-| El estudio en el navegador | ![estudio](docs/img/04-estudio-web.jpg) |
+| El estudio en el navegador, con la vista de esqueleto | ![estudio](docs/img/04-estudio-web.jpg) |
+| Brazos, antes y después de la auditoría | ![brazos](docs/img/05-brazos-antes-y-ahora.jpg) |
 
 **Lo que ya hay:** una mujer sintética (`ella`) con cara proporcionada, ropa, cuerpo base, seis gestos, parpadeo, y dos
 movimientos (de pie y caminar). El estudio gira, acerca y cambia de atuendo con un botón.
 
 **Lo que todavía no:** no se ve como una fotografía. La base humana gratuita (MakeHuman) llega a «videojuego bueno»: el pelo
 es un casco de tarjetas, la piel es plana y la sonrisa es rígida. Ver «Siguientes pasos».
+
+## De adentro hacia afuera
+
+El avatar se revisa empezando por los huesos. En cada construcción, `fabrica/anatomia.py` mide el esqueleto y contesta:
+
+1. **Proporciones:** ¿cada hueso mide lo que mide en una persona real? Compara 13 medidas (altura de ojos, mentón, codo,
+   cadera, muñeca, punta de los dedos, rodilla y tobillo; largo de antebrazo, mano, muslo y pierna; brazos en cruz)
+   contra las fracciones de la estatura de Drillis y Contini (1966), como las reproduce Winter, *Biomechanics and Motor
+   Control of Human Movement*.
+2. **Simetría:** ¿izquierda y derecha miden lo mismo?
+3. **Encaje:** ¿cada articulación queda dentro de la piel, con carne alrededor por los ocho lados?
+
+La primera vez que corrió encontró que **los brazos salían cortos**: la muñeca 5.5 cm arriba de su lugar y la punta de los
+dedos 7.4 cm. Corregidos en la receta (huesos del brazo, antebrazo y mano), hoy `ella` da 13 de 13 medidas dentro de lo
+normal, simetría exacta y 16 de 16 articulaciones dentro de la piel. El resultado viaja dentro del GLB y el estudio lo
+enseña en «Por dentro».
+
+Por eso la receta va en capas, en este orden: **1. huesos** (largos), **2. músculo**, **3. grasa**, **4. piel y facciones**.
+
+Lo que esto **no** es: no hay músculos ni grasa modelados como piezas aparte. Músculo y grasa son deslizadores que le dan
+forma a la piel. Modelar los 600 músculos uno por uno no cambiaría lo que se ve en pantalla; lo que hoy limita la calidad
+está en la superficie (pelo, piel, ojos, boca). Si más adelante se quiere que la carne se mueva al doblar una articulación,
+el paso es agregar formas correctivas por articulación, no anatomía completa.
+
+Pendiente de esta parte: cotejar la tabla de referencia contra el libro (se transcribió de memoria), y usar una tabla
+aparte para mujer y para hombre.
 
 ## Verlo en tu computadora
 
@@ -72,7 +100,8 @@ La receta anterior los llevaba hasta 1.45 y por eso la cara salía deformada.
 ### El cuerpo base
 
 `--base` construye a la misma persona sin el atuendo y con un conjunto interior deportivo que es parte del modelo
-(`prenda_interior` en `construye.py`). No existe una versión desnuda: ni malla ni textura.
+(`prenda_interior` en `construye.py`). No existe una versión desnuda: la prenda va también pintada en la piel que tapa,
+así que quitar su malla no descubre nada.
 
 ## Siguientes pasos
 

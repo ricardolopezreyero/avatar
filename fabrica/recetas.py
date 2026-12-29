@@ -116,19 +116,26 @@ NEUTRA = dict(MUJER, nombre="neutra", estatura=1.72, detalles=[], rasgo=None,
 ELLA = dict(MUJER, nombre="ella", edad_aparente=27, estatura=1.73,
     macro=dict(gender=0.0, age=0.5, muscle=0.55, weight=0.42, proportions=0.95, height=0.60, cupsize=0.55,
                firmness=0.80, race=dict(caucasian=0.70, asian=0.20, african=0.10)),
+    # De adentro hacia afuera: primero los huesos, luego músculo, luego grasa y al final lo que se ve.
     detalles=[
-        ("head-oval", 0.50), ("head-fat-decr", 0.25),
-        *par("cheek-bones-incr", 0.35), *par("cheek-volume-decr", 0.20),
-        ("chin-width-decr", 0.25), ("chin-bones-decr", 0.20),
-        *par("eye-scale-incr", 0.30), *par("eye-corner1-up", 0.25), *par("eye-bag-decr", 0.50),
+        # ── 1. HUESOS · largos que pide la auditoría (anatomia.py). Sin los tres primeros, los brazos salían 7 cm cortos ──
+        ("measure-upperarm-length-incr", 0.38), ("measure-lowerarm-length-incr", 0.28), *par("hand-scale-incr", 0.25),
+        ("measure-upperleg-height-incr", 0.15), ("measure-lowerleg-height-incr", 0.15),
+        # cráneo y huesos de la cara
+        ("head-oval", 0.50), *par("cheek-bones-incr", 0.35), ("chin-width-decr", 0.25), ("chin-bones-decr", 0.20),
+        ("nose-hump-decr", 0.20), ("nose-width2-decr", 0.25), ("nose-width3-decr", 0.20),
+        # ── 2. MÚSCULO (el tono general va en macro.muscle) ──
+        ("stomach-tone-incr", 0.60), ("neck-scale-horiz-decr", 0.30),
+        # ── 3. GRASA (la general va en macro.weight) ──
+        ("head-fat-decr", 0.25), *par("cheek-volume-decr", 0.20), ("buttocks-volume-incr", 0.20),
+        # ── 4. PIEL Y FACCIONES · partes blandas: ojos, punta de la nariz, labios ──
+        *par("eye-scale-incr", 0.30), *par("eye-corner1-up", 0.25), *par("eye-bag-decr", 0.50), *par("eye-height2-decr", 0.20),
         ("eyebrows-angle-up", 0.20),
-        ("nose-width2-decr", 0.25), ("nose-width3-decr", 0.20), ("nose-point-up", 0.15), ("nose-volume-decr", 0.15),
-        ("nose-hump-decr", 0.20), ("nose-flaring-decr", 0.20),
+        ("nose-point-up", 0.15), ("nose-volume-decr", 0.15), ("nose-flaring-decr", 0.20),
         ("mouth-upperlip-volume-incr", 0.10), ("mouth-cupidsbow-incr", 0.30), ("mouth-angles-up", 0.25),
         ("mouth-scale-horiz-incr", 0.10), ("mouth-trans-backward", 0.40), ("mouth-scale-depth-decr", 0.30),
-        ("mouth-lowerlip-volume-decr", 0.25), *par("eye-height2-decr", 0.20),
-        ("neck-scale-horiz-decr", 0.30), ("stomach-tone-incr", 0.60), ("buttocks-volume-incr", 0.20),
-        ("measure-upperleg-height-incr", 0.15), ("measure-lowerleg-height-incr", 0.15),
+        ("mouth-lowerlip-volume-decr", 0.25),
+        # asimetría leve: ninguna cara real es un espejo
         ("asym-eye-2-l", 0.08), ("asym-mouth-1-r", 0.08), ("asym-nose-2-l", 0.06),
     ],
     piel=dict(mhmat=("skins", "young_caucasian_female", "young_caucasian_female.mhmat"),
