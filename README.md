@@ -6,7 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
-| La página (estudio 3D) | [`web/index.html`](web/index.html) es la portada con la **V2** (visor en `web/una/`); [`web/v1/`](web/v1/index.html) es la **V1**, con la que se empezó. three.js r188, sin compilar |
+| La página (estudio 3D) | [`web/index.html`](web/index.html) es la portada con la **V3** y su ropero (datos en `web/tres/`); [`web/v2/`](web/v2/index.html) es la **V2** (visor común en `web/una/`); [`web/v1/`](web/v1/index.html) es la **V1**, con la que se empezó. three.js r188, sin compilar |
 | Los modelos que se ven | `web/modelos/<nombre>.glb` (con ropa) y `<nombre>_base.glb` (cuerpo base) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
@@ -152,7 +152,7 @@ env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx -y wrangler@latest depl
 
 `wrangler.jsonc` pide el dominio propio `avatar.capitaltorreon.com`; Cloudflare crea el DNS y el certificado solo, igual que con Isla.
 
-Antes de publicar, `web/una/datos/` debe tener el modelo de la V2: no viene en el repositorio (ver `.gitignore`) y sin él la portada sale vacía.
+Antes de publicar, `web/tres/datos/` debe tener el modelo de la V3 y `web/una/datos/` el de la V2: no vienen en el repositorio (ver `.gitignore`) y sin ellos la página sale vacía.
 
 ## Fabricar un avatar
 
@@ -208,3 +208,10 @@ La persona es original: no copia a nadie real. El cuerpo base siempre lleva su c
 6. **Tu propio avatar:** crear el avatar de una persona a partir de sus fotos, con su permiso.
 
 <!-- RLR · Ricardo López Reyero -->
+
+### V3: cara de una referencia digital y ropero
+
+1. `fabrica/web/ajusta_cara.py` mide 468 puntos en las fotos de referencia (persona inventada, no real) y calcula cuánto mover cada punto del molde; `moldea.py` lo aplica.
+2. `fabrica/web/texturas.py` y `deportivo.py` preparan la piel. El cuerpo base siempre lleva conjunto deportivo.
+3. `fabrica/web/tres.py` arma todo: cara, cuerpo, pelo (`ondas.py`) y la ropa (`ropero.py`), cortada con código a la medida del cuerpo.
+4. `web/tres/persona.js` tiene los colores, las telas y la lista de conjuntos. Para agregar uno: la prenda en `tres.py` y su renglón en `persona.js`.

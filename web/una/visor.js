@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as M from './materiales.js';
-const _RLR = 'Ricardo López Reyero', Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), base = Q.get('base') || new URL('datos/', import.meta.url).href;
+const _RLR = 'Ricardo López Reyero', Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), P = globalThis.PERSONA || {}, base = Q.get('base') || P.datos || new URL('datos/', import.meta.url).href;
 
 const R = new THREE.WebGLRenderer({ canvas: $('lienzo'), antialias: true, preserveDrawingBuffer: Q.has('foto') });
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = .98; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
@@ -17,9 +17,9 @@ function estudio() {
   caja('#fff4e8', 9, [-3.6, 3.4, 4], [2.6, 3.2, .05]); caja('#e9f1ff', 2.6, [4.6, 2, 2.6], [2, 3.6, .05]); caja('#ffffff', 6, [2.8, 3.6, -4.2], [1.6, 2.6, .05]); caja('#ffffff', 3, [0, 6, 0], [3, .05, 3]);
   const g = new THREE.PMREMGenerator(R), t = g.fromScene(s, .015).texture; g.dispose(); return t;
 }
-E.environment = estudio(); E.environmentIntensity = .78;
+E.environment = estudio(); E.environmentIntensity = P.luz?.ambiente ?? .78;
 const luz = (c, i, p, sombra) => { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); l.target.position.set(0, 1.1, 0); E.add(l, l.target); if (sombra) { l.castShadow = true; l.shadow.mapSize.set(4096, 4096); Object.assign(l.shadow.camera, { left: -.75, right: .75, top: 1.05, bottom: -1.25, near: 1, far: 9 }); l.shadow.bias = -.00025; l.shadow.normalBias = .003; l.shadow.radius = 5; } return l; };
-const principal = luz('#fff1e2', 2.5, [-2.1, 3.3, 3.6], true); luz('#dfeaff', .55, [3.4, 1.8, 2.6]); luz('#ffffff', 1.7, [2, 2.7, -3.4], true).shadow.mapSize.set(2048, 2048);
+const LZ = P.luz || {}, principal = luz('#fff1e2', LZ.principal ?? 2.5, [-2.1, 3.3, 3.6], true); luz('#dfeaff', LZ.relleno ?? .55, [3.4, 1.8, 2.6]); luz('#ffffff', 1.7, [2, 2.7, -3.4], true).shadow.mapSize.set(2048, 2048);
 
 /** Fondo de papel continuo: el piso se funde con la pared. */
 E.background = new THREE.Color('#cfd3d6');
@@ -46,22 +46,30 @@ function mide() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false);
 
 async function arranca() {
   const [g, cc, cn, cr, bc, bn, br, iris, esc, dc, dn, pe, ce, ps, mi, shn, sha, son, soa, pu, te] = await Promise.all([new GLTFLoader().loadAsync(base + 'una.glb').then(x => (avance(), x)), T('cara_c', 1), T('cara_n'), T('cara_r'), T('cuerpo_c', 1), T('cuerpo_n'), T('cuerpo_r'), T('iris', 1), T('esclera', 1), T('dientes_c', 1), T('dientes_n'), T('pelo'), T('cejas'), T('pestanas'), T('micro_n', 0, 1), T('shirt_n'), T('shirt_ao'), T('short_n'), T('short_ao'), T('punto_n', 0, 1), T('tela_n', 0, 1)]);
-  const cara = M.piel({ c: cc, n: cn, r: cr }, mi, { k: 'c', rep: 26, micro: .12, sat: .72, tono: [1.15, 1.15, 1.17] }), cuerpo = M.piel({ c: bc, n: bn, r: br }, mi, { k: 'b', rep: 70, micro: .06, n: .6, sat: .70, tono: [1.13, 1.13, 1.15] }), oj = M.ojo(esc, iris), pelo = M.pelo(pe), COLOR_CEJA = { k: 'j', raiz: [.045, .026, .014], punta: [.075, .044, .024], corte: .22, br: .15 };
+  const escote = new THREE.Vector2(9, 9);  // desde qué altura la ropa deja ver piel en vez del conjunto deportivo
+  const cara = M.piel({ c: cc, n: cn, r: cr }, mi, { k: 'c', rep: 26, micro: .12, sat: .72, tono: [1.15, 1.15, 1.17], escote, ...P.cara }), cuerpo = M.piel({ c: bc, n: bn, r: br }, mi, { k: 'b', rep: 70, micro: .06, n: .6, sat: .70, tono: [1.13, 1.13, 1.15], escote, ...P.cuerpo }), oj = M.ojo(esc, iris, P.ojo), pelo = M.pelo(pe, P.pelo), COLOR_CEJA = { k: 'j', raiz: [.045, .026, .014], punta: [.075, .044, .024], corte: .22, br: .15, ...P.ceja };
   const mats = { piel_cara: cara, cartilago: cara, piel_cuerpo: cuerpo, gym_cuerpo: cuerpo, gym_cuello: cara, ojo_i: oj, ojo_d: oj, pelo0: pelo, pelo1: pelo,
     cejas: M.pelo(ce, COLOR_CEJA), pestanas: M.pestanas(ps),
     dientes: new THREE.MeshPhysicalMaterial({ map: dc, normalMap: dn, normalScale: new THREE.Vector2(1, -1), roughness: .3 }),
     sombra_ojo: M.sombraOjo(),
     lagrimal: new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .16, roughness: .04, depthWrite: false }),
     camisa: M.tela(shn, sha, pu, '#dcdcd8', { k: 'a', rep: 46, fino: .35 }), short: M.tela(son, soa, te, '#1c2a44', { k: 's', rep: 60, fino: .5 }) };
+  for (const [n, o] of Object.entries(P.telas || {})) mats[n] = M.tejido(te, o);
   if (Q.has('prueba')) { const q = Q.get('prueba'); if (q.includes('n')) cuerpo.normalMap = null; if (q.includes('m')) cuerpo.map = null; }
   g.scene.traverse(o => { if (!o.isMesh) return; const n = o.parent && mats[o.parent.name] ? o.parent.name : o.name; o.material = mats[n] || o.material; o.castShadow = !/ojo|lagri|pest|dient|cartil/.test(n); o.receiveShadow = !/sombra|lagri/.test(n); if (n === 'pestanas') o.renderOrder = 3; if (n === 'lagrimal' || n === 'sombra_ojo') o.renderOrder = 2; o.frustumCulled = false; });
-  for (const [n, t, m] of [['pelo0', pe], ['pelo1', pe], ['cejas', ce, COLOR_CEJA]]) {  // segunda pasada: las puntas finas del pelo, transparentes
+  for (const [n, t, m] of [['pelo0', pe, P.pelo], ['pelo1', pe, P.pelo], ['cejas', ce, COLOR_CEJA]]) {  // segunda pasada: las puntas finas del pelo, transparentes
     const o = g.scene.getObjectByName(n), f = new THREE.Mesh(o.geometry, M.pelo(t, { ...(m || {}), orilla: true, k: (m?.k || '') + 'o' })); f.renderOrder = 5; f.frustumCulled = false; f.receiveShadow = true; o.add(f); o.customDepthMaterial = M.sombraPelo(t); o.userData.sinSombra = n === 'pelo0';
   }
   g.scene.traverse(o => { if (o.userData.sinSombra) o.castShadow = false; });
   E.add(g.scene); globalThis.RLR = { E, cam, ctl, R, mats, vista, principal, THREE };
+  if (P.prendas) {  // persona con ropero: un botón por conjunto
+    const todas = new Set(P.prendas.flatMap(q => q.piezas)), botones = P.prendas.map(q => { const b = document.createElement('button'); b.textContent = q.nombre; b.onclick = () => viste(q); $('ropero').append(b); return b; });
+    const viste = q => { escote.set(...(q.escote || [9, 9])); for (const n of todas) g.scene.getObjectByName(n).visible = q.piezas.includes(n); botones.forEach((b, i) => b.setAttribute('aria-pressed', P.prendas[i] === q)); };
+    viste(P.prendas.find(q => q.id === Q.get('ropa')) || P.prendas[0]);
+  } else {
   const viste = gym => { for (const [n, v] of [['camisa', !gym], ['short', !gym], ['gym_cuerpo', gym], ['gym_cuello', gym]]) g.scene.getObjectByName(n).visible = v; $('ropa').textContent = gym ? 'Camiseta' : 'Gimnasio'; };
   let gym = Q.get('ropa') === 'gym'; viste(gym); $('ropa').onclick = () => viste(gym = !gym);
+  }
   if (Q.has('v')) actual = Q.get('v'); if (Q.get('sin')) for (const n of Q.get('sin').split(',')) { const o = E.getObjectByName(n); if (o) o.visible = false; }
   mide(); if (Q.has('c')) { const [x, y, z, d, a] = Q.get('c').split(',').map(Number), r = a * Math.PI / 180; ctl.minDistance = .05; ctl.target.set(x, y, z); cam.position.set(x + Math.sin(r) * d, y, z + Math.cos(r) * d); ctl.update(); }  // cámara de taller para revisar de cerca
   addEventListener('resize', mide); $('carga').style.opacity = 0; setTimeout(() => $('carga').remove(), 500);

@@ -21,25 +21,25 @@ const luzPiel = [`#include <lights_physical_pars_fragment>`, THREE.ShaderChunk.l
 
 export function piel(t, micro, o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map: t.c, normalMap: t.n, roughnessMap: t.r, normalScale: new THREE.Vector2(o.n ?? 1, -(o.n ?? 1)), roughness: 1, metalness: 0, specularIntensity: 1, sheen: .18, sheenRoughness: .55, sheenColor: new THREE.Color(1, .82, .74) });
-  return injerta(m, 'piel' + (o.k || ''), { tMicro: { value: micro }, uMicro: { value: o.micro ?? .35 }, uRep: { value: o.rep ?? 60 }, uSuave: { value: .6 }, uTono: { value: new THREE.Color(...(o.tono || [1, 1, 1])) }, uSat: { value: o.sat ?? 1 }, uBrillo: { value: o.brillo ?? 0 } }, [
-    ['#include <common>', '#include <common>\nuniform sampler2D tMicro; uniform float uMicro, uRep, uSuave, uSat, uBrillo; uniform vec3 uTono;'], luzPiel,
-    ['#include <map_fragment>', '#include <map_fragment>\n float gr = dot( diffuseColor.rgb, vec3( .3, .59, .11 ) ); diffuseColor.rgb = mix( vec3( gr ), diffuseColor.rgb, uSat ) * uTono;'],
+  return injerta(m, 'piel' + (o.k || ''), { tMicro: { value: micro }, uMicro: { value: o.micro ?? .35 }, uRep: { value: o.rep ?? 60 }, uSuave: { value: .6 }, uTono: { value: new THREE.Color(...(o.tono || [1, 1, 1])) }, uSat: { value: o.sat ?? 1 }, uBrillo: { value: o.brillo ?? 0 }, uEscote: { value: o.escote || new THREE.Vector2(9, 9) }, uPielBase: { value: new THREE.Color(o.base || '#b78b71') } }, [
+    ['#include <common>', '#include <common>\nuniform sampler2D tMicro; uniform float uMicro, uRep, uSuave, uSat, uBrillo; uniform vec3 uTono, uPielBase; uniform vec2 uEscote; varying vec3 vCuerpo;'], luzPiel,
+    ['#include <map_fragment>', '#include <map_fragment>\n float esc = smoothstep( -.004, .004, vCuerpo.y - ( vCuerpo.z > .0 ? uEscote.x : uEscote.y ) ) * step( vCuerpo.y, 1.49 ); diffuseColor.rgb = mix( diffuseColor.rgb, uPielBase, esc * smoothstep( -.22, -.13, diffuseColor.b - diffuseColor.r * .92 ) );\n float gr = dot( diffuseColor.rgb, vec3( .3, .59, .11 ) ); diffuseColor.rgb = mix( vec3( gr ), diffuseColor.rgb, uSat ) * uTono;'],
     ['#include <normal_fragment_maps>', `vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2. - 1.; vec2 mi = texture2D( tMicro, vNormalMapUv * uRep ).xy * 2. - 1.; mapN.xy = ( mapN.xy + mi * uMicro ) * normalScale; normal = normalize( tbn * mapN );`],
     ['#include <roughnessmap_fragment>', `float roughnessFactor = clamp( texture2D( roughnessMap, vRoughnessMapUv ).g + uBrillo, .18, .95 );`],
-  ]);
+  ], [['#include <common>', '#include <common>\nvarying vec3 vCuerpo;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vCuerpo = position;']]);
 }
 
 /** Ojo: esclera + iris hundido bajo la córnea (se corre con la mirada) + brillo húmedo. */
-export function ojo(esclera, iris) {
+export function ojo(esclera, iris, o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map: esclera, roughness: .06, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, specularIntensity: 1 });
-  return injerta(m, 'ojo', { tIris: { value: iris }, uIris: { value: .150 }, uLuzIris: { value: 2.6 }, uBlanco: { value: 1.12 } }, [
-    ['#include <common>', '#include <common>\nuniform sampler2D tIris; uniform float uIris, uLuzIris, uBlanco; varying vec3 vMundoT, vMundoB;'],
+  return injerta(m, 'ojo', { tIris: { value: iris }, uIris: { value: o.iris ?? .150 }, uLuzIris: { value: o.luz ?? 2.6 }, uBlanco: { value: o.blanco ?? 1.12 }, uTinte: { value: new THREE.Color(...(o.tinte || [1, 1, 1])) } }, [
+    ['#include <common>', '#include <common>\nuniform sampler2D tIris; uniform float uIris, uLuzIris, uBlanco; uniform vec3 uTinte; varying vec3 vMundoT, vMundoB;'],
     ['#include <map_fragment>', `
       vec2 c = vMapUv - .5; float r = length( c );
       vec3 esc = texture2D( map, vMapUv ).rgb * uBlanco; float ge = dot( esc, vec3( .333 ) ); esc = mix( vec3( ge ), esc, .55 );
       vec3 V = normalize( vViewPosition ); vec2 corre = vec2( dot( V, normalize( vMundoT ) ), dot( V, normalize( vMundoB ) ) );
       float hondo = .028 * smoothstep( uIris, 0., r ); vec2 q = ( c - corre * hondo ) / uIris; float ri = length( q );
-      vec3 ir = texture2D( tIris, q * .455 + .5 ).rgb * uLuzIris; ir *= mix( 1., .22, smoothstep( .78, 1.0, ri ) );
+      vec3 ir = texture2D( tIris, q * .455 + .5 ).rgb * uLuzIris * uTinte; ir *= mix( 1., .22, smoothstep( .78, 1.0, ri ) );
       float borde = smoothstep( uIris * 1.07, uIris * .90, r ); diffuseColor.rgb = mix( esc, ir, borde );`],
   ], [['#include <common>', '#include <common>\nvarying vec3 vMundoT, vMundoB; attribute vec4 tangent;'], ['#include <begin_vertex>', `#include <begin_vertex>\n vMundoT = normalMatrix * tangent.xyz; vMundoB = normalMatrix * cross( normal, tangent.xyz ) * tangent.w;`]]);
 }
@@ -55,13 +55,15 @@ export function pelo(atlas, o = {}) {
       diffuseColor.a = at.r;`],
     ['#include <alphatest_fragment>', o.orilla ? 'if ( diffuseColor.a < .04 || diffuseColor.a >= uCorte ) discard; diffuseColor.a = min( 1., diffuseColor.a / uCorte );' : 'if ( diffuseColor.a < uCorte ) discard; diffuseColor.a = 1.;'],
     ['#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directSpecular +=', `
-      vec3 T = normalize( vHebra ); vec3 H = normalize( directLight.direction + geometryViewDir ); float corrido = ( hSem - .5 ) * .22;
+      vec3 T = normalize( vHebra + vec3( 0., 1e-4, 0. ) ); vec3 H = normalize( directLight.direction + geometryViewDir ); float corrido = ( hSem - .5 ) * .22;
       vec3 T1 = normalize( T + geometryNormal * ( corrido - .10 ) ), T2 = normalize( T + geometryNormal * ( corrido + .16 ) );
       float s1 = pow( sqrt( max( 0., 1. - pow2( dot( T1, H ) ) ) ), 170. ), s2 = pow( sqrt( max( 0., 1. - pow2( dot( T2, H ) ) ) ), 38. ); float paso = smoothstep( -.25, .45, dot( geometryNormal, directLight.direction ) );
       reflectedLight.directDiffuse += directLight.color * paso * uBr * ( s1 * .022 + s2 * .42 * material.diffuseColor );
       reflectedLight.directSpecular += .0 *`).replace('vec3 irradiance = dotNL * directLight.color;', 'dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + .35 ) / 1.35 ); vec3 irradiance = dotNL * directLight.color;').replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = 0.; ')],
+    ['#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if ( ! ( dot( normal, normal ) > .5 ) ) normal = normalize( vViewPosition );'],
+    ['#include <opaque_fragment>', 'if ( ! ( dot( outgoingLight, outgoingLight ) < 3. ) ) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>'],
     ['void main() {', 'float hSem = .5;\nvoid main() {\n hSem = texture2D( tPelo, vU ).b;'],
-  ], [['#include <common>', '#include <common>\nvarying vec2 vU; varying vec3 vHebra; attribute vec4 tangent;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vU = uv; vHebra = normalMatrix * cross( normal, tangent.xyz );']]);
+  ], [['#include <common>', '#include <common>\nvarying vec2 vU; varying vec3 vHebra; attribute vec4 tangent;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vU = uv; vHebra = normalMatrix * cross( normal, tangent.xyz ); if ( dot( vHebra, vHebra ) < 1e-6 ) vHebra = normalMatrix * vec3( 0., 1., 0. );']]);
 }
 
 export function pestanas(cob) {
@@ -86,4 +88,21 @@ export function sombraPelo(atlas) {
 export function sombraOjo() {
   const m = new THREE.MeshBasicMaterial({ color: 0x2a120c, transparent: true, depthWrite: false });
   return injerta(m, 'sombraojo', {}, [['#include <common>', '#include <common>\nvarying vec2 vU;'], ['#include <map_fragment>', 'float la = min( vU.x, 1. - vU.x ); diffuseColor.a = 1. - ( 1. - .72 * ( 1. - smoothstep( .02, .42, vU.y ) ) ) * ( 1. - .35 * ( 1. - smoothstep( 0., .16, 1. - vU.y ) ) ) * ( 1. - .55 * ( 1. - smoothstep( 0., .22, la ) ) );']], [['#include <common>', '#include <common>\nvarying vec2 vU;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vU = uv;']]);
+}
+
+/** Tela del ropero: trama fina, dobladillo cosido y, si se pide, flores estampadas. Se calcula sobre el cuerpo, sin mapa propio. */
+export function tejido(trama, o = {}) {
+  const m = new THREE.MeshPhysicalMaterial({ color: o.color || '#24324c', roughness: o.aspero ?? .85, sheen: o.brillo ?? .3, sheenRoughness: .5, sheenColor: new THREE.Color(o.color || '#24324c').lerp(new THREE.Color(1, 1, 1), .45), side: THREE.DoubleSide });
+  return injerta(m, 'tejido' + (o.flores ? 'f' : ''), { tTrama: { value: trama }, uTrama: { value: o.trama ?? .35 }, uRepT: { value: o.rep ?? 45 }, uArruga: { value: o.arruga ?? .25 }, uCostura: { value: o.costura ?? .8 }, uFlor: { value: new THREE.Color(o.flores || '#000') } }, [
+    ['#include <common>', `#include <common>
+      uniform sampler2D tTrama; uniform float uTrama, uRepT, uArruga, uCostura; uniform vec3 uFlor; varying vec3 vP; varying vec3 vNo; varying float vOrilla;
+      vec2 az( vec2 p ){ return fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
+      vec2 plano(){ return abs( vNo.z ) > abs( vNo.x ) ? vP.xy : vP.zy + 3.7; }
+      float ramo( vec2 p ){ float s = 0.; vec2 c = floor( p ); for ( int i = -1; i < 2; i ++ ) for ( int j = -1; j < 2; j ++ ) { vec2 q = c + vec2( i, j ), h = az( q ), d = p - q - .25 - .5 * h; float a = atan( d.y, d.x ) + h.x * 6.28, r = length( d ), pet = .22 + .07 * cos( a * 5. ); float f = smoothstep( pet, pet - .05, r ) * ( 1. - smoothstep( .06, .03, r ) * .9 );
+        vec2 e = d - vec2( cos( h.y * 6.28 ), sin( h.y * 6.28 ) ) * .36; float w = h.x * 6.28; e = mat2( cos( w ), -sin( w ), sin( w ), cos( w ) ) * e; f = max( f, .8 * smoothstep( .02, 0., length( e * vec2( 1., 2.6 ) ) - .11 ) ); s = max( s, f ); } return s; }
+      float arr( vec3 p ){ return sin( p.y * 46. + sin( p.x * 21. ) * 2.2 + p.z * 17. ) * sin( p.x * 13. + p.y * 9. + 1.3 ) + .5 * sin( p.y * 83. + p.x * 37. ); }`],
+    ['#include <map_fragment>', (o.flores ? 'diffuseColor.rgb = mix( diffuseColor.rgb, uFlor, ramo( plano() * 26. ) );' : '') + ' float pt = smoothstep( .0012, .0002, abs( vOrilla - .009 ) ); diffuseColor.rgb *= 1. - .28 * uCostura * pt;'],
+    ['#include <normal_fragment_maps>', `vec2 tr = texture2D( tTrama, plano() * uRepT ).xy * 2. - 1.; float e0 = .0015; vec3 gA = vec3( arr( vP + vec3( e0, 0., 0. ) ), arr( vP + vec3( 0., e0, 0. ) ), arr( vP + vec3( 0., 0., e0 ) ) ) - arr( vP );
+      normal = normalize( normal + ( viewMatrix * vec4( gA * uArruga * -.45 + vec3( tr.x, tr.y, tr.x ) * uTrama * .35, 0. ) ).xyz );`],
+  ], [['#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vNo; varying float vOrilla;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vNo = normal; vOrilla = uv.x;']]);
 }
