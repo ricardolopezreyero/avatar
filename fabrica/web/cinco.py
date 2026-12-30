@@ -1,5 +1,6 @@
 # RLR · Arma la V5: 83 huesos, músculos que se corrigen, 52 gestos, ropa que dobla y pelo que se mueve — Ricardo López Reyero
 """python3 cinco.py PIEZAS GESTOS POSTURAS PEINADO.npz SALIDA/
+Con CLON=1 no corta la ropa: una mujer nueva sobre el mismo molde usa la que ya hay.
 Todos los huesos descansan sin giro (ejes del cuerpo). Las amarras quedan en 4 huesos por punto; lo que Unreal corrige con otros 262 huesos se guarda como 'formas' que entran según el ángulo."""
 import sys, os, json, glob, struct, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQ, AQ + '/../movimientos']
@@ -7,7 +8,7 @@ from comun import *
 from ropero import *
 from scipy.spatial.transform import Rotation as Ro
 import pasa as mv
-_RLR = "Ricardo López Reyero"
+_RLR = "Ricardo López Reyero"; CLON = bool(os.environ.get('CLON'))
 D, GES, POS, PEI, SAL = sys.argv[1:6]; os.makedirs(SAL, exist_ok=True); H, PA = mv.HUESOS, mv.PADRE; IH = mv.I; R0 = mv.desde_glb(D + '/cuerpo.glb', D + '/cara.glb').astype(float); NOM = ['piel_cara', 'dientes', 'saliva', 'ojo_i', 'ojo_d', 'sombra_ojo', 'pestanas', 'lagrimal', 'cartilago']
 jc, C, ac = lee(D + '/cara.glb'); jb, B, ab = lee(D + '/cuerpo.glb'); crudo = [c['POSITION'].astype(float).copy() for c in C]; crudo_b = B[0]['POSITION'].astype(float).copy()
 retoca([C[i] for i in (0, 5, 6, 7, 8)], [dict(espejo=True, centro=[.032, 1.643, .089], radio=[.026, .0085, .03], mueve=[0, -.0013, 0]), dict(espejo=True, centro=[.032, 1.627, .088], radio=[.024, .008, .03], mueve=[0, .0007, 0])])
@@ -51,16 +52,17 @@ manga = lambda largo: np.where((x > .10) & (P.brazo > .03), largo - mg, .1)
 def sisa(xa=.128, yb=1.315): return np.minimum(np.where(Y > yb, xa + .03 * suave(1.40, 1.32, Y) - x, .1), np.where(P.brazo > .45, -.02, .1))
 talle = lambda q: (lambda W: .0015 + (q - .0015) * suave(1.135, 1.17, W[:, 1])); entra = lambda q: (lambda t: .0036 + (q - .0036) * suave(0, .12, t)); todo = lambda *f: np.minimum.reduce(f); R = {}
 sin_brazo = np.where(P.brazo > .03, -.02, .1)
-# playera suelta y pantalón: lo de todos los días, hecho para moverse
-R['playera'] = tela(P, todo(escote(.083, .072, .028), manga(.165), Y - .988), lambda W: .0042 + .0085 * suave(1.20, 1.02, W[:, 1]), 34, 0, .0026, puente=7)
-R['pantalon'] = tela(P, todo(1.045 - Y, Y - .075, sin_brazo), lambda W: .0032 + .0045 * suave(.62, .30, W[:, 1]), 16, 0, .0026, puente=2)
-R['gym_top'] = tela(P, todo(escote(.068, .105, .10), sisa(.112), Y - 1.205), .0028, 10, 0, puente=2); R['gym_malla'] = tela(P, todo(1.085 - Y, Y - .115, sin_brazo), .0024, 6, 0, puente=1)
-R['azul_top'] = tela(P, todo(escote(.083, .075, .03), manga(.155), Y - 1.10), talle(.0032), 26, 0, puente=6); R['azul_falda'] = falda(P, cad, 1.150, .56, lambda t: -.004 * suave(.45, 1, t), entra(.0075), filas=70)
-R['noche_top'] = tela(P, todo(escote(.105, .135, .20, potencia=1.35), sisa(.125), Y - 1.10), talle(.0036), 22, 0, puente=5); R['noche_falda'] = falda(P, cad, 1.150, .030, lambda t: .15 * t ** 1.7, entra(.0075), lambda a, t: .020 * t ** 1.4 * np.cos(a * 11 + 1.1 * np.sin(a * 2)), 110)
-pierna = Y - (.905 + .105 * np.clip((x - .045) / .12, 0, 1.2) ** 1.15); R['alberca_traje'] = tela(P, todo(escote(.088, .125, .20), sisa(.115), pierna, np.where(P.brazo > .45, -.02, .1)), .0024, 8, 0, puente=2)
-bal = lambda u: np.interp(u, [0, .12, .3, .62, .74, .85, 1], [.060, .056, .036, .027, .034, .06, .08]); ten = lambda u: np.interp(u, [0, .1, .25, .42, .55, 1], [.082, .078, .074, .088, .10, .10])
-for n, f, a, su in (('balerina', bal, .003, .006), ('tenis', ten, .006, .020)):
-    L = [zapato(P, l, a, su, f, .010) for l in (1, -1)]; R[n] = pega(L[0][0], L[1][0]); R[n + '_suela'] = pega(L[0][1], L[1][1])
+if not CLON:
+    # playera suelta y pantalón: lo de todos los días, hecho para moverse
+    R['playera'] = tela(P, todo(escote(.083, .072, .028), manga(.165), Y - .988), lambda W: .0042 + .0085 * suave(1.20, 1.02, W[:, 1]), 34, 0, .0026, puente=7)
+    R['pantalon'] = tela(P, todo(1.045 - Y, Y - .075, sin_brazo), lambda W: .0032 + .0045 * suave(.62, .30, W[:, 1]), 16, 0, .0026, puente=2)
+    R['gym_top'] = tela(P, todo(escote(.068, .105, .10), sisa(.112), Y - 1.205), .0028, 10, 0, puente=2); R['gym_malla'] = tela(P, todo(1.085 - Y, Y - .115, sin_brazo), .0024, 6, 0, puente=1)
+    R['azul_top'] = tela(P, todo(escote(.083, .075, .03), manga(.155), Y - 1.10), talle(.0032), 26, 0, puente=6); R['azul_falda'] = falda(P, cad, 1.150, .56, lambda t: -.004 * suave(.45, 1, t), entra(.0075), filas=70)
+    R['noche_top'] = tela(P, todo(escote(.105, .135, .20, potencia=1.35), sisa(.125), Y - 1.10), talle(.0036), 22, 0, puente=5); R['noche_falda'] = falda(P, cad, 1.150, .030, lambda t: .15 * t ** 1.7, entra(.0075), lambda a, t: .020 * t ** 1.4 * np.cos(a * 11 + 1.1 * np.sin(a * 2)), 110)
+    pierna = Y - (.905 + .105 * np.clip((x - .045) / .12, 0, 1.2) ** 1.15); R['alberca_traje'] = tela(P, todo(escote(.088, .125, .20), sisa(.115), pierna, np.where(P.brazo > .45, -.02, .1)), .0024, 8, 0, puente=2)
+    bal = lambda u: np.interp(u, [0, .12, .3, .62, .74, .85, 1], [.060, .056, .036, .027, .034, .06, .08]); ten = lambda u: np.interp(u, [0, .1, .25, .42, .55, 1], [.082, .078, .074, .088, .10, .10])
+    for n, f, a, su in (('balerina', bal, .003, .006), ('tenis', ten, .006, .020)):
+        L = [zapato(P, l, a, su, f, .010) for l in (1, -1)]; R[n] = pega(L[0][0], L[1][0]); R[n + '_suela'] = pega(L[0][1], L[1][1])
 
 
 def pie(p):
@@ -216,7 +218,7 @@ def bajo_falda(m, c):
 
 
 meta = dict(autor='RLR · Ricardo López Reyero', huesos=H, padre=PA, reposo=np.round(R0, 5).tolist(), gestos=ORDEN, musculos=[{k: c[k] for k in ('k', 'tipo', 'hueso', 'dato')} for c in CORR]); q = Paquete(); meta['mallas'] = {n: mete(q, n, m) for n, m in MA.items() if n not in R}; q.cierra(SAL + '/ella.bin', meta)
-for c, L_ in CONJ.items():
+for c, L_ in ({} if CLON else CONJ).items():
     q = Paquete(); me = {n: mete(q, n, MA[n]) for n in L_}
     if L_:  # la piel tapada no se dibuja: así nunca atraviesa la tela
         QV, QF, o = [], [], 0

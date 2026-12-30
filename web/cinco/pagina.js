@@ -55,6 +55,7 @@ let hoja = ''; function abre(n) { const H = $('#hoja'); hoja = n; H.replaceChild
 addEventListener('avatar-listo', () => {
   r = globalThis.RLR; r.alAcabar = habito => { if (habito) return; r.suelta = true; estado(''); r.m.ponCara('neutra', 2, .4); }; r.cierra = () => negro(() => r.termina());
   for (const n of Object.keys(HOJAS)) { const b = boton(n, () => hoja === n && !document.body.classList.contains('cerrado') ? document.body.classList.add('cerrado') : abre(n)); b.setAttribute('role', 'tab'); $('#pestanas').append(b); }
+  for (const p of r.PERSONAS) { const b = crea('button', { textContent: p.nombre, onclick: () => { if (p === r.quien) return; const u = new URL(location.href); u.searchParams.set('quien', p.id); u.searchParams.delete('accion'); $('#velo').classList.add('ve'); location.assign(u); } }); b.setAttribute('aria-pressed', p === r.quien); $('#quien').append(b); }
   $('#para').onclick = para; for (const b of document.querySelectorAll('#vistas button')) b.onclick = () => r.V(b.dataset.v); for (const b of document.querySelectorAll('#nivel button')) b.onclick = () => { nivel = +b.dataset.k; for (const o of b.parentElement.children) o.setAttribute('aria-pressed', o === b); };
   abre('Acciones'); if (innerWidth < 760) document.body.classList.add('cerrado'); $('#mandos').hidden = false; dispatchEvent(new Event('resize')); const q = new URLSearchParams(location.search).get('accion'); if (q) actua(r.acciones.find(a => a.id === +q));
 }, { once: true });

@@ -1,0 +1,9 @@
+{
+ "autor": "RLR · Ricardo López Reyero",
+ "version": "5.1",
+ "madre": null,
+ "nombre": "V5.1",
+ "mezcla": {"molde": 1.0},
+ "cara": {},
+ "medidas": {"quijada": 0.9028, "menton": 0.2971, "boca": 0.4795, "nariz": 0.2497, "entre_ojos": 0.2536, "ojo_largo": 0.2274, "ojo_abierto": 0.0975, "rasgado": 0.0234, "labios": 0.1315, "largo": 0.9559, "disparejo_mm": 1.4967}
+}

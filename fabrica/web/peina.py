@@ -1,5 +1,5 @@
 # RLR · Peina a la V4 hebra por hebra: raya, ondas y un lado recogido — Ricardo López Reyero
-"""python3 peina.py PIEZAS SALIDA.npz [hebras]   Guías (mechones) y hebras, en metros, en el espacio de la cabeza."""
+"""python3 peina.py PIEZAS SALIDA.npz [FICHA.json]   Guías (mechones) y hebras, en metros, en el espacio de la cabeza."""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comun import lee
@@ -51,14 +51,17 @@ def cuero(D):
 RAYA = lambda z: .010 + .06 * (.02 - np.clip(z, -.05, .09)) * .25
 
 
-def peina(D, nh=70000, ng=2600, npt=44, semilla=11):
-    r = np.random.default_rng(semilla); V, T, S, borde = cuero(D); B = lee(D + '/cuerpo.glb')[1][0]; bul = Bulto([(V, T), (B['POSITION'].astype(float), B['I'].reshape(-1, 3))], r)
+def peina(D, nh=70000, ng=2600, npt=44, semilla=11, espejo=False, onda=1., largo_mas=0., volumen=1., rizo=.110):
+    """espejo: la raya del otro lado · onda: qué tan marcada · rizo: metros entre onda y onda · largo_mas: metros más corto (+) o más largo (-) · volumen: aire entre pelo y cabeza."""
+    r = np.random.default_rng(semilla); V, T, S, borde = cuero(D); B = lee(D + '/cuerpo.glb')[1][0]; bv, bt = B['POSITION'].astype(float), B['I'].reshape(-1, 3)
+    if espejo: V, T, S, bv, bt = V * [-1, 1, 1], T[:, ::-1], S[:, ::-1], bv * [-1, 1, 1], bt[:, ::-1]
+    bul = Bulto([(V, T), (bv, bt)], r)
     X, kt = siembra(V, S, (nh + ng * 8) * 2, r); q = V[S[kt]]; b = 1 / (np.linalg.norm(q - X[:, None], axis=2) + 1e-5); fb = (borde[S[kt]] * b).sum(1) / b.sum(1); X = X[fb > .46 + r.uniform(-.10, .10, len(X))][:nh + ng * 8]; assert len(X) == nh + ng * 8; G = X[nh:]; X = X[:nh]; q = [0]; d = np.full(len(G), 9.)  # guías bien repartidas
     for _ in range(ng - 1): d = np.minimum(d, ((G - G[q[-1]]) ** 2).sum(1)); q.append(int(d.argmax()))
     G = G[q]; raya = RAYA(G[:, 2]); lado = np.where(G[:, 0] > raya, 1., -1.); abre = suave(-.062, -.02, G[:, 2]); arriba = suave(1.60, 1.735, G[:, 1]); az = np.degrees(np.arctan2(G[:, 0] - .0, G[:, 2] + .005))  # 0 = cara, ±180 = nuca
-    frente = suave(105, 55, abs(az)); capa = np.clip(.15 + .75 * arriba + r.uniform(-.12, .12, ng), 0, 1); aire = .003 + .015 * capa; suelto = lado < 0
+    frente = suave(105, 55, abs(az)); capa = np.clip(.15 + .75 * arriba + r.uniform(-.12, .12, ng), 0, 1); aire = (.003 + .015 * capa) * volumen; suelto = lado < 0
     delante = np.where(suelto, (az > -128) & (az < 60), abs(az) < 0)  # el lado de la onda cae al frente; el otro queda atrás de la oreja
-    largo = np.where(delante, 1.30, 1.27) + .045 * r.beta(1.3, 2.2, ng) + .05 * frente * r.random(ng); h = .007; n = 95; P = np.zeros((n, ng, 3)); P[0] = G; N0 = bul.normal(G); dr = uni(N0 * .55 + np.c_[lado * .7 * abre, np.zeros(ng), -.55 * frente - .5 * (1 - abre)]); z0 = G[:, 2]
+    largo = np.where(delante, 1.30, 1.27) + .045 * r.beta(1.3, 2.2, ng) + .05 * frente * r.random(ng) + largo_mas; h = .007; n = 95; P = np.zeros((n, ng, 3)); P[0] = G; N0 = bul.normal(G); dr = uni(N0 * .55 + np.c_[lado * .7 * abre, np.zeros(ng), -.55 * frente - .5 * (1 - abre)]); z0 = G[:, 2]
     for i in range(1, n):
         p = P[i - 1]; N = bul.normal(p); y = p[:, 1]; libre = suave(1.62, 1.55, y)
         cam = np.c_[lado * 1.0 * suave(1.66, 1.74, y) * abre, -1.05 * np.ones(ng), -(frente * np.where(suelto, .55, 1.15)) * suave(1.56, 1.70, y) - .9 * (1 - abre) * suave(1.69, 1.745, y)]
@@ -78,10 +81,14 @@ def peina(D, nh=70000, ng=2600, npt=44, semilla=11):
     # ondas: los mechones vecinos se ondulan juntos, más amplias hacia la punta
     centros = L[npt // 2]; cs = [0]; d = np.full(ng, 9.)
     for _ in range(46): d = np.minimum(d, ((centros - centros[cs[-1]]) ** 2).sum(1)); cs.append(int(d.argmax()))
-    me = cKDTree(centros[cs]).query(centros + r.normal(0, .004, centros.shape))[1]; fa = r.uniform(-.9, .9, len(cs))[me] + r.normal(0, .22, ng) + centros[:, 0] * 14; am = r.uniform(.75, 1.25, len(cs))[me] * r.uniform(.85, 1.15, ng); lam = r.uniform(.098, .122, len(cs))[me]
-    q = suave(1.655, 1.47, L[:, :, 1]); w = 2 * np.pi * (1.66 - L[:, :, 1]) / lam + fa; A = .0135 * am * q * np.where(suelto, 1, .7); L = L + Bi * (np.sin(w) * A)[..., None] + fuera * ((np.cos(w) * .55 + .45) * A)[..., None]
+    me = cKDTree(centros[cs]).query(centros + r.normal(0, .004, centros.shape))[1]; fa = r.uniform(-.9, .9, len(cs))[me] + r.normal(0, .22, ng) + centros[:, 0] * 14; am = r.uniform(.75, 1.25, len(cs))[me] * r.uniform(.85, 1.15, ng); lam = r.uniform(.89, 1.11, len(cs))[me] * rizo
+    q = suave(1.655, 1.47, L[:, :, 1]); w = 2 * np.pi * (1.66 - L[:, :, 1]) / lam + fa; A = .0135 * onda * am * q * np.where(suelto, 1, .7); L = L + Bi * (np.sin(w) * A)[..., None] + fuera * ((np.cos(w) * .55 + .45) * A)[..., None]
     c = L[:, :, :]; cen = np.stack([[np.bincount(me, c[i, :, e], len(cs)) / np.bincount(me, minlength=len(cs)) for e in range(3)] for i in range(npt)]).transpose(0, 2, 1); L += (cen[:, me] - L) * (.38 * suave(.55, 1., np.linspace(0, 1, npt))[:, None, None])  # puntas juntas
     L = bul.saca(L, .0025 + .5 * aire * suave(0, .03, arco) + .003 * suave(1.52, 1.46, L[:, :, 1])); Tg = uni(np.gradient(L, axis=0)); fuera = uni(fuera - Tg * (fuera * Tg).sum(-1, keepdims=True)); Bi = np.cross(Tg, fuera)
+    # cara despejada: la guía que cruza la cara toma la caída de la vecina que no la cruza
+    tapa = ((L[:, :, 2] > .045) & (abs(L[:, :, 0]) < .066) & (L[:, :, 1] > 1.50) & (L[:, :, 1] < 1.68)).any(0)
+    if tapa.any():
+        bien = np.flatnonzero(~tapa); mal = np.flatnonzero(tapa); v = bien[cKDTree(np.c_[G, lado * .05][bien]).query(np.c_[G, lado * .05][mal])[1]]; L[:, mal] = L[:, v] + (G[mal] - G[v]) * (1 - suave(0, .5, np.linspace(0, 1, npt)))[:, None, None]; Tg[:, mal], fuera[:, mal], Bi[:, mal] = Tg[:, v], fuera[:, v], Bi[:, v]; print('guías que tapaban la cara:', len(mal))
     # hebras: cada una sigue a su guía y se junta hacia la punta
     kd = cKDTree(np.c_[G, lado * .05 * abre]); lh = np.where(X[:, 0] > RAYA(X[:, 2]), 1., -1.) * suave(-.062, -.02, X[:, 2]); k = kd.query(np.c_[X, lh * .05], 3)[1][np.arange(nh), r.choice(3, nh, p=[.72, .2, .08])]; de = X - G[k]
     marco = lambda i: np.stack([Tg[i][k], fuera[i][k], Bi[i][k]], 1); loc = np.einsum('nij,nj->ni', marco(0), de); s = np.linspace(0, 1, npt); H = np.zeros((npt, nh, 3), 'f4'); fu = r.normal(0, 1, (nh, 2)); fz = r.uniform(0, 6.28, (nh, 3)); vu = (r.random(nh) < .035) * r.uniform(1, 5, nh); re = r.uniform(.80, 1., nh)
@@ -89,8 +96,9 @@ def peina(D, nh=70000, ng=2600, npt=44, semilla=11):
         a = suave(0, .22, s[i]); e = s[i]; an = (1 - a) + a * (.95 - .72 * e ** 1.6); l2 = np.c_[loc[:, 0] * (1 - a), loc[:, 1] * an * .8 + fu[:, 0] * .0011 * a, loc[:, 2] * an + fu[:, 1] * .0022 * a * (1 - .5 * e)]
         fr = .00055 * a * (1 + vu * 1.6); l2[:, 1] += np.sin(e * 23 + fz[:, 0]) * fr + vu * .0013 * a * e; l2[:, 2] += np.sin(e * 17 + fz[:, 1]) * fr + np.sin(e * 6 + fz[:, 2]) * .0016 * a; H[i] = L[i][k] + np.einsum('nij,ni->nj', marco(i), l2)
     H = bul.saca(H.astype(float), .0008 + .0016 * suave(0, .1, s)[:, None], 2); H[0] = X - bul.normal(X) * .0008; t = s[:, None] * re * (npt - 1); i = np.minimum(t.astype(int), npt - 2); f = (t - i)[..., None]; j = np.arange(nh); H = H[i, j] * (1 - f) + H[i + 1, j] * f
+    if espejo: H, L, fuera = (q * [-1., 1, 1] for q in (H, L, fuera))
     return dict(hebras=H.transpose(1, 0, 2).astype('f4'), guias=L.transpose(1, 0, 2).astype('f4'), fuera=fuera.transpose(1, 0, 2).astype('f4'), arriba=arriba.astype('f4'), de=k.astype('i4'), capa=capa.astype('f4'), mecha=me.astype('i4'), suelto=suelto)
 
 
 if __name__ == '__main__':
-    R = peina(sys.argv[1], *map(int, sys.argv[3:4])); np.savez(sys.argv[2], **R); H = R['hebras']; print('hebras', H.shape, 'caja', H.min((0, 1)).round(3), H.max((0, 1)).round(3), 'raíces', H[:, 0].min(0).round(3), H[:, 0].max(0).round(3), 'nan', np.isnan(H).sum())
+    import json; F = json.load(open(sys.argv[3])).get('peinado', {}) if len(sys.argv) > 3 else {}; R = peina(sys.argv[1], **{'nh': 2000, **F}); np.savez(sys.argv[2], **R); H = R['hebras']; print('hebras', H.shape, 'caja', H.min((0, 1)).round(3), H.max((0, 1)).round(3), 'raíces', H[:, 0].min(0).round(3), H[:, 0].max(0).round(3), 'nan', np.isnan(H).sum())

@@ -6,7 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
-| La página | [`web/index.html`](web/index.html) es la **V5**: la misma mujer con 83 huesos, 52 gestos y movimiento propio. El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
+| La página | [`web/index.html`](web/index.html) es la **V5**: mujeres con 83 huesos, 52 gestos y movimiento propio. Arriba se escoge quién: **V5.1** (el molde), **V5.2** (nació de ella, mejorada) o **V5.3** (hija de la 5.2). El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
 | El cabello hecho con código | [`fabrica/pelo.py`](fabrica/pelo.py) |
@@ -225,6 +225,32 @@ La persona es original: no copia a nadie real. El cuerpo base siempre lleva su c
     python3 fabrica/movimientos/acciones.py
 
 Lo medido y lo que falta está en [`docs/PROYECTO.md`](docs/PROYECTO.md), sección 12. Lo que dicen abajo V3 y V4 es historia: sus archivos ya no están en la página.
+
+### Clonar y mejorar: hacer la siguiente mujer
+
+Todas comparten cuerpo, huesos, ropa, posturas y movimientos. De cada una sólo se guarda lo suyo: cara, piel, ojos, pelo y gestos. Por eso
+una nueva no repite el trabajo de la primera y sabe hacer todo desde que nace.
+
+| Pieza | Qué hace |
+|---|---|
+| `fabrica/personas/5.2.json` | La ficha de una mujer: de qué caras inventadas viene, cuánto se movió cada zona, piel, ojos, pelo y sus medidas |
+| `fabrica/unreal/nueva/mujeres.py` | El motor: `hijas()` parte de la última y prueba cuatro cambios chicos en las facciones y otro parentesco; `nota()` dice si superó a su madre |
+| `fabrica/unreal/nueva/casting.sh` | Hace varias hijas, las fotografía y las califica |
+| `fabrica/unreal/nueva/hazla.sh` | Hace completa a la escogida: cara, 11 fotos de piel, 52 gestos y retratos |
+| `fabrica/web/clona.py` | La pone sobre el molde y deja lista su carpeta |
+
+    # en la máquina con Unreal, con las fichas al lado
+    bash casting.sh 5.1.json 5.2.json 5.3 4        # abuela, madre, versión nueva, cuántas hijas
+    bash hazla.sh 5.3.json                         # la ficha de la escogida
+    # aquí
+    python3 fabrica/web/clona.py fabrica/personas/5.3.json LO_DE_UNREAL MOLDE web/cinco/datos/v53
+
+Luego se agrega su renglón en `PERSONAS` (`web/cinco/persona.js`).
+
+**La regla es producir:** de cada tanda siempre sale una, la mejor. La nota sólo las ordena (qué tanto avanzó cada hija en la dirección en
+que su madre superó a la abuela, y qué tan pareja quedó) y quién es más guapa se decide viendo las fotos. Ninguna zona se mueve más de
+1.4 cm contra el molde. Tiempos medidos: 23 s por hija en el casting, 57 s la escogida en Unreal y 42 s aquí.
+`MOLDE` son las piezas de la V5.1 (`cara`, `cuerpo`, `pelo0`, `pelo1`, `cara_pelo`, `posturas/` y `t/`), que no vienen en el repositorio.
 
 ### V4: sólo la cara
 

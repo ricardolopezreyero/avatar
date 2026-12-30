@@ -1,22 +1,23 @@
 // RLR · Visor de la V5 — Ricardo López Reyero
 import * as THREE from 'three';
 import { monta } from './escena.js';
-import { persona, CONJUNTOS } from './persona.js';
+import { persona, CONJUNTOS, PERSONAS } from './persona.js';
 import { abre } from './cuerpo.js';
 import { Biblioteca, Motor } from './mueve.js';
 import { Obra } from './acciones.js';
 import { Vive } from './vive.js';
 const _RLR = 'Ricardo López Reyero', Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), aqui = new URL('.', import.meta.url).href, base = Q.get('base') || aqui + 'datos/', mov = aqui + '../movimientos/';
-const { R, E, cam, ctl, sigue, principal, piso } = monta($('lienzo'), Q.has('foto')); let hechos = 0; const avance = () => { $('barra').style.width = Math.min(100, ++hechos / 21 * 100) + '%'; };
+const { R, E, cam, ctl, sigue, principal, piso } = monta($('lienzo'), Q.has('foto')); let hechos = 0; const avance = () => { const b = $('barra'); if (b) b.style.width = Math.min(100, ++hechos / 21 * 100) + '%'; };
 const json = async n => (await fetch(mov + n)).json();
 
 let elegida = Q.get('ropa') || 'diario', puesta = elegida, P, datos, obra = null, otra = null, acciones = [];
-const nueva = async ropa => { const p = await persona(base, R, avance); await p.viste(ropa); p.m = new Motor(p.C, new Biblioteca(...datos.clips), datos.manos, datos.caras, datos.esq); return p; };
+const quien = PERSONAS.find(p => p.id === Q.get('quien')) || PERSONAS.find(p => p.inicio), amiga = PERSONAS[(PERSONAS.indexOf(quien) + 1) % PERSONAS.length];
+const nueva = async (ropa, q = quien) => { const p = await persona(base, R, avance, q); await p.viste(ropa); p.m = new Motor(p.C, new Biblioteca(...datos.clips), datos.manos, datos.caras, datos.esq); return p; };
 
 /** Actúa una acción de la lista. Si hace falta otra persona, la carga la primera vez. */
 async function actua(id, o = {}) {
   const r = typeof id === 'object' ? id : acciones.find(a => a.id === +id || a.nombre === id); if (!r) throw new Error('No conozco la acción ' + id);
-  if (r.otra && !otra) { otra = await nueva(r.otra.ropa || 'gym'); otra.m.base('quieta_b'); } if (obra) { obra.acaba(); obra = null; }
+  if (r.otra && !otra) { otra = await nueva(r.otra.ropa || 'gym', amiga); otra.m.base('quieta_b'); } if (obra) { obra.acaba(); obra = null; }
   const pone = r.ropa || elegida; if (puesta !== pone) { await P.viste(pone); puesta = pone; } if (r.otra) { await otra.viste(r.otra.ropa || 'gym'); E.add(otra.C.grupo); otra.pelo.calma(); } else if (otra) E.remove(otra.C.grupo);
   if (o.suave) { const c = P.C.huesos[1].position, p = P.m.pistas.at(-1); obra = new Obra(r, { E, cam, piso, P, otra, corte: false, nivel: o.nivel || 2, lugar: new THREE.Vector3(c.x, 0, c.z), rumbo: P.m.rumboDe(p) }); return obra; }
   P.C.huesos[1].position.set(0, 1, 0); antesC = null; obra = new Obra(r, { E, cam, piso, P, otra, corte: true, nivel: o.nivel || 2 }); P.pelo.calma(); P.pelo.planos = [[0, 1, 0, r.ambiente ? -9 : .01], ...(r.planos || [])]; encuadra(r); return obra;
@@ -35,7 +36,7 @@ let antesC = null;
 
 async function arranca() {
   const [clips, manos, caras, esq, acc] = await Promise.all([abre(mov + 'clips.bin'), json('manos.json'), json('caras.json'), json('esqueleto.json'), json('acciones.json')]); datos = { clips, manos, caras, esq }; acciones = acc.acciones; P = await nueva(Q.get('ropa') || 'diario'); avance(); const m = P.m; E.add(P.C.grupo); m.base(Q.get('mov') || 'quieta');
-  Object.assign(globalThis, { RLR: { esq, THREE, R, E, cam, ctl, P, m, sigue, principal, V: vista, actua, termina, cuadro, acciones, manos, caras, nombres: Object.keys(m.bib.clips), CONJUNTOS, get vive() { return vive; }, set suelta(v) { suelta = v; }, get suelta() { return suelta; }, set alAcabar(f) { alAcabar = f; }, async viste(id) { elegida = id; if (!obra?.r.ropa && puesta !== id) { await P.viste(id); puesta = id; } }, get puesta() { return puesta; }, get obra() { return obra; }, get otra() { return otra; } } }); vive = new Vive(m, cam, r => actua(r, { suave: true })); vista(Q.get('v') || 'cuerpo'); mide(); addEventListener('resize', mide); new ResizeObserver(mide).observe(R.domElement.parentElement);
+  Object.assign(globalThis, { RLR: { esq, THREE, R, E, cam, ctl, P, m, sigue, principal, V: vista, actua, termina, cuadro, acciones, manos, caras, nombres: Object.keys(m.bib.clips), CONJUNTOS, PERSONAS, quien, get vive() { return vive; }, set suelta(v) { suelta = v; }, get suelta() { return suelta; }, set alAcabar(f) { alAcabar = f; }, async viste(id) { elegida = id; if (!obra?.r.ropa && puesta !== id) { await P.viste(id); puesta = id; } }, get puesta() { return puesta; }, get obra() { return obra; }, get otra() { return otra; } } }); vive = new Vive(m, cam, r => actua(r, { suave: true })); vista(Q.get('v') || 'cuerpo'); mide(); addEventListener('resize', mide); new ResizeObserver(mide).observe(R.domElement.parentElement);
   $('carga').style.opacity = 0; setTimeout(() => $('carga').remove(), 500);
   if (Q.has('foto')) { globalThis.PASO = (dt, n = 1) => { if (globalThis.QUIETA) { P.pelo.mueve(0); R.render(E, cam); return; } for (let i = 0; i < n - 1; i++) { const r = R.render; R.render = () => { }; cuadro(dt); R.render = r; } cuadro(dt); }; PASO(1 / 60, 2); globalThis.LISTO = 1; return; }
   suelta = true; dispatchEvent(new Event('avatar-listo')); let antes = performance.now(); R.setAnimationLoop(t => { const dt = Math.min(.05, (t - antes) / 1000); antes = t; cuadro(Math.max(dt, .001)); globalThis.LISTO = (globalThis.LISTO || 0) + 1; });
