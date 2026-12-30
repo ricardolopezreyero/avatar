@@ -286,10 +286,10 @@ Para rehacerla: `python3 fabrica/web/tres.py PIEZAS web/cuatro/datos/una.glb` y 
 
 ## Pasar a la isla
 
-Las mujeres **se hacen aquí** y la isla (isla.capitaltorreon.com/mundo) las lee sola de `avatar.capitaltorreon.com/isla/`. No hay que tocar la isla para agregar otra.
+Las mujeres **se hacen aquí** y la isla (isla.capitaltorreon.com/mundo) las lee sola de `avatar.capitaltorreon.com/isla/2/`. No hay que tocar la isla para agregar otra.
 
-    bash fabrica/web/isla_todas.sh DATOS CARPETA_DEL_REPO_ISLA web/isla/ LISTAS      # sólo hace las nuevas, varias a la vez
-    ISLA_GPU=1 AVATAR_DIR=web/isla node CARPETA_DEL_REPO_ISLA/herramientas/estudio/minis.cjs      # la foto de cada una para la portada
+    bash fabrica/web/isla_todas.sh DATOS CARPETA_DEL_REPO_ISLA web/isla/2/ LISTAS      # sólo hace las nuevas, varias a la vez
+    ISLA_GPU=1 AVATAR_DIR=web/isla/2 node CARPETA_DEL_REPO_ISLA/herramientas/estudio/minis.cjs      # la foto de cada una para la portada
 
 - **De la 5.1 a la 5.50 son de visita** (se eligen en la portada; misma ropa, colores que no se repiten y ninguno parecido a la piel: `ropa_de`). **De la 5.51 en adelante trabajan en la isla** y llevan siempre uniforme, con franja, bordado y placa.
 - Todas tienen el mismo cuerpo, así que va una sola vez: `cuerpo.glb`, `uniforme.glb` y `comun.json` (huesos y clips). De cada una sólo van su cabeza y su pelo: `v56.glb`, 2 MB.
