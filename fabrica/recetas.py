@@ -142,7 +142,7 @@ ELLA = dict(MUJER, nombre="ella", edad_aparente=27, estatura=1.73,
               tono=(0.78, 0.56, 0.44), gamma=1.05, saturacion=1.12),
     rasgo=None, ojos=dict(color="oliva", semilla=5),
     cejas=dict(asset="eyebrow001", tono=(0.10, 0.06, 0.04)),
-    pelo=dict(asset="long01", tono="castano", mechones=None, volumen=1.0, lacio=True, puntas=0.0),
+    pelo=dict(tipo="hebras", tono="castano", largo_m=0.36, raya=0.012, mechones=620, onda=0.15),
 )
 
 RECETAS = {"mujer": MUJER, "hombre": HOMBRE, "neutra": NEUTRA, "ella": ELLA}

@@ -10,6 +10,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 | Los modelos que se ven | `web/modelos/<nombre>.glb` (con ropa) y `<nombre>_base.glb` (cuerpo base) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
+| El cabello hecho con código | [`fabrica/pelo.py`](fabrica/pelo.py) |
 | La auditoría del esqueleto | [`fabrica/anatomia.py`](fabrica/anatomia.py) |
 | Licencias | [`CREDITOS.md`](CREDITOS.md) |
 | Reglas | [`CLAUDE.md`](CLAUDE.md) |
@@ -28,7 +29,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 movimientos (de pie y caminar). El estudio gira, acerca y cambia de atuendo con un botón.
 
 **Lo que todavía no:** no se ve como una fotografía. La base humana gratuita (MakeHuman) llega a «videojuego bueno»: el pelo
-es un casco de tarjetas, la piel es plana y la sonrisa es rígida. Ver «Siguientes pasos».
+ya es de mechones, pero la piel es plana, los ojos se ven de muñeca y la sonrisa es rígida. Ver «Siguientes pasos».
 
 ## De adentro hacia afuera
 
@@ -55,6 +56,16 @@ el paso es agregar formas correctivas por articulación, no anatomía completa.
 
 Pendiente de esta parte: cotejar la tabla de referencia contra el libro (se transcribió de memoria), y usar una tabla
 aparte para mujer y para hombre.
+
+## Cabello
+
+El cabello ya no es la cáscara con foto de la base. `fabrica/pelo.py` lo genera: 620 mechones nacen del cuero cabelludo
+(con una línea de nacimiento medida sobre la cabeza), se peinan hacia su lado de la raya, caen por gravedad resbalando
+sobre cabeza, cuello y hombros, y se vuelven tiras finas con hebras dibujadas. El cuero se tiñe en la piel para que entre
+mechones se vea pelo, y la orilla lleva pelusa de nacimiento. Se controla desde la receta: largo, raya, onda, tono y
+cantidad de mechones.
+
+Pendiente: que se mueva al caminar (hoy va rígido con la cabeza), más estilos (corto, recogido, rizado) y probarlo en hombre.
 
 ## Verlo en tu computadora
 
@@ -105,7 +116,7 @@ así que quitar su malla no descubre nada.
 
 ## Siguientes pasos
 
-1. **Pelo:** es lo que más delata. Cambiar las tarjetas de MakeHuman por pelo en mechones (tarjetas finas con varias capas).
+1. **Pelo:** hecho en mechones (ver «Cabello»); falta movimiento y más estilos.
 2. **Piel:** mapa de relieve de poros y arrugas finas por zona, y brillo distinto en frente, nariz y mejillas.
 3. **Ojos y boca:** párpados con grosor, lagrimal, dientes y una sonrisa hecha a mano en lugar de la mezcla automática.
 4. **Ropa:** prendas propias con caída, no las de la base.

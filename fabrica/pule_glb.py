@@ -37,6 +37,8 @@ def pule(j, meta=None):
         ext = m.setdefault("extensions", {})
         if n == "pelo":                         # recorte por alfa: se ordena bien con el resto de la escena
             m["alphaMode"], m["alphaCutoff"], m["doubleSided"] = "MASK", 0.33, True
+            # el brillo del pelo toma su color (no es blanco como el de un plástico)
+            ext.setdefault("KHR_materials_specular", {})["specularColorFactor"] = [0.80, 0.62, 0.45]
         elif n == "interior":                   # la orilla de la prenda es un recorte limpio
             m["alphaMode"], m["alphaCutoff"], m["doubleSided"] = "MASK", 0.5, False
         elif n in ("cejas", "pestanas"):

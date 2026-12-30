@@ -123,17 +123,23 @@ let actual = null, gesto = '', clip = 'quieto', alturaOjos = 1.6;
 const cargador = new GLTFLoader();
 
 function prepara(g) {
-  const raiz = g.scene, mallas = [];
+  const raiz = g.scene, mallas = [], pelos = [];
   raiz.traverse((o) => {
     if (!o.isMesh) return;
     mallas.push(o); o.frustumCulled = false;
     o.castShadow = !/cornea|pestanas|cejas/.test(o.name); o.receiveShadow = !/cornea|ojos|pestanas|cejas|dientes/.test(o.name);
     const m = o.material;
-    if (m.name === 'pelo') { m.alphaTest = 0.5; m.alphaToCoverage = true; m.side = THREE.DoubleSide; }
+    if (m.name === 'pelo') { m.alphaTest = 0.5; m.alphaToCoverage = true; m.side = THREE.DoubleSide; pelos.push(o); }
     if (m.name === 'cornea') { m.transmission = 0; m.transparent = true; m.opacity = 0.14; m.roughness = 0.03; m.depthWrite = false; }   // brillo del ojo sin lavar el iris de lejos
     if (m.name === 'pestanas' || m.name === 'cejas') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; }
     if (m.map) m.map.anisotropy = 8;
   });
+  // el cabello se dibuja dos veces: primero lo macizo (guarda profundidad) y luego las puntas y orillas, translúcidas
+  for (const o of pelos) {
+    const borde = o.clone(); borde.material = o.material.clone();
+    Object.assign(borde.material, { alphaTest: 0.02, alphaToCoverage: false, transparent: true, depthWrite: false, depthFunc: THREE.LessDepth });
+    borde.castShadow = false; borde.renderOrder = 2; if (o.isSkinnedMesh) borde.bind(o.skeleton, o.bindMatrix); o.parent.add(borde);
+  }
   const mez = new THREE.AnimationMixer(raiz), acciones = {};
   for (const a of g.animations) acciones[a.name] = mez.clipAction(a);
   raiz.updateMatrixWorld(true);

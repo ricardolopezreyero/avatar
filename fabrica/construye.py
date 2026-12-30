@@ -28,6 +28,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mpfb_entorno as E      # noqa: E402
 import anatomia as A          # noqa: E402
+import pelo as PL             # noqa: E402
 import recetas as R           # noqa: E402
 import texturas as T          # noqa: E402
 
@@ -903,7 +904,9 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     piezas["pestanas"] = agrega(cuerpo, "Eyelashes", "eyelashes", rec["pestanas"], rec["pestanas"] + ".mhclo")
     piezas["dientes"] = agrega(cuerpo, "Teeth", "teeth", "teeth_base", "teeth_base.mhclo")
     piezas["lengua"] = agrega(cuerpo, "Tongue", "tongue", "tongue01", "tongue01.mhclo")
-    piezas["pelo"] = agrega(cuerpo, "Hair", "hair", rec["pelo"]["asset"], rec["pelo"]["asset"] + ".mhclo")
+    hebras = rec["pelo"].get("tipo") == "hebras"         # cabello hecho con código (pelo.py) en vez de la cáscara de la base
+    if not hebras:
+        piezas["pelo"] = agrega(cuerpo, "Hair", "hair", rec["pelo"]["asset"], rec["pelo"]["asset"] + ".mhclo")
     ropa = []
     for i, pr in enumerate(rec["ropa"]):
         piezas["ropa%d" % i] = agrega(cuerpo, "Clothes", "clothes", pr["asset"], pr["asset"] + ".mhclo")
@@ -932,11 +935,20 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     T.micro_normal(512, 7, 1.0).save(micro)
     ruta_ojo = os.path.join(dirtex, nombre + "_ojos.png")
     T.ojo(rec["ojos"]["color"], rec["ojos"]["semilla"], 1024, destellos=rec.get("rasgo") == "destellos").save(ruta_ojo)
-    carp_pelo = os.path.dirname(E.asset("hair", rec["pelo"]["asset"], rec["pelo"]["asset"] + ".mhclo"))
-    ruta_pelo = os.path.join(dirtex, nombre + "_pelo.png")
-    T.recolor_pelo(os.path.join(carp_pelo, rec["pelo"]["asset"] + "_diffuse.png"), rec["pelo"]["tono"], 1024,
-                   rec["pelo"].get("mechones"), hebras_verticales=rec["pelo"].get("lacio", False),
-                   puntas=rec["pelo"].get("puntas", 0.0)).save(ruta_pelo)
+    ruta_pelo = PL.ruta_textura(dirtex, nombre)
+    if hebras:
+        vis = set(grupo(cuerpo, "body").tolist())
+        caras_piel = [tuple(f.vertices) for f in cuerpo.data.polygons if all(v in vis for v in f.vertices)]
+        piezas["pelo"] = (PL.crea(cuerpo, rig, c, h, rec, caras_piel)[0], None)
+        PL.textura(ruta_pelo, rec["pelo"]["tono"])
+        PL.pinta_cuero(piel, mascara_uv(cuerpo, PL.peso_cuero(c, h) * (c[:, 2] > h["menton"][2] - 0.06), TAM_PIEL, 0), rec["pelo"]["tono"])
+        dice("cabello:", len(piezas["pelo"][0].data.polygons) // PL.SEG, "mechones")
+    else:
+        carp_pelo = os.path.dirname(E.asset("hair", rec["pelo"]["asset"], rec["pelo"]["asset"] + ".mhclo"))
+        ruta_pelo = os.path.join(dirtex, nombre + "_pelo.png")
+        T.recolor_pelo(os.path.join(carp_pelo, rec["pelo"]["asset"] + "_diffuse.png"), rec["pelo"]["tono"], 1024,
+                       rec["pelo"].get("mechones"), hebras_verticales=rec["pelo"].get("lacio", False),
+                       puntas=rec["pelo"].get("puntas", 0.0)).save(ruta_pelo)
     dice("texturas de piel, ojos y pelo")
 
     # ── materiales ──
@@ -1005,8 +1017,7 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     piezas["lengua"][0].name = "lengua"
     pelo = piezas["pelo"][0]
     pelo.name = "pelo"
-    nor_pelo = os.path.join(carp_pelo, rec["pelo"]["asset"] + "_normal.png")
-    pon_material(pelo, material("pelo", base=ruta_pelo, alfa=True, rugosidad=0.58, doble=True, especular=0.30,
+    pon_material(pelo, material("pelo", base=ruta_pelo, alfa=True, rugosidad=0.58, doble=True, especular=0.14 if hebras else 0.30,
                                 normal=None, fuerza_normal=0.6))
     for clave, pr in ropa:
         obj = piezas[clave][0]
@@ -1052,7 +1063,7 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
 
     # volumen del cabello (lo separa un poco del cráneo, desde el centro de la cabeza)
     vol = rec["pelo"].get("volumen", 1.0)
-    if vol != 1.0:
+    if vol != 1.0 and not hebras:
         cen = np.array([0, (h["ojo_i"][1] + 0.085), h["ojo_i"][2] + 0.02], np.float32)
         pc = coords(pelo)
         arriba = T._suave(h["ojo_i"][2] - 0.02, h["ojo_i"][2] + 0.05, pc[:, 2])[:, None]
