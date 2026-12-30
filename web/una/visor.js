@@ -46,8 +46,8 @@ function mide() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false);
 
 async function arranca() {
   const [g, cc, cn, cr, bc, bn, br, iris, esc, dc, dn, pe, ce, ps, mi, shn, sha, son, soa, pu, te] = await Promise.all([new GLTFLoader().loadAsync(base + 'una.glb').then(x => (avance(), x)), T('cara_c', 1), T('cara_n'), T('cara_r'), T('cuerpo_c', 1), T('cuerpo_n'), T('cuerpo_r'), T('iris', 1), T('esclera', 1), T('dientes_c', 1), T('dientes_n'), T('pelo'), T('cejas'), T('pestanas'), T('micro_n', 0, 1), T('shirt_n'), T('shirt_ao'), T('short_n'), T('short_ao'), T('punto_n', 0, 1), T('tela_n', 0, 1)]);
-  const cara = M.piel({ c: cc, n: cn, r: cr }, mi, { k: 'c', rep: 26, micro: .28, sat: .72, tono: [1.15, 1.15, 1.17] }), cuerpo = M.piel({ c: bc, n: bn, r: br }, mi, { k: 'b', rep: 70, micro: .25, sat: .70, tono: [1.13, 1.13, 1.15] }), oj = M.ojo(esc, iris), pelo = M.pelo(pe), COLOR_CEJA = { k: 'j', raiz: [.045, .026, .014], punta: [.075, .044, .024], corte: .22, br: .15 };
-  const mats = { piel_cara: cara, cartilago: cara, piel_cuerpo: cuerpo, ojo_i: oj, ojo_d: oj, pelo0: pelo, pelo1: pelo,
+  const cara = M.piel({ c: cc, n: cn, r: cr }, mi, { k: 'c', rep: 26, micro: .12, sat: .72, tono: [1.15, 1.15, 1.17] }), cuerpo = M.piel({ c: bc, n: bn, r: br }, mi, { k: 'b', rep: 70, micro: .06, n: .6, sat: .70, tono: [1.13, 1.13, 1.15] }), oj = M.ojo(esc, iris), pelo = M.pelo(pe), COLOR_CEJA = { k: 'j', raiz: [.045, .026, .014], punta: [.075, .044, .024], corte: .22, br: .15 };
+  const mats = { piel_cara: cara, cartilago: cara, piel_cuerpo: cuerpo, gym_cuerpo: cuerpo, gym_cuello: cara, ojo_i: oj, ojo_d: oj, pelo0: pelo, pelo1: pelo,
     cejas: M.pelo(ce, COLOR_CEJA), pestanas: M.pestanas(ps),
     dientes: new THREE.MeshPhysicalMaterial({ map: dc, normalMap: dn, normalScale: new THREE.Vector2(1, -1), roughness: .3 }),
     sombra_ojo: M.sombraOjo(),
@@ -60,6 +60,8 @@ async function arranca() {
   }
   g.scene.traverse(o => { if (o.userData.sinSombra) o.castShadow = false; });
   E.add(g.scene); globalThis.RLR = { E, cam, ctl, R, mats, vista, principal, THREE };
+  const viste = gym => { for (const [n, v] of [['camisa', !gym], ['short', !gym], ['gym_cuerpo', gym], ['gym_cuello', gym]]) g.scene.getObjectByName(n).visible = v; $('ropa').textContent = gym ? 'Camiseta' : 'Gimnasio'; };
+  let gym = Q.get('ropa') === 'gym'; viste(gym); $('ropa').onclick = () => viste(gym = !gym);
   if (Q.has('v')) actual = Q.get('v'); if (Q.get('sin')) for (const n of Q.get('sin').split(',')) { const o = E.getObjectByName(n); if (o) o.visible = false; }
   mide(); if (Q.has('c')) { const [x, y, z, d, a] = Q.get('c').split(',').map(Number), r = a * Math.PI / 180; ctl.minDistance = .05; ctl.target.set(x, y, z); cam.position.set(x + Math.sin(r) * d, y, z + Math.cos(r) * d); ctl.update(); }  // cámara de taller para revisar de cerca
   addEventListener('resize', mide); $('carga').style.opacity = 0; setTimeout(() => $('carga').remove(), 500);

@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glb import lee
 from scipy.spatial import cKDTree
 from scipy.sparse import csr_matrix, diags
+from scipy.sparse.csgraph import connected_components
 _RLR = "Ricardo López Reyero"
 D, SAL = sys.argv[1], sys.argv[2]
 POSE = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
@@ -38,7 +39,7 @@ def posa(j, a, P):
             q = np.einsum('vab,vb->va', M[:, :3, :3], p[k][:, :3]); q /= np.linalg.norm(q, axis=1, keepdims=True) + 1e-9; p[k] = np.hstack([q, p[k][:, 3:]])
 
 
-def tapado(V, N, Q, F, lejos=.09):
+def tapado(V, N, Q, F, lejos=.07):
     """¿La tela tapa este punto de piel? Rayo hacia afuera contra los triángulos de la ropa."""
     A, B, C = Q[F[:, 0]], Q[F[:, 1]], Q[F[:, 2]]; e1, e2 = B - A, C - A; cen = (A + B + C) / 3; kd = cKDTree(cen); r = np.zeros(len(V), bool)
     for i, (v, n) in enumerate(zip(V, N)):
@@ -55,7 +56,7 @@ def recorta(p, Q, F, anillos=3):
     _, g = np.unique(np.round(V, 5), axis=0, return_inverse=True); g = g.ravel(); T = np.ones(g.max() + 1, bool); np.logical_and.at(T, g, t)
     for _ in range(anillos):  # deja un margen de piel bajo el borde de la tela
         k = T[g[I]].all(1); m = np.ones_like(T); m[g[I[~k]].ravel()] = False; T &= m
-    p['I'] = I[~T[g[I]].all(1)].ravel()
+    f = T[g[I]].all(1); p['I'] = I[~f].ravel(); return {**p, 'I': I[f].ravel()}  # lo tapado, para la vista de gimnasio
 
 
 def compacta(p):
@@ -71,6 +72,24 @@ def retoca(P, L):
                 e = np.array([sx, 1, 1]); c = np.array(r['centro']) * e; q = (V - c) / np.array(r['radio']); w = np.clip(1 - (q * q).sum(1), 0, 1)[:, None] ** 2
                 D += w * (np.array(r.get('mueve', [0, 0, 0])) * e + (V - c) * (np.array(r.get('escala', [1, 1, 1])) - 1))
         p['POSITION'] = V + D
+
+
+def sin_forro(p, V, N):
+    """Quita la capa interior del dobladillo: pegada a la de afuera se encimaba y parpadeaba. La tela ya se ve por los dos lados."""
+    I = p['I'].reshape(-1, 3); cen = p['POSITION'][I].mean(1); _, i = cKDTree(V).query(cen, 5); m = N[i].mean(1); n = p['NORMAL'][I][..., :3].mean(1); d = (m * n).sum(1) / (np.linalg.norm(m, axis=1) * np.linalg.norm(n, axis=1) + 1e-9); k = I[d > -.05]
+    _, c = np.unique(np.round(p['POSITION'], 5), axis=0, return_inverse=True); T = c.ravel()[k]; n = T.max() + 1; _, L = connected_components(csr_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (n, n)), directed=False)
+    q = L[T[:, 0]]; m = np.bincount(q); k = k[m[q] > 400]; p['I'] = k.ravel(); print('forro fuera', len(I) - len(k))  # y las tiritas sueltas
+
+
+def separa(p, V, N, aire, vueltas=4):
+    """Empuja la tela hacia afuera hasta dejar un poco de aire sobre la piel, con el empujón repartido para que no haga bolitas."""
+    kd = cKDTree(V); X = p['POSITION'].astype(float); _, c = np.unique(np.round(X, 5), axis=0, return_inverse=True); c = c.ravel(); n = c.max() + 1; T = c[p['I'].reshape(-1, 3)]; a = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); a = np.vstack([a, a[:, ::-1]])
+    A = csr_matrix((np.ones(len(a)), (a[:, 0], a[:, 1])), (n, n)); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; Z = np.zeros((n, 3)); Z[c] = X
+    for v in range(vueltas):
+        d, i = kd.query(Z, 5); m = N[i].mean(1); m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9; h = ((Z - V[i].mean(1)) * m).sum(1); e = np.where(d[:, 0] < .05, np.clip(aire - h, 0, .03), 0)
+        for _ in range(3): e = np.maximum(e, .9 * (A @ e))
+        Z += m * e[:, None]
+    p['POSITION'] = Z[c]
 
 
 def amarra(R, jr, g):
@@ -89,16 +108,14 @@ def amarra(R, jr, g):
 jc, C, ac = lee(D + '/cara.glb'); jb, B, ab = lee(D + '/cuerpo.glb'); jr, R, ar = lee(D + '/ropa.glb')
 if os.path.exists(D + '/guia.glb'): amarra(R, jr, D + '/guia.glb')
 RT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'retoques.json'))); PELO = {n: lee(f'{D}/{n}.glb')[1][0] for n in ('pelo0', 'pelo1', 'cejas')}
-retoca(C + [PELO['cejas']], RT['cara']); retoca([R[0]], RT['camisa'])
-for x in ((jc, ac, C), (jb, ab, B), (jr, ar, R)): posa(*x)
-for i, q in enumerate(R):  # la tela, justo encima de la piel
-    Q, F = q['POSITION'], q['I'].reshape(-1, 3)
+retoca(C + [PELO['cejas']], RT['cara']); retoca([R[0]], RT['camisa']); retoca(B, RT['cuerpo'])
+PV = np.vstack([B[0]['POSITION'], C[0]['POSITION']]); PN = np.vstack([B[0]['NORMAL'][:, :3], C[0]['NORMAL'][:, :3]])
+[sin_forro(q, PV, PN) for q in R]; separa(R[1], PV, PN, .006); separa(R[0], PV, PN, .006); SN = R[1]['NORMAL'][:, :3]; hacia = ((R[1]['POSITION'] - np.array([0, 0, .02])) * [1, 0, 1] * SN).sum(1) > 0; separa(R[0], R[1]['POSITION'][hacia], SN[hacia], .004, 2)
 todas = np.vstack([q['POSITION'] for q in R]); F = np.vstack([q['I'].reshape(-1, 3) + o for q, o in zip(R, np.cumsum([0] + [len(q['POSITION']) for q in R[:-1]]))])
-antes = len(B[0]['I']) // 3
-if antes > 55000: recorta(B[0], todas, F); recorta(C[0], todas, F)  # Unreal ya suele entregarlo recortado; repetirlo comería brazo
-print('piel del cuerpo', antes, '->', len(B[0]['I']) // 3)
+antes = len(B[0]['I']) // 3; OC, OK = recorta(B[0], todas, F), recorta(C[0], todas, F); print('piel del cuerpo', antes, '->', len(B[0]['I']) // 3)
+for x in ((jc, ac, C + [OK]), (jb, ab, B + [OC]), (jr, ar, R)): posa(*x)
 nombres = ['piel_cara', 'dientes', 'saliva', 'ojo_i', 'ojo_d', 'sombra_ojo', 'pestanas', 'lagrimal', 'cartilago']
-piezas = [(n, p) for n, p in zip(nombres, C) if n not in ('saliva',)] + [('piel_cuerpo', B[0]), ('camisa', R[0]), ('short', R[1])]
+piezas = [(n, p) for n, p in zip(nombres, C) if n not in ('saliva',)] + [('piel_cuerpo', B[0]), ('gym_cuerpo', OC), ('gym_cuello', OK), ('camisa', R[0]), ('short', R[1])]
 for n in ('pelo0', 'pelo1', 'cejas'): piezas.append((n, PELO[n]))
 
 bins, vistas, acc, mallas = [], [], [], []; off = 0

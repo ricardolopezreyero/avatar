@@ -187,13 +187,14 @@ Es la que sigue adelante. **Una sola persona, siempre el mismo molde**: los camb
 
 1. `fabrica/unreal/` (dentro de Unreal, en la máquina rentada): `recetas.py` describe a la persona, `taller.py` la crea y la fotografía,
    `retoca.py` cambia zonas de la ya hecha dejando respaldo. `formas.py` y `pieles.py` sacan mallas y pieles.
-2. `fabrica/web/texturas.py ORIGINALES SALIDA/t` deja las pieles listas para web.
+2. `fabrica/web/texturas.py ORIGINALES SALIDA/t` deja la piel pareja, pinta las uñas y ajusta tamaños. Después `fabrica/web/deportivo.py GUIA.glb ORIGINALES SALIDA/t`
+   marca apenas el abdomen y pinta el conjunto de gimnasio. `atleta.py` cambia medidas del cuerpo y `arma.py` lo rearma con su ropa.
 3. `fabrica/web/junta.py PIEZAS SALIDA/una.glb postura.json` une todo, baja los brazos y aplica `retoques.json` (nariz, boca, mandíbula, cintura).
    Es el camino rápido para afinar: editar un número y volver a correr tarda dos segundos.
 4. `web/una/` es el visor. Busca el modelo en `web/una/datos/`, que **no se sube**: los modelos de Epic no van a este repositorio público.
    `?v=rostro|medio|manos|pies|cuerpo&g=grados` elige la toma y `?c=x,y,z,distancia,grados` acerca la cámara a un punto.
 
-La persona es original: no copia a nadie real. La piel bajo la ropa no se exporta.
+La persona es original: no copia a nadie real. El cuerpo base siempre lleva su conjunto deportivo; no existe versión desnuda.
 
 ## Siguientes pasos
 

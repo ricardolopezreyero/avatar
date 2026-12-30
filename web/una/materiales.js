@@ -21,11 +21,11 @@ const luzPiel = [`#include <lights_physical_pars_fragment>`, THREE.ShaderChunk.l
 
 export function piel(t, micro, o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map: t.c, normalMap: t.n, roughnessMap: t.r, normalScale: new THREE.Vector2(o.n ?? 1, -(o.n ?? 1)), roughness: 1, metalness: 0, specularIntensity: 1, sheen: .18, sheenRoughness: .55, sheenColor: new THREE.Color(1, .82, .74) });
-  return injerta(m, 'piel' + (o.k || ''), { tMicro: { value: micro }, uMicro: { value: o.micro ?? .35 }, uRep: { value: o.rep ?? 60 }, uSuave: { value: 1 }, uTono: { value: new THREE.Color(...(o.tono || [1, 1, 1])) }, uSat: { value: o.sat ?? 1 }, uBrillo: { value: o.brillo ?? 0 } }, [
+  return injerta(m, 'piel' + (o.k || ''), { tMicro: { value: micro }, uMicro: { value: o.micro ?? .35 }, uRep: { value: o.rep ?? 60 }, uSuave: { value: .6 }, uTono: { value: new THREE.Color(...(o.tono || [1, 1, 1])) }, uSat: { value: o.sat ?? 1 }, uBrillo: { value: o.brillo ?? 0 } }, [
     ['#include <common>', '#include <common>\nuniform sampler2D tMicro; uniform float uMicro, uRep, uSuave, uSat, uBrillo; uniform vec3 uTono;'], luzPiel,
     ['#include <map_fragment>', '#include <map_fragment>\n float gr = dot( diffuseColor.rgb, vec3( .3, .59, .11 ) ); diffuseColor.rgb = mix( vec3( gr ), diffuseColor.rgb, uSat ) * uTono;'],
     ['#include <normal_fragment_maps>', `vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2. - 1.; vec2 mi = texture2D( tMicro, vNormalMapUv * uRep ).xy * 2. - 1.; mapN.xy = ( mapN.xy + mi * uMicro ) * normalScale; normal = normalize( tbn * mapN );`],
-    ['#include <roughnessmap_fragment>', `float roughnessFactor = clamp( texture2D( roughnessMap, vRoughnessMapUv ).g + uBrillo, .3, .95 );`],
+    ['#include <roughnessmap_fragment>', `float roughnessFactor = clamp( texture2D( roughnessMap, vRoughnessMapUv ).g + uBrillo, .18, .95 );`],
   ]);
 }
 
