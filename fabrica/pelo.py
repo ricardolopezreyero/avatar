@@ -184,6 +184,7 @@ def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
 
     # ── 2. cada mechón crece: se peina, cae y resbala sobre el cuerpo ──
     paso = 0.022
+    atras_todo = P.get("caida") == "atras"                  # el pelo cae por detrás de los hombros y deja limpio el frente
     capa = rng.random(n)                                    # 0 = pegado al cráneo, 1 = capa de afuera
     capa[es_pelusa] = 0.45
     hebras, radios = [], []
@@ -217,7 +218,7 @@ def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
                 if dentro or dist < margen:
                     q = np.array(loc) + nrm * margen
                     if nrm[2] > 0.35 and q[2] < z_menton - 0.03:                           # cayó sobre el hombro: resbala al pecho o a la espalda
-                        q[1] += (-1.0 if q[1] < y_tronco else 1.0) * 0.012
+                        q[1] += (1.0 if (atras_todo or q[1] >= y_tronco) else -1.0) * (0.016 if atras_todo else 0.012)
                         q[0] -= np.sign(q[0]) * 0.006
             if q[2] < z_menton - 0.06 and abs(q[0]) > x_hombro - 0.015:                    # no se abre más allá de los hombros
                 q[0] = np.sign(q[0]) * (x_hombro - 0.015)

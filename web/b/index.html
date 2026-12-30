@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- RLR · Avatar, versión B (candidata) — Ricardo López Reyero
+     Muestra un personaje MetaHuman ya convertido a GLB por el proyecto metahuman-to-glb (visor MIT en visor.js).
+     El modelo NO vive en este repositorio: se pide a la página pública de sus autores (pesa 51 MB y es contenido
+     bajo licencia de Epic Games). Parámetros:
+       ?personaje=ada|taro|bo|bruce   ?base=<otra dirección con la misma estructura>   ?vista=rostro|medio|cuerpo -->
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Avatar · versión B (candidata)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d11; color: #d9dde5; font: 15px/1.4 system-ui, sans-serif; }
+  #escena { position: fixed; inset: 0; }
+  #estado { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px; background: #0b0d11cc; }
+  #estado a { color: #8fc1ff; }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head><body>
+<div id="escena"></div>
+<div id="estado" role="status">Cargando el modelo candidato (pesa unos 50 MB; tarda)…</div>
+<script type="module">
+import { mount } from './visor.js';
+const q = new URLSearchParams(location.search);
+const FICHAS = { ada: 'characters/ada/', taro: 'characters/taro/', bo: '5.7/characters/bo/', bruce: '5.7/characters/bruce/' };
+const personaje = FICHAS[q.get('personaje')] ? q.get('personaje') : 'ada';
+const base = (q.get('base') || 'https://creategamecharacters.github.io/metahuman-to-glb/').replace(/\/?$/, '/') + FICHAS[personaje];
+const estado = document.getElementById('estado');
+try {
+  const v = await mount(document.getElementById('escena'), {
+    glbUrl: base + personaje + '.glb', mappingUrl: base + 'mh_materials.json', characterId: personaje,
+    autoRotate: false, interactive: true });
+  // encuadres fijos, para comparar con la versión A en las mismas tomas
+  const vista = q.get('vista');
+  if (vista === 'medio' || vista === 'cuerpo') {
+    const THREE = await import('three');
+    const caja = new THREE.Box3().setFromObject(v.gltf.scene), alto = caja.max.y - caja.min.y;
+    const cx = (caja.min.x + caja.max.x) / 2, cz = (caja.min.z + caja.max.z) / 2;
+    const y = caja.min.y + alto * (vista === 'cuerpo' ? 0.52 : 0.76);
+    const lejos = alto * (vista === 'cuerpo' ? 2.05 : 0.95);
+    v.controls.maxDistance = lejos * 3;
+    v.camera.position.set(cx, y, cz + lejos); v.controls.target.set(cx, y, cz); v.controls.update();
+  }
+  window.__listo = true;
+  estado.innerHTML = 'Versión B · MetaHuman «' + personaje + '» · visor y conversión de ' +
+    '<a href="https://github.com/creategamecharacters/metahuman-to-glb" rel="noopener">metahuman-to-glb</a> (MIT) · personaje © Epic Games';
+} catch (e) {
+  window.__listo = 'error';
+  estado.textContent = 'No se pudo cargar el modelo candidato: ' + (e && e.message || e);
+}
+</script>
+</body></html>

@@ -26,6 +26,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 | Brazos, antes y después de la auditoría | ![brazos](docs/img/05-brazos-antes-y-ahora.jpg) |
 | Rostro, antes y después de la pasada de realismo | ![rostro](docs/img/06-rostro-antes-y-ahora.jpg) |
 | Cuerpo atlético, antes y ahora | ![cuerpo](docs/img/07-cuerpo-atletico-antes-y-ahora.jpg) |
+| Versión A (la de aquí) contra versión B (candidata MetaHuman) | ![a-b](docs/img/08-version-a-contra-b.jpg) |
 
 **Lo que ya hay:** una mujer sintética (`ella`) con cara proporcionada, ropa, cuerpo base, seis gestos, parpadeo, y dos
 movimientos (de pie y caminar). El estudio gira, acerca y cambia de atuendo con un botón.
@@ -59,6 +60,15 @@ el paso es agregar formas correctivas por articulación, no anatomía completa.
 Pendiente de esta parte: cotejar la tabla de referencia contra el libro (se transcribió de memoria), y usar una tabla
 aparte para mujer y para hombre.
 
+## Dos versiones para escoger
+
+- **Versión A**, la de este repositorio: `web/index.html`. Se construye sola desde una receta y cualquiera puede
+  cambiarla, pero parte de un maniquí gratuito y se nota.
+- **Versión B**, candidata traída de GitHub: `web/b/index.html`. Es un MetaHuman de Epic Games convertido para three.js;
+  se ve mucho más real, pero la persona se diseña en Unreal Engine y no en la página.
+- **Lado a lado:** `web/comparar.html`. Los detalles, la búsqueda y lo que falta confirmar están en
+  [`candidatos/README.md`](candidatos/README.md).
+
 ## Cuerpo atlético
 
 El cuerpo de `ella` se rehízo de principio a fin en cuatro pasos, todos desde la receta:
@@ -72,6 +82,9 @@ El cuerpo de `ella` se rehízo de principio a fin en cuatro pasos, todos desde l
    pinta punto por punto.
 4. **Postura:** pecho afuera, hombros atrás, cuello erguido y brazos rectos junto al cuerpo (`postura` en la receta, en
    grados; se suma a los clips de estar de pie y caminar).
+
+Después se bajó a un atlético estilizado (el primer intento salió de fisicoculturista) y el conjunto interior del cuerpo
+base se volvió a dibujar con curvas en vez de recortarlo de la malla: escote redondo, sisa curva y orillas limpias.
 
 La auditoría anatómica sigue pasando completa (13 de 13 proporciones, simetría y encaje) con el cuerpo nuevo.
 Para un cuerpo menos marcado basta bajar `definicion` y `macro.muscle` en la receta.

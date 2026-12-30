@@ -7,6 +7,8 @@
 | Herramienta que arma el cuerpo | **MPFB 2**, <https://github.com/makehumancommunity/mpfb2> | GPLv3 (sólo se ejecuta al construir; no se copia ningún archivo suyo al repositorio) | no se redistribuye |
 | Movimientos «de pie» y «caminar» | **Microsoft Rocketbox Avatar Library**, <https://github.com/microsoft/Microsoft-Rocketbox>, Copyright (c) 2020 Microsoft | **MIT** | `fabrica/clips/*.glb` (personajes de Isla descomprimidos) y los clips dentro de `web/modelos/*.glb` |
 | Motor 3D | **three.js** r188, <https://threejs.org> | MIT (`web/lib/three/LICENSE`) | `web/lib/three/` |
+| Versión B (candidata): visor y guiones de conversión | **metahuman-to-glb**, <https://github.com/creategamecharacters/metahuman-to-glb> | **MIT** (`web/b/LICENSE`, `candidatos/metahuman-to-glb/LICENSE`) | `web/b/visor.js`, `candidatos/metahuman-to-glb/` |
+| Versión B (candidata): los personajes Ada, Taro, Bo y Bruce | **MetaHuman**, Epic Games, vía la demostración pública de metahuman-to-glb | Licencia de Unreal Engine / MetaHuman (**pendiente de confirmar** para uso propio) | **no se copian**: la página los pide a sus autores |
 | Blender como módulo de Python (`bpy`) | <https://www.blender.org> | GPL (sólo se ejecuta al construir) | no se redistribuye |
 
 Hechos aquí por código: texturas de iris, relieve fino de piel, tinte de pelo y de ropa, maquillaje, el conjunto interior del

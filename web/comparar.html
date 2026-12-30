@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- RLR · Avatar: las dos versiones lado a lado — Ricardo López Reyero
+     A = la hecha aquí con código (MakeHuman + fábrica).  B = candidata traída de GitHub (MetaHuman convertido a GLB). -->
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Avatar · comparar versiones</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101114; color: #e6e8ec; font: 15px/1.4 system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 100%; }
+  section { display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+  h2 { margin: 0; padding: 10px 14px; font-size: 15px; font-weight: 600; background: #1b1c1f; }
+  h2 small { font-weight: 400; color: #a9aeb8; }
+  iframe { width: 100%; height: 100%; border: 0; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+</style>
+</head><body>
+<main>
+  <section><h2>Versión A <small>· hecha aquí con código</small></h2><iframe src="./index.html" title="Versión A"></iframe></section>
+  <section><h2>Versión B <small>· candidata (MetaHuman, repositorio externo)</small></h2><iframe id="b" title="Versión B"></iframe></section>
+</main>
+<script>document.getElementById('b').src = './b/index.html' + location.search;   // deja pasar ?personaje= y ?base=</script>
+</body></html>

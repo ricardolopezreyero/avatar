@@ -443,9 +443,12 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c, musc=None):
         sube = mascara_uv(cuerpo, np.clip(musc["relieve"] / 0.002, 0, 1), TAM_PIEL, 3)
         baja = mascara_uv(cuerpo, np.clip(-musc["relieve"] / 0.002, 0, 1), TAM_PIEL, 3)
         # el abdomen se dibuja punto por punto: a cada pixel de la piel se le calcula su posición en el cuerpo
-        xr = mascara_uv(cuerpo, ((c[:, 0] + 2) * musc["caja"]).astype(np.float32), TAM_PIEL)
-        zr = mascara_uv(cuerpo, ((c[:, 2] + 2) * musc["caja"]).astype(np.float32), TAM_PIEL)
-        fr = mascara_uv(cuerpo, musc["frente"], TAM_PIEL, 1.5) * (xr > 1.0)
+        uno = mascara_uv(cuerpo, musc["caja"], TAM_PIEL)
+        hay = uno > 0.5
+        uno = np.maximum(uno, 1e-6)                        # en las orillas de cada triángulo el pintado se pasa de 1
+        xr = mascara_uv(cuerpo, ((c[:, 0] + 2) * musc["caja"]).astype(np.float32), TAM_PIEL) / uno
+        zr = mascara_uv(cuerpo, ((c[:, 2] + 2) * musc["caja"]).astype(np.float32), TAM_PIEL) / uno
+        fr = mascara_uv(cuerpo, musc["frente"], TAM_PIEL, 1.5) * hay
         surco, vientre = MU.abdomen(xr - 2, zr - 2, musc["z_ombligo"], musc["escala_tronco"])
         surco, vientre = surco * fr * rec["definicion"].get("abdomen", 1.0), vientre * fr
         surco, vientre = T.desenfoca(surco, 3), T.desenfoca(vientre, 3)
@@ -762,30 +765,48 @@ def prenda_interior(cuerpo, dirtex, rec):
     z_cr = float(z[medio].min())                        # entrepierna
     aro = (np.abs(z - (z_cr + 0.10)) < 0.02) & ~es_brazo & (np.abs(x) < 0.25)
     y_c = float(y[aro].mean())
-    atras = T._suave(y_c - 0.02, y_c + 0.02, y)         # 0 al frente, 1 en la espalda
-    # calzón: pretina a la cadera y pierna de corte clásico (más cubierto por detrás)
-    pend = 1.25 * (1 - atras) + 0.50 * atras
-    z_pierna = z_cr - 0.035 + pend * np.maximum(np.abs(x) - 0.035, 0)
-    d_calzon = np.minimum((z_cr + 0.185) - z, z - z_pierna)
-    # top deportivo: banda alrededor del busto y tirantes anchos que cruzan el hombro
     busto = ~es_brazo & (z > 0.66 * alto) & (z < 0.80 * alto) & (np.abs(x) > 0.04) & (np.abs(x) < 0.15) & (y < y_c)
-    i = np.nonzero(busto)[0][np.argmin(y[busto])]
-    z_ap, x_ap = float(z[i]), float(abs(x[i]))
-    d_banda = np.minimum(z - (z_ap - 0.075), (z_ap + 0.055 - 0.030 * atras) - z)
-    x_t = x_ap * (1 - 0.10 * np.clip((z - z_ap) / 0.20, 0, 1))
-    rig = cuerpo.find_armature()                        # el tirante cruza el hombro y ahí acaba: no sube por el cuello
+    z_ap = float(z[np.nonzero(busto)[0][np.argmin(y[busto])]])
+    rig = cuerpo.find_armature()
     z_cuello = float((rig.matrix_world @ rig.data.bones["neck_01"].head_local).z) + 0.02
-    d_tirante = np.minimum(np.minimum(0.016 - np.abs(np.abs(x) - x_t), z - z_ap), z_cuello - z)
-    d = np.maximum(d_calzon, np.maximum(d_banda, d_tirante))
-    d[es_brazo] = -1.0
-    w = np.clip(0.5 + d / 0.12, 0, 1).astype(np.float32)   # 0.5 = la orilla; rampa ancha para que interpole recto
-    alfa = mascara_uv(cuerpo, w, 1024, 0)
-    # la máscara sale con rendijas entre triángulos: se cierran y se suaviza un pelo, para que la orilla no salga dentada
+    z_ax = float((rig.matrix_world @ rig.data.bones["upperarm_l"].head_local).z) - 0.075      # axila
+
+    def forma(x, y, z, brazo):
+        """Distancia (m) a la orilla de la prenda: positiva adentro. Son curvas, no puntos de la malla, así que la orilla
+        sale igual de limpia en cualquier cuerpo. Sirve por vértice (para sacar la malla) y por pixel (para el recorte)."""
+        ax = np.abs(x)
+        atras = T._suave(y_c - 0.02, y_c + 0.02, y)     # 0 al frente, 1 en la espalda
+        # calzón: pretina recta a la cadera y pierna de corte clásico (más cubierto por detrás)
+        pend = 1.25 * (1 - atras) + 0.50 * atras
+        d_calzon = np.minimum((z_cr + 0.185) - z, z - (z_cr - 0.035 + pend * np.maximum(ax - 0.035, 0)))
+        # top deportivo: de abajo del busto a los hombros, con escote redondo y sisa curva; el tirante es lo que queda
+        # entre las dos curvas y cruza el hombro entero, de frente a espalda
+        z_esc = z_ap + 0.070 + 0.045 * atras            # fondo del escote (más alto en la espalda)
+        x_esc = 0.056 * np.sqrt(np.clip((z - z_esc) / (0.090 - 0.030 * atras), 0, 1))
+        d_escote = np.maximum(ax - x_esc, z_esc - z)
+        x_sisa = 0.170 - 0.072 * np.sqrt(np.clip((z - z_ax) / 0.085, 0, 1))
+        d_sisa = np.maximum(x_sisa - ax, z_ax - z)
+        d_top = np.minimum(np.minimum(z - (z_ap - 0.085), z_cuello - z), np.minimum(d_escote, d_sisa))
+        d_top = np.minimum(d_top, (0.5 - brazo) * 0.08)  # el brazo no lleva prenda
+        d_calzon = np.minimum(d_calzon, (0.5 - brazo) * 0.08)
+        return np.maximum(d_calzon, d_top)
+
+    w = np.clip(0.5 + forma(x, y, z, brazo) / 0.12, 0, 1).astype(np.float32)        # por vértice: qué parte de la malla se conserva
+    TAM_P = 2048
+    todo = np.ones(n, np.float32)
+    uno = mascara_uv(cuerpo, todo, TAM_P)               # en las orillas de cada triángulo el pintado se pasa de 1: se divide entre esto
+    hay = uno > 0.5
+    uno = np.maximum(uno, 1e-6)
+    xr, yr, zr = (mascara_uv(cuerpo, (v + 2).astype(np.float32), TAM_P) / uno for v in (x, y, z))
+    br = mascara_uv(cuerpo, brazo + 1, TAM_P) / uno - 1
+    br = np.where(hay, T.desenfoca(np.where(hay, br, 0), 4), 1.0)
+    alfa = np.clip(0.5 + forma(xr - 2, yr - 2, zr - 2, br) / 0.005, 0, 1) * hay         # por pixel: la orilla exacta
+    # la máscara sale con rendijas entre triángulos: se cierran y se suaviza un pelo
     alfa = np.asarray(Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
-                      .filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255.0
+                      .filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255.0
     rng = np.random.default_rng(31)
-    tejido = 1.0 + (rng.random((1024, 1024)).astype(np.float32) - 0.5) * 0.10
-    im = np.empty((1024, 1024, 4), np.float32)
+    tejido = 1.0 + (rng.random((TAM_P, TAM_P)).astype(np.float32) - 0.5) * 0.10
+    im = np.empty((TAM_P, TAM_P, 4), np.float32)
     im[..., :3] = np.array(rec.get("interior", (0.085, 0.095, 0.11)), np.float32) * tejido[..., None]
     im[..., 3] = alfa
     ruta = os.path.join(dirtex, rec["nombre"] + "_interior.png")
@@ -795,7 +816,7 @@ def prenda_interior(cuerpo, dirtex, rec):
     rp = os.path.join(dirtex, rec["nombre"] + "_piel.png")
     piel = np.asarray(Image.open(rp).convert("RGB"), np.float32) / 255.0
     # se cierra otra vez, más ancho, para que la pintura cruce también las costuras del mapa
-    cerrada = Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(9))
+    cerrada = Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(17))
     a = np.asarray(cerrada.resize(piel.shape[1::-1], Image.BILINEAR), np.float32) / 255.0
     a = np.clip((a - 0.54) / 0.04, 0, 1)[..., None]
     Image.fromarray((np.clip(piel * (1 - a) + im[..., :3].mean(axis=(0, 1)) * a, 0, 1) * 255).astype(np.uint8), "RGB").save(rp)
