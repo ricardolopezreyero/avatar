@@ -46,6 +46,8 @@ def pule(j, meta=None):
         if "KHR_materials_sheen" in ext:        # Blender exporta el color sin el peso: se deja un velo tenue
             v = [0.10, 0.075, 0.065] if n == "piel" else [0.22, 0.22, 0.22]
             ext["KHR_materials_sheen"]["sheenColorFactor"] = v
+        if n == "piel" and "metallicRoughnessTexture" in m.get("pbrMetallicRoughness", {}):
+            m["occlusionTexture"] = {"index": m["pbrMetallicRoughness"]["metallicRoughnessTexture"]["index"]}   # canal R: oclusión
         if n == "cornea":                       # capa que sólo refleja: negra y transparente; el visor le suma el brillo
             ext.pop("KHR_materials_transmission", None)
             ext.pop("KHR_materials_specular", None)

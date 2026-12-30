@@ -434,6 +434,10 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
         ml = mascara_uv(cuerpo, labios, TAM_PIEL, 1.5)
         aplica(ml, (0.60, 0.36, 0.32), 0.25)
     ruta = os.path.join(dirtex, rec["nombre"] + "_piel.png")
+    # sombreado de contacto: cuencas de los ojos, aletas de la nariz, comisuras, bajo la mandíbula, entre los dedos…
+    oc = mascara_uv(cuerpo, oclusion(cuerpo, c), TAM_PIEL, 2.5)
+    f_oc = rec["piel"].get("oclusion", 0.5)
+    a = a * (1 - oc[..., None] * f_oc * (1 - np.array((0.58, 0.40, 0.36), np.float32)))      # la sombra en la piel tira a rojiza, no a gris
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(ruta)
     # rugosidad: labios y zona T más brillantes
     rug = np.full((TAM_PIEL // 2, TAM_PIEL // 2), 0.50, np.float32)
@@ -443,7 +447,8 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
     mt = mascara_uv(cuerpo, zt.astype(np.float32), TAM_PIEL // 2, 6)
     rug -= mt * 0.07
     ruta_r = os.path.join(dirtex, rec["nombre"] + "_piel_orm.png")
-    orm = np.stack([np.ones_like(rug), np.clip(rug, 0.05, 1), np.zeros_like(rug)], -1)
+    oc2 = np.asarray(Image.fromarray((oc * 255).astype(np.uint8)).resize(rug.shape[::-1], Image.BILINEAR), np.float32) / 255
+    orm = np.stack([1 - 0.8 * oc2, np.clip(rug, 0.05, 1), np.zeros_like(rug)], -1)        # R = oclusión (luz ambiente), G = rugosidad
     Image.fromarray((orm * 255).astype(np.uint8)).save(ruta_r)
     return ruta, ruta_r
 
@@ -658,6 +663,39 @@ def cierra_labios(cuerpo, h, traslape=0.0003):
     return round(float(g.max()) * 1000, 2)
 
 
+def oclusion(cuerpo, c, rayos=40, alcance=0.05, semilla=3):
+    """Cuánto le tapa la luz ambiente a cada punto de la piel la piel de alrededor (0 = despejado, 1 = hundido).
+    Desde cada vértice salen rayos por su media esfera; los que topan cerca con otra parte del cuerpo cuentan como sombra."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    me = cuerpo.data
+    piel = np.zeros(len(c), bool)
+    piel[grupo(cuerpo, "body")] = True                     # sin las piezas de ayuda de la malla base
+    bvh = BVHTree.FromPolygons([tuple(map(float, v)) for v in c],
+                               [tuple(pl.vertices) for pl in me.polygons if all(piel[i] for i in pl.vertices)])
+    rng = np.random.default_rng(semilla)
+    dirs = rng.normal(size=(rayos, 3))
+    dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+    oc = np.zeros(len(c), np.float32)
+    for i in np.nonzero(piel)[0]:
+        n = np.array(me.vertices[i].normal)
+        k = dirs @ n
+        d = np.where(k[:, None] < 0, dirs - 2 * k[:, None] * n, dirs)      # los que apuntan hacia adentro se reflejan hacia afuera
+        k = np.abs(k)
+        o = Vector(c[i] + n * 0.0008)
+        s = 0.0
+        for dj, kj in zip(d, k):
+            if kj < 0.08:
+                continue
+            g = bvh.ray_cast(o, Vector(dj), alcance)
+            if g[0] is not None:
+                s += kj * (1 - g[3] / alcance)
+        oc[i] = s / k[k >= 0.08].sum()
+    oc = np.clip(oc * 1.6, 0, 1)
+    dice("oclusión: %d vértices, media %.2f, máx %.2f" % (int(piel.sum()), float(oc[piel].mean()), float(oc.max())))
+    return oc
+
+
 def empareja_tono(ruta, cuerpo, c, centros, radio, fuerza, que=""):
     """Lleva la piel de unas zonas (alrededor de «centros») al tono de la piel que las rodea, conservando parte del relieve
     pintado. Sirve para quitar enrojecimientos que la textura de la base trae de más."""
@@ -667,7 +705,7 @@ def empareja_tono(ruta, cuerpo, c, centros, radio, fuerza, que=""):
     lum = ip.mean(axis=2, keepdims=True)
     aro = (m > 0.03) & (m < 0.12)
     ref = ip[aro].mean(axis=0)                                               # el tono de la piel de alrededor
-    meta = ref * (0.55 + 0.45 * lum / ref.mean())
+    meta = ref * (0.2 + 0.8 * lum / ref.mean())
     f = (np.clip(m * 1.6, 0, 1) * fuerza)[..., None]
     dice("%s: piel de alrededor %s | zona corregida %d px" % (que, np.round(ref, 3).tolist(), int((f > 0.3).sum())))
     Image.fromarray((np.clip(ip * (1 - f) + meta * f, 0, 1) * 255).astype(np.uint8), "RGB").save(ruta)

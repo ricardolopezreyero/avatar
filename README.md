@@ -69,6 +69,9 @@ Cada cosa se midió primero y se corrigió en la fábrica, no a mano sobre el mo
 - **Pestañas:** las de abajo eran casi tan largas como las de arriba; `recorta_pestanas` las encoge hacia su raíz.
 - **Piel:** `empareja_tono` quita el enrojecimiento de párpados, rodillas y codos que trae la textura de la base, y el
   rubor ya no sube hasta los ojos. `limpia_piel` borra de la textura la piel que la ropa tapa.
+- **Sombras de contacto:** `oclusion` lanza rayos desde cada punto de la piel y oscurece (tirando a rojizo) lo que queda
+  hundido: cuencas de los ojos, aletas de la nariz, comisuras, bajo la mandíbula, entre los dedos.
+- **Forma de la cara:** mandíbula y mentón un poco más finos (ningún control pasa de 0.5).
 - **Cejas y maquillaje:** cejas con pelo (`eyebrow008`) y maquillaje `ligero` (apenas un tinte).
 
 ## Cabello
