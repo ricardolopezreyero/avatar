@@ -28,6 +28,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mpfb_entorno as E      # noqa: E402
 import anatomia as A          # noqa: E402
+import musculos as MU         # noqa: E402
 import pelo as PL             # noqa: E402
 import recetas as R           # noqa: E402
 import texturas as T          # noqa: E402
@@ -351,7 +352,7 @@ def medidas_cara(h):
 
 # ─────────────────────────────── 3. texturas y materiales ───────────────────────────────
 
-def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
+def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c, musc=None):
     mh = E.asset(*rec["piel"]["mhmat"])
     dif = None
     for linea in open(mh, encoding="utf-8", errors="ignore"):
@@ -436,8 +437,24 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
     ruta = os.path.join(dirtex, rec["nombre"] + "_piel.png")
     # sombreado de contacto: cuencas de los ojos, aletas de la nariz, comisuras, bajo la mandíbula, entre los dedos…
     oc = mascara_uv(cuerpo, oclusion(cuerpo, c), TAM_PIEL, 2.5)
+    sombra = 1 - np.array((0.58, 0.40, 0.36), np.float32)
+    if musc is not None:                               # definición muscular (ver musculos.py): se pinta lo que la malla no alcanza
+        fp = rec["definicion"].get("pintura", 1.0)
+        sube = mascara_uv(cuerpo, np.clip(musc["relieve"] / 0.002, 0, 1), TAM_PIEL, 3)
+        baja = mascara_uv(cuerpo, np.clip(-musc["relieve"] / 0.002, 0, 1), TAM_PIEL, 3)
+        # el abdomen se dibuja punto por punto: a cada pixel de la piel se le calcula su posición en el cuerpo
+        xr = mascara_uv(cuerpo, ((c[:, 0] + 2) * musc["caja"]).astype(np.float32), TAM_PIEL)
+        zr = mascara_uv(cuerpo, ((c[:, 2] + 2) * musc["caja"]).astype(np.float32), TAM_PIEL)
+        fr = mascara_uv(cuerpo, musc["frente"], TAM_PIEL, 1.5) * (xr > 1.0)
+        surco, vientre = MU.abdomen(xr - 2, zr - 2, musc["z_ombligo"], musc["escala_tronco"])
+        surco, vientre = surco * fr * rec["definicion"].get("abdomen", 1.0), vientre * fr
+        surco, vientre = T.desenfoca(surco, 3), T.desenfoca(vientre, 3)
+        penumbra = 1 - np.array((0.74, 0.62, 0.58), np.float32)           # sombra suave: un surco poco profundo no se pone rojo
+        a = a * (1 - 0.55 * surco[..., None] * fp * penumbra) * (1 - 0.16 * baja[..., None] * fp * sombra)
+        a = a * (1 + (0.06 * vientre + 0.06 * sube)[..., None] * fp)
+        oc = np.clip(oc + 0.25 * surco * fp, 0, 1)
     f_oc = rec["piel"].get("oclusion", 0.5)
-    a = a * (1 - oc[..., None] * f_oc * (1 - np.array((0.58, 0.40, 0.36), np.float32)))      # la sombra en la piel tira a rojiza, no a gris
+    a = a * (1 - oc[..., None] * f_oc * sombra)                                               # la sombra en la piel tira a rojiza, no a gris
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(ruta)
     # rugosidad: labios y zona T más brillantes
     rug = np.full((TAM_PIEL // 2, TAM_PIEL // 2), 0.50, np.float32)
@@ -843,7 +860,7 @@ def pesa_ojos(obj):
         g.add([int(i) for i in np.nonzero(c[:, 0] * s > 0)[0]], 1.0, "REPLACE")
 
 
-def retarget(rig, glb_clips, estatura):
+def retarget(rig, glb_clips, estatura, postura=None):
     """Pasa los clips `caminar` y `quieto` (Rocketbox, MIT; mismos que usa la capa de gente) a este esqueleto.
 
     Método: para cada hueso, el giro en espacio de mundo respecto a la pose de reposo del origen se aplica
@@ -875,6 +892,16 @@ def retarget(rig, glb_clips, estatura):
     for d in ("spine_01", "spine_02", "spine_03", "neck_01"):
         alinea[d] = Quaternion()
     orden = [b.name for b in rig.data.bones]            # padres antes que hijos
+    # postura: giros fijos (grados, en ejes del mundo; el avatar mira a −y) que se suman a los del clip.
+    # Pecho afuera, hombros atrás, brazos colgando rectos junto al cuerpo y cuello erguido.
+    P_ = postura or {}
+    gx = lambda g: Quaternion((1, 0, 0), math.radians(g))
+    gz = lambda g: Quaternion((0, 0, 1), math.radians(g))
+    tronco = {"spine_02": gx(-0.4 * P_.get("pecho", 0)), "spine_03": gx(-P_.get("pecho", 0)), "neck_01": gx(-P_.get("cuello", 0)),
+              "clavicle_l": gz(P_.get("hombros", 0)), "clavicle_r": gz(-P_.get("hombros", 0))}
+    brazos = {"upperarm_l": gx(P_.get("brazos", 0)), "upperarm_r": gx(P_.get("brazos", 0)),
+              "lowerarm_l": gx(P_.get("antebrazos", 0)), "lowerarm_r": gx(P_.get("antebrazos", 0)),
+              "hand_l": gx(P_.get("antebrazos", 0)), "hand_r": gx(P_.get("antebrazos", 0))}
     esc = (Pd["pelvis"].z) / max(Ps["pelvis"].z, 1e-6)
     if not src.animation_data:
         src.animation_data_create()
@@ -899,6 +926,10 @@ def retarget(rig, glb_clips, estatura):
                 q = (src.matrix_world @ src.pose.bones[s].matrix).to_quaternion()
                 delta = q @ Rs[s].inverted()
                 mundo[d] = delta @ alinea[d] @ Rd[d]
+                if d in tronco:
+                    mundo[d] = tronco[d] @ mundo[d]
+                elif d in brazos and nombre == "quieto":
+                    mundo[d] = brazos[d] @ mundo[d]
             pose_arm = {}
             for n in orden:
                 pb = rig.pose.bones[n]
@@ -1078,9 +1109,26 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     ojos_c = coords(piezas["ojos"][0])
     h = hitos_cara(cuerpo, c, ojos_c, piezas["ojos"][0].data.polygons)
     recorta_pestanas(piezas["pestanas"][0], cuerpo, h, **rec.get("pestanas_largo", {}))
+    musc = None
+    if rec.get("definicion"):                          # cuerpo atlético: relieve entre músculos y abdomen marcado (musculos.py)
+        me = cuerpo.data
+        nor = np.array([v.normal[:] for v in me.vertices], np.float32)
+        piel_v = np.zeros(len(c), bool)
+        piel_v[grupo(cuerpo, "body")] = True
+        ar = np.array([e.vertices[:] for e in me.edges], int)
+        ar = ar[piel_v[ar[:, 0]] & piel_v[ar[:, 1]]]
+        huesos = {b: np.array(rig.data.bones[b].head_local) for b in ("spine_01", "spine_03", "neck_01", "clavicle_l", "foot_l",
+                                                                      "hand_l", "hand_r", "lowerarm_l", "lowerarm_r")}
+        c, rel, datos = MU.define(c, nor, ar, piel_v, huesos, rec["definicion"])
+        me.vertices.foreach_set("co", c.ravel())
+        me.update()
+        zo = datos["z_ombligo"]
+        musc = dict(datos, relieve=rel, frente=((nor[:, 1] < -0.2) & piel_v).astype(np.float32),
+                    caja=(piel_v & (np.abs(c[:, 0]) < 0.22) & (c[:, 2] > zo - 0.25) & (c[:, 2] < zo + 0.30)).astype(np.float32))
+        dice("definición muscular", json.dumps(datos))
     med = dict(nombre=nombre, sexo=rec["sexo"], cara=medidas_cara(h), cuerpo=medidas_cuerpo(cuerpo, c, rig, rec["sexo"]))
     dice("medidas", json.dumps(med["cara"]), json.dumps(med["cuerpo"]))
-    piel, piel_orm = textura_piel(rec, cuerpo, c, h, dirtex, coords(piezas["pestanas"][0]))
+    piel, piel_orm = textura_piel(rec, cuerpo, c, h, dirtex, coords(piezas["pestanas"][0]), musc)
     # la textura de la base trae los párpados enrojecidos (como irritados) y las rodillas y codos muy rojos: se emparejan
     if rec["piel"].get("parpados"):
         empareja_tono(piel, cuerpo, c, [h["ojo_i"], h["ojo_d"]], 0.040, rec["piel"]["parpados"], "párpados")
@@ -1286,7 +1334,7 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
 
     # ── animación ──
     if clips:
-        dur, fps = retarget(rig, clips, rec["estatura"])
+        dur, fps = retarget(rig, clips, rec["estatura"], rec.get("postura"))
         bpy.context.scene.render.fps = fps
         med["clips"] = {k: round(v / fps, 2) for k, v in dur.items()}
         dice("clips", med["clips"])

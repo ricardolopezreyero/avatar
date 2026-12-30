@@ -114,8 +114,11 @@ NEUTRA = dict(MUJER, nombre="neutra", estatura=1.72, detalles=[], rasgo=None,
 # Ella 01: mujer sintética (no parte de nadie real). Regla de esta receta: ningún deslizador pasa de 0.5;
 # los rasgos se sugieren, no se fuerzan, y por eso la cara no se deforma.
 ELLA = dict(MUJER, nombre="ella", edad_aparente=27, estatura=1.73,
-    macro=dict(gender=0.0, age=0.5, muscle=0.55, weight=0.42, proportions=0.95, height=0.60, cupsize=0.55,
-               firmness=0.80, race=dict(caucasian=0.70, asian=0.20, african=0.10)),
+    # cuerpo atlético: bastante músculo, poca grasa, proporciones ideales y todo firme
+    macro=dict(gender=0.0, age=0.5, muscle=0.96, weight=0.33, proportions=1.0, height=0.60, cupsize=0.50,
+               firmness=0.95, race=dict(caucasian=0.70, asian=0.20, african=0.10)),
+    definicion=dict(relieve=0.7, abdomen=1.0, pintura=1.0),          # ver musculos.py
+    postura=dict(pecho=5, hombros=7, brazos=8, antebrazos=12, cuello=3),   # grados: erguida, hombros atrás
     # De adentro hacia afuera: primero los huesos, luego músculo, luego grasa y al final lo que se ve.
     detalles=[
         # ── 1. HUESOS · largos que pide la auditoría (anatomia.py). Sin los tres primeros, los brazos salían 7 cm cortos ──
@@ -126,9 +129,18 @@ ELLA = dict(MUJER, nombre="ella", edad_aparente=27, estatura=1.73,
         ("chin-width-decr", 0.40), ("chin-bones-decr", 0.35),
         ("nose-hump-decr", 0.20), ("nose-width2-decr", 0.25), ("nose-width3-decr", 0.20),
         # ── 2. MÚSCULO (el tono general va en macro.muscle) ──
-        ("stomach-tone-incr", 0.60), ("neck-scale-horiz-decr", 0.30),
-        # ── 3. GRASA (la general va en macro.weight) ──
-        ("head-fat-decr", 0.25), *par("cheek-volume-decr", 0.20), ("buttocks-volume-incr", 0.20),
+        ("neck-scale-horiz-decr", 0.30),
+        # tronco: espalda ancha que baja a cintura angosta, abdomen y pelvis marcados
+        ("torso-vshape-incr", 0.45), ("torso-muscle-dorsi-incr", 0.60), ("measure-shoulder-dist-incr", 0.25),
+        ("stomach-tone-incr", 1.00), ("pelvis-tone-incr", 0.60), ("measure-waist-circ-decr", 0.25),
+        # brazos: hombro redondo (deltoides), bíceps y tríceps con forma, antebrazo firme
+        *par("upperarm-shoulder-muscle-incr", 0.65), *par("upperarm-muscle-incr", 0.55), *par("lowerarm-muscle-incr", 0.45),
+        # piernas y glúteos: muslo y pantorrilla trabajados, glúteo alto
+        *par("upperleg-muscle-incr", 0.70), *par("lowerleg-muscle-incr", 0.65), ("buttocks-volume-incr", 0.50),
+        # ── 3. GRASA (la general va en macro.weight) · poca: la que cubre el músculo sin borrarlo ──
+        ("head-fat-decr", 0.25), *par("cheek-volume-decr", 0.20),
+        *par("upperarm-fat-decr", 0.40), *par("lowerarm-fat-decr", 0.30), *par("upperleg-fat-decr", 0.40), *par("lowerleg-fat-decr", 0.30),
+        ("measure-knee-circ-decr", 0.20),
         # ── 4. PIEL Y FACCIONES · partes blandas: ojos, punta de la nariz, labios ──
         *par("eye-scale-incr", 0.15), *par("eye-corner1-up", 0.25), *par("eye-bag-decr", 0.50), *par("eye-height2-decr", 0.20),
         ("eyebrows-angle-up", 0.20),

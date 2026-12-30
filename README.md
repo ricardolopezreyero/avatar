@@ -25,6 +25,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 | El estudio en el navegador, con la vista de esqueleto | ![estudio](docs/img/04-estudio-web.jpg) |
 | Brazos, antes y después de la auditoría | ![brazos](docs/img/05-brazos-antes-y-ahora.jpg) |
 | Rostro, antes y después de la pasada de realismo | ![rostro](docs/img/06-rostro-antes-y-ahora.jpg) |
+| Cuerpo atlético, antes y ahora | ![cuerpo](docs/img/07-cuerpo-atletico-antes-y-ahora.jpg) |
 
 **Lo que ya hay:** una mujer sintética (`ella`) con cara proporcionada, ropa, cuerpo base, seis gestos, parpadeo, y dos
 movimientos (de pie y caminar). El estudio gira, acerca y cambia de atuendo con un botón.
@@ -57,6 +58,23 @@ el paso es agregar formas correctivas por articulación, no anatomía completa.
 
 Pendiente de esta parte: cotejar la tabla de referencia contra el libro (se transcribió de memoria), y usar una tabla
 aparte para mujer y para hombre.
+
+## Cuerpo atlético
+
+El cuerpo de `ella` se rehízo de principio a fin en cuatro pasos, todos desde la receta:
+
+1. **Volumen:** mucho músculo y poca grasa en los controles generales, más hombros, dorsales, cintura angosta, brazos,
+   muslos, pantorrillas y glúteos uno por uno (capas 2 y 3 de la receta).
+2. **Relieve** (`fabrica/musculos.py`): se mide en la malla qué sobresale y qué queda hundido a la escala de un
+   músculo y se acentúa, en la forma y en el color de la piel. No inventa músculos: subraya los que ya están.
+3. **Abdomen:** el recto abdominal sí se dibuja (línea alba, líneas semilunares y las tres intersecciones tendinosas),
+   colocado a partir del ombligo que se busca en la propia malla. Los surcos anchos van en la malla; el dibujo fino se
+   pinta punto por punto.
+4. **Postura:** pecho afuera, hombros atrás, cuello erguido y brazos rectos junto al cuerpo (`postura` en la receta, en
+   grados; se suma a los clips de estar de pie y caminar).
+
+La auditoría anatómica sigue pasando completa (13 de 13 proporciones, simetría y encaje) con el cuerpo nuevo.
+Para un cuerpo menos marcado basta bajar `definicion` y `macro.muscle` en la receta.
 
 ## Rostro: lo que delataba al muñeco
 
