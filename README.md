@@ -275,3 +275,15 @@ Para rehacerla: `python3 fabrica/web/tres.py PIEZAS web/cuatro/datos/una.glb` y 
 2. `fabrica/web/texturas.py` y `deportivo.py` preparan la piel. El cuerpo base siempre lleva conjunto deportivo.
 3. `fabrica/web/tres.py` arma todo: cara, cuerpo, pelo (`ondas.py`) y la ropa (`ropero.py`), cortada con código a la medida del cuerpo.
 4. `web/tres/persona.js` tiene los colores, las telas y la lista de conjuntos. Para agregar uno: la prenda en `tres.py` y su renglón en `persona.js`.
+
+## Pasar una mujer a la isla
+
+Las mujeres **se hacen aquí** y la isla (isla.capitaltorreon.com/mundo) las lee sola de `avatar.capitaltorreon.com/isla/`. No hay que tocar la isla para agregar otra.
+
+    python3 fabrica/web/isla.py 5.6 web/cinco/datos CARPETA_DEL_REPO_ISLA web/isla/
+
+Deja en `web/isla/` cinco cosas: `v56.glb` (de cerca, 2.2 MB, 22 huesos y 6 gestos), `v56.lejos.glb` (de lejos, 50 KB), `v56.json` (su ficha, huesos y clips), `gente.json` (la lista de todas) y, con `herramientas/estudio/minis.html` de la isla, `mini/v56.webp` (su foto para la portada). Luego se publica este sitio y ya.
+
+- Los modelos nacen de MetaHuman: `web/isla/` **no va al repositorio** y sólo la página de la isla puede leerlos (`web/_headers`).
+- Va con la ropa de diario (playera blanca, pantalón negro, tenis). La piel lleva la mitad del rubor que la isla le pone a los demás (`VIVA`), porque en piel clara salían manchas rojas.
+- La isla usa sus propios clips de caminar y respirar; los 50 movimientos de la V5 se quedan en esta página.

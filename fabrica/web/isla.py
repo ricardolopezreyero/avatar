@@ -1,0 +1,270 @@
+# RLR · De Avatar a la isla: saca a una mujer con el esqueleto, los gestos y los materiales que usa Isla La Encantada — Ricardo López Reyero
+#   python3 isla.py 5.6 DATOS CARPETA_DE_LA_ISLA SALIDA/
+#     DATOS   la carpeta web/cinco/datos (lo de todas en la raíz, lo suyo en v56/)
+#     sale    v56.glb (de cerca) · v56.lejos.glb (de lejos y para la sombra) · v56.json (ficha, huesos y clips) · gente.json (la lista de todas)
+# La isla mueve a todos con 22 huesos y seis gestos. Aquí se acomoda el cuerpo a esa pose de reposo, se juntan los 83 huesos en
+# los 22, los 52 gestos en los 6, y se reducen las mallas. Los clips de caminar y respirar son los de la isla.
+# necesita: pip install numpy scipy pillow opencv-python-headless meshoptimizer scikit-image
+import ctypes, io, json, struct, sys
+from pathlib import Path
+import cv2, numpy as np
+from PIL import Image
+
+_RLR = "Ricardo López Reyero"
+VER, DATOS, ISLA, SAL = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]); ID = 'v' + VER.replace('.', ''); SAL.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(ISLA / 'herramientas/estudio')); import glb; import multitud as mul
+GENTE = ISLA / 'web/mundo/modelos/gente'; REF = 'p03'                                  # de quién se toman los clips y la pose de reposo
+TOPE = dict(piel_cara=15000, piel_cuerpo=8000, dientes=1600, ojo_i=700, ojo_d=700, playera=6000, pantalon=5000, tenis=3400, tenis_suela=900, pestanas=1722, cartilago=400)
+MAPA = dict(pelvis='pelvis', spine_02='columna', spine_03='columna1', spine_05='columna2', neck_01='cuello', head='cabeza')
+for a, b in (('l', 'i'), ('r', 'd')): MAPA.update({f'clavicle_{a}': f'clavicula_{b}', f'upperarm_{a}': f'brazo_{b}', f'lowerarm_{a}': f'antebrazo_{b}', f'hand_{a}': f'mano_{b}', f'thigh_{a}': f'muslo_{b}', f'calf_{a}': f'pierna_{b}', f'foot_{a}': f'pie_{b}', f'ball_{a}': f'punta_{b}'})
+GESTOS = ['parpadeo', 'sonrisa', 'cejas', 'boca', 'mira_x', 'mira_y']; DOCE = np.radians(12)
+suave = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, None) ** (1 / 2.4) - .055)
+
+
+def rlr5(f):
+    b = Path(f).read_bytes(); n = struct.unpack('<I', b[4:8])[0]; j = json.loads(b[8:8 + n]); T = dict(f='<f4', h='<i2', b='i1', H='<u2', B='u1', I='<u4')
+    return j, {k: np.frombuffer(b, T[t], c, 8 + n + o) for k, (o, c, t) in j['partes'].items()}
+
+
+J, P = rlr5(DATOS / ID / 'ella.bin'); JR, R = rlr5(DATOS / 'ropa_diario.bin'); JP, H = rlr5(DATOS / ID / 'pelo.bin'); ella = json.loads((DATOS / ID / 'ella.json').read_text())
+hu, pa, q0 = J['huesos'], J['padre'], np.array(J['reposo'], float)[:, :3]; G = J['gestos']
+T = lambda n, lado=None: (lambda im: np.asarray(im if not lado else im.resize((lado, lado), Image.LANCZOS), np.float32) / 255)(Image.open((DATOS / ID / 't' if n in ('cara_u', 'iris') else DATOS / 't') / (n + '.webp')).convert('RGB'))
+
+# ── El esqueleto de la isla ──
+jr, Br = glb.abre(GENTE / (REF + '.glb')); sk = jr['skins'][0]; ju = sk['joints']; nom = [jr['nodes'][k]['name'] for k in ju]; pad = {h: k for k, n in enumerate(jr['nodes']) for h in n.get('children', [])}; padre = [ju.index(pad[k]) if pad.get(k) in ju else -1 for k in ju]
+
+
+def mq(q): x, y, z, w = np.array(q, float) / np.linalg.norm(q); return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+orden = sorted(range(22), key=lambda i: (lambda f: f(f, i))(lambda f, i: 0 if padre[i] < 0 else 1 + f(f, padre[i])))
+Rr, pr = np.zeros((22, 3, 3)), np.zeros((22, 3))
+for i in orden:
+    n = jr['nodes'][ju[i]]; r, t = mq(n.get('rotation', [0, 0, 0, 1])), np.array(n.get('translation', [0, 0, 0]), float); k = padre[i]
+    Rr[i], pr[i] = (r, t) if k < 0 else (Rr[k] @ r, pr[k] + Rr[k] @ t)
+suyo = {v: hu.index(k) for k, v in MAPA.items()}                                       # hueso de la isla → el mío
+
+
+def gira(a, b):
+    a, b = a / np.linalg.norm(a), b / np.linalg.norm(b); v, c = np.cross(a, b), a @ b; K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + K + K @ K / (1 + c)
+
+
+ABRE = 7.                                                                                # grados que se separan los brazos: su cadera es más ancha y las manos tocaban el muslo
+abre = lambda g, s: (lambda a: np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]))(np.radians(g) * s)
+HIJO = {f'{a}_{l}': f'{b}_{l}' for l in 'id' for a, b in (('clavicula', 'brazo'), ('brazo', 'antebrazo'), ('antebrazo', 'mano'), ('muslo', 'pierna'), ('pierna', 'pie'))}
+Rm, pm = {}, {}                                                                         # cuánto gira cada hueso mío para quedar en la pose de la isla, y dónde queda
+for i in orden:
+    n = nom[i]; k = padre[i]; b = suyo[n]; Rk = np.eye(3) if k < 0 else Rm[nom[k]]
+    pm[n] = q0[b] if k < 0 else pm[nom[k]] + Rk @ (q0[b] - q0[suyo[nom[k]]])
+    if n in HIJO: c = suyo[HIJO[n]]; meta = pr[nom.index(HIJO[n])] - pr[i]; meta = (abre(ABRE, np.sign(meta[0])) if n[:6] == 'brazo_' else np.eye(3)) @ meta; Rk = gira(Rk @ (q0[c] - q0[b]), meta) @ Rk
+    if n.startswith('pie_'): Rk = np.eye(3)                                             # el pie sigue plano en el piso
+    Rm[n] = Rk
+aquien = []                                                                             # cada hueso mío, a cuál de los 22 le toca
+for b in range(len(hu)):
+    k = b
+    while k >= 0 and hu[k] not in MAPA: k = pa[k]
+    aquien.append(nom.index(MAPA[hu[k]]) if k >= 0 else nom.index('pelvis'))
+aquien = np.array(aquien); RM = np.array([Rm[n] for n in nom]); PM = np.array([pm[n] for n in nom]); Q = np.array([q0[suyo[n]] for n in nom])
+print('se acomoda:', {n: round(float(np.degrees(np.arccos(np.clip((np.trace(Rm[n]) - 1) / 2, -1, 1)))), 1) for n in ('clavicula_i', 'brazo_i', 'antebrazo_i', 'muslo_i', 'pierna_i')})
+
+
+def junta_pesos(j, w):
+    n = len(j); A = np.zeros((n, 22), np.float32); np.add.at(A, (np.arange(n)[:, None].repeat(j.shape[1], 1), aquien[j]), w); return A
+
+
+def posa(p, A, v=False):                                                                # lleva puntos (o direcciones) a la pose de la isla
+    s = np.einsum('kij,nj->nki', RM, p) if v else np.einsum('nkij,nkj->nki', np.broadcast_to(RM, (len(p), 22, 3, 3)), p[:, None] - Q[None]) + (PM0 if 'PM0' in globals() else PM)[None]
+    return (s * A[..., None]).sum(1)
+
+
+def cuatro(A):
+    j = np.argsort(-A, 1)[:, :4]; w = np.take_along_axis(A, j, 1); w /= w.sum(1, keepdims=True); j = np.where(w > 0, j, 0); return j.astype(np.uint8), w.astype(np.float32)
+
+
+def deltas(X, M, n, nv):
+    """Los 52 gestos de una malla → {gesto: desplazamiento}."""
+    out = {}; k = 0
+    for g, c, e in M.get(n, []):
+        d = np.zeros((nv, 3), np.float32); i = X[n + '.fi'][k:k + c]; d[i] = X[n + '.fp'][3 * k:3 * (k + c)].reshape(-1, 3) * (e / 32767); k += c
+        if g < len(G): out[G[g]] = d
+    return out
+
+
+SEIS = dict(parpadeo=[('EyeBlinkLeft', 1), ('EyeBlinkRight', 1)], sonrisa=[('MouthSmileLeft', .85), ('MouthSmileRight', .85), ('CheekSquintLeft', .35), ('CheekSquintRight', .35), ('MouthDimpleLeft', .2), ('MouthDimpleRight', .2)],
+            cejas=[('BrowInnerUp', .7), ('BrowOuterUpLeft', .8), ('BrowOuterUpRight', .8)], boca=[('JawOpen', .85), ('MouthFunnel', .15)], mira_x=[('EyeLookOutLeft', .4), ('EyeLookInRight', .4)], mira_y=[('EyeLookUpLeft', .45), ('EyeLookUpRight', .45)])
+reduce = mul.reduce
+
+
+def adelgaza(p, i, tope, n=None, extra=None, fijo=True):
+    """Quita triángulos sin mover ni inventar puntos: así siguen valiendo sus pesos, sus gestos y su textura."""
+    if len(i) <= tope: return i
+    at = np.ascontiguousarray(np.concatenate([x for x in (n, extra) if x is not None], 1), np.float32); pe = np.array([.25] * 3 + [1.] * (at.shape[1] - 3), np.float32)
+    s, pos, sal = np.ascontiguousarray(i.ravel(), np.uint32), np.ascontiguousarray(p, np.float32), np.zeros(i.size, np.uint32)
+    k = reduce(sal, s, s.size, pos, len(pos), 12, at, at.strides[0], pe, at.shape[1], None, tope * 3, .05, 1 if fijo else 0, None); return sal[:k].reshape(-1, 3).astype(np.int64)
+
+
+PIEZAS = []                                                                             # (material, textura, atributos, índices, seis gestos)
+
+
+VIVA = .55                                                                              # cuánto rubor le pone la isla a su piel: a los morenos les va entero, en ella salían manchas rojas (debajo de .5 lo toma por boca)
+
+
+def pieza(mat, X, M, n, ver=None, zona=(VIVA, 0, 1), uv=None, extra=None):
+    p, nn, u = X[n + '.p'].reshape(-1, 3).astype(float), X[n + '.n'].reshape(-1, 3) / 32767., X[n + '.uv'].reshape(-1, 2)
+    i = (ver if ver is not None else X[n + '.i']).reshape(-1, 3).astype(np.int64); A = junta_pesos(X[n + '.j'].reshape(len(p), -1), X[n + '.w'].reshape(len(p), -1) / 255.); A /= A.sum(1, keepdims=True)
+    D = deltas(X, M, n, len(p)); D6 = [sum((D[g] * f for g, f in SEIS[k] if g in D), np.zeros_like(p)) for k in GESTOS]
+    if n.startswith('ojo'):                                                             # el ojo gira de verdad: doce grados por unidad
+        c = q0[hu.index('eye_l' if n == 'ojo_i' else 'eye_r')]; r = p - c; a = DOCE; D6[4] = np.stack([r[:, 0] * (np.cos(a) - 1) + r[:, 2] * np.sin(a), 0 * r[:, 0], r[:, 2] * (np.cos(a) - 1) - r[:, 0] * np.sin(a)], 1); D6[5] = np.stack([0 * r[:, 0], r[:, 1] * (np.cos(a) - 1) + r[:, 2] * np.sin(a), r[:, 2] * (np.cos(a) - 1) - r[:, 1] * np.sin(a)], 1)
+    if n == 'tenis_suela': _, uno, inv = np.unique(np.round(np.c_[p * 2e4, nn * 4]).astype(int), axis=0, return_index=True, return_inverse=True); i = uno[inv.ravel()][i]
+    i = adelgaza(p, i, TOPE[n], nn, np.concatenate([d * 12 for d in D6], 1) if n == 'piel_cara' else None)
+    z = np.tile(np.array(zona, np.float32), (len(p), 1)) if isinstance(zona, tuple) else zona(p, nn)
+    q, m = posa(p, A), posa(nn, A, True); m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9; jj, w = cuatro(A)
+    at = dict(p=q, n=m, uv=u if uv is None else uv(p), j=jj, w=w, z=z, **{f'g{k}': posa(d, A, True) for k, d in enumerate(D6)}); vivos, r = np.unique(i, return_inverse=True)
+    PIEZAS.append((mat, {k: v[vivos] for k, v in at.items()}, r.reshape(-1, 3))); print(f'{n:12s} {len(r):6d} triángulos {len(vivos):6d} puntos'); return p, vivos
+
+
+# ── Dónde cae cada punto de la cara en su textura (para pintar cuello y cuero cabelludo) ──
+L = 1024; cp, cu = P['piel_cara.p'].reshape(-1, 3), P['piel_cara.uv'].reshape(-1, 2); ci = P['piel_cara.i'].reshape(-1, 3); cuero = P['piel_cara.cu'].reshape(-1)[:len(cp)] / 255.
+MAP = np.full((L, L, 5), np.nan, np.float32); dat = np.concatenate([cp, cuero[:, None], np.ones((len(cp), 1))], 1)
+for t in ci:                                                                            # cada triángulo, con sus valores repartidos
+    a = cu[t] * L; x0, y0 = np.maximum(np.floor(a.min(0)).astype(int) - 1, 0); x1, y1 = np.minimum(np.ceil(a.max(0)).astype(int) + 1, L - 1)
+    if x1 <= x0 or y1 <= y0: continue
+    X, Y = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5); d = (a[1, 1] - a[2, 1]) * (a[0, 0] - a[2, 0]) + (a[2, 0] - a[1, 0]) * (a[0, 1] - a[2, 1])
+    if abs(d) < 1e-9: continue
+    w0 = ((a[1, 1] - a[2, 1]) * (X - a[2, 0]) + (a[2, 0] - a[1, 0]) * (Y - a[2, 1])) / d; w1 = ((a[2, 1] - a[0, 1]) * (X - a[2, 0]) + (a[0, 0] - a[2, 0]) * (Y - a[2, 1])) / d; w2 = 1 - w0 - w1; s = (w0 > -.35) & (w1 > -.35) & (w2 > -.35)
+    MAP[y0:y1 + 1, x0:x1 + 1][s] = (w0[..., None] * dat[t[0]] + w1[..., None] * dat[t[1]] + w2[..., None] * dat[t[2]])[s]
+hay = ~np.isnan(MAP[..., 0]); ix = cv2.distanceTransformWithLabels((~hay).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]; pix = np.zeros((ix.max() + 1, 5), np.float32); pix[ix[hay]] = MAP[hay]; MAP = pix[ix]
+alto, cue = MAP[..., 1], np.clip(MAP[..., 3], 0, 1); grande = lambda m, n: cv2.resize(m, (n, n), interpolation=cv2.INTER_LINEAR)
+
+# ── Texturas ──
+F = 1536; foto, molde = lin(T('cara_u', F)), lin(T('cara_c', F)); y = grande(alto, F); anillo = (y > 1.535) & (y < 1.56) & (np.abs(grande(MAP[..., 0], F)) < .06); medio = lambda im, s: np.median(im[s], 0)
+cuello = medio(foto, anillo); gan = cuello / medio(molde, anillo); base = lin(np.array([0xb7, 0x8b, 0x71]) / 255.) * gan; tela_en = lambda c: cv2.GaussianBlur(cv2.dilate((c[..., 2] > c[..., 0] * .92).astype(np.float32), np.ones((3, 3), np.uint8), iterations=max(1, len(c) // 160)), (0, 0), len(c) / 400)[..., None]
+sin_ropa = lambda c: (lambda m: c * (1 - m) + base / gan * m)(tela_en(c))
+raiz, punta = np.array(ella['pelo']['raiz']), np.array(ella['pelo']['punta']); tono = np.clip(.45 * raiz + .35 * punta, 0, 1)
+k = suave(1.50, 1.545, y)[..., None]; cara = foto * k + sin_ropa(molde) * gan * (1 - k); gz = grande(np.maximum(suave(.35, 1, cue), suave(1.703, 1.722, alto)), F)[..., None]
+x, zz = grande(MAP[..., 0], F), grande(MAP[..., 2], F); raya = np.abs(x * ella.get('raya', 1) - .010 - .015 * (.02 - np.clip(zz, -.05, .09))); raya = (1 - suave(.0008, .0030, raya)) * (y > 1.66) * (zz > -.05)
+cara = cara * (1 - gz) + (tono * (1 - .5 * raya[..., None]) + cuello * .75 * .5 * raya[..., None]) * gz
+nor = lambda n, l, m: (lambda c: np.stack([c[..., 0], 1 - c[..., 1], c[..., 2]], -1) * (1 - m) + np.array([.5, .5, 1.]) * m)(T(n, l))                                  # mis relieves vienen con el verde al revés
+rug = T('cara_r', 512); orm_cara = np.stack([grande(np.squeeze(gz).astype(np.float32), 512) * .85, np.clip(rug[..., 1] + .06, .42, .9), np.zeros((512, 512), np.float32)], -1)
+Bc = lin(T('cuerpo_c', 1024)); Bc = sin_ropa(Bc) * gan; rb = T('cuerpo_r', 256); orm_cuerpo = np.stack([0 * rb[..., 1], np.clip(rb[..., 1] * .5 + .28, .46, .8), 0 * rb[..., 1]], -1)
+O = 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None]; bo = (1 - suave(IR * .90, IR * 1.07, r))[..., None]; ojo = e * (1 - bo) + ir * bo
+at = T('pelo', 1024); pel = (raiz + (punta - raiz) * suave(0, .55, at[..., 1])[..., None]) * (1 + (at[..., 2:3] - .5) * ella['pelo'].get('vari', .85)); PELO = np.concatenate([srgb(np.clip(pel, 0, 1)), at[..., :1]], -1)
+pt = T('pestanas', 1024)[..., :1]; PEST = np.concatenate([np.tile(np.array([.05, .032, .024], np.float32), (1024, 1024, 1)), suave(.05, .5, pt)], -1)
+TEX = dict(cara=(srgb(np.clip(cara, 0, 1)), 86), cara_n=(nor('cara_n', 1024, tela_en(lin(T('cara_c', 1024))) * (1 - suave(1.50, 1.545, grande(alto, 1024)))[..., None]), 88), cara_o=(orm_cara, 80), cuerpo=(srgb(np.clip(Bc, 0, 1)), 82), cuerpo_n=(nor('cuerpo_n', 1024, tela_en(lin(T('cuerpo_c', 1024)))), 84), cuerpo_o=(orm_cuerpo, 78), ojo=(srgb(np.clip(ojo, 0, 1)), 88), dientes=(T('dientes_c', 512) * .92, 82), pelo=(PELO, 84), pestanas=(PEST, 80), blanca=(np.ones((8, 8, 3), np.float32), 90), blanda=(np.tile(np.array([0, .62, 0], np.float32), (8, 8, 1)), 90))
+
+# ── Las piezas (los ojos primero: la isla busca ahí a dónde mira) ──
+parpado = lambda p, n: np.stack([0 * p[:, 0], 0 * p[:, 0] + 1, 1 - .45 * suave(.002, .0105, p[:, 1] - (p[:, 1].min() + p[:, 1].max()) / 2)], 1).astype(np.float32)
+sombra_cuello = lambda p, n: np.stack([0 * p[:, 0] + VIVA, 0 * p[:, 0], 1 - .35 * suave(.2, .8, -n[:, 1]) * suave(1.44, 1.50, p[:, 1]) * (1 - suave(1.57, 1.60, p[:, 1]))], 1).astype(np.float32)
+Mj, Mr = J['mallas'], JR['mallas']; pies = float(P['piel_cuerpo.p'].reshape(-1, 3)[:, 1].min())
+cil = lambda p: np.stack([np.arctan2(p[:, 0] - np.where(p[:, 1] < .82, np.sign(p[:, 0]) * .09, 0), p[:, 2] + .01) * .075 + np.where(p[:, 1] < .82, np.sign(p[:, 0]) * .2, 0) + .5, p[:, 1] * .45 + .1], 1)
+pieza('ojo', P, Mj, 'ojo_i', zona=parpado); pieza('ojo', P, Mj, 'ojo_d', zona=parpado); pieza('cara', P, Mj, 'piel_cara', ver=R['ver.piel_cara'], zona=sombra_cuello); pieza('cara', P, Mj, 'cartilago'); pieza('dientes', P, Mj, 'dientes', zona=(0, 0, .42)); pieza('pestanas', P, Mj, 'pestanas', zona=(1, 0, 1))
+pieza('cuerpo', P, Mj, 'piel_cuerpo', ver=R['ver.piel_cuerpo']); pieza('camisa', R, Mr, 'playera', zona=(0, 0, 1), uv=cil); pieza('pantalon', R, Mr, 'pantalon', zona=(0, 0, 1), uv=cil); pieza('tenis', R, Mr, 'tenis', zona=(0, 0, 1), uv=cil); pieza('tenis', R, Mr, 'tenis_suela', zona=(0, 0, 1), uv=cil)
+
+def cuelga(p):
+    A = np.zeros((len(p), 22), np.float32); y = p[:, 1]; k1, k2 = 1 - suave(1.50, 1.60, y), 1 - suave(1.36, 1.50, y); A[:, nom.index('cabeza')] = 1 - k1; A[:, nom.index('cuello')] = k1 * (1 - k2); A[:, nom.index('columna2')] = k1 * k2; return A
+
+
+# ── El pelo: menos mechones, más anchos y con menos dobleces; cuelga de la cabeza, el cuello y la espalda ──
+hp, hn, ht = H['p'].reshape(-1, 3).astype(float), H['n'].reshape(-1, 3) / 32767., H['t'].reshape(-1, 4) / 127.; huv = H['uv'].reshape(-1, 2); N = JP['puntos']; hi = H['i'].reshape(-1, 3); print('pelo:', len(hp), 'puntos, guías de', N)
+_, veces = np.unique(np.cumsum(np.r_[0, np.diff(hi.min(1)) > 2]), return_counts=True); m = int(np.median(veces)) // 2 + 1                         # escalones de cada mechón (dos puntos por escalón)
+E = m; nm = len(hp) // (E * 2); print('mechones', nm, 'de', E, 'escalones'); assert nm * E * 2 == len(hp)
+hp, hn, huv = (a.reshape(nm, E, 2, -1) for a in (hp, hn, huv)); az = np.random.default_rng(7).random(nm); deja = az < .70; esc = np.unique(np.linspace(0, E - 1, 11).round().astype(int))
+todo = hp.mean(2).reshape(-1, 3); hp, hn, huv = hp[deja][:, esc], hn[deja][:, esc], huv[deja][:, esc]; cen = hp.mean(2, keepdims=True); hp = cen + (hp - cen) * 1.25; nm, E = hp.shape[:2]
+heb = np.gradient(cen[:, :, 0], axis=1); heb /= np.linalg.norm(heb, axis=-1, keepdims=True) + 1e-9; heb = np.repeat(heb[:, :, None], 2, 2)
+s = np.arange(E - 1); q = np.stack([2 * s, 2 * s + 1, 2 * s + 2, 2 * s + 1, 2 * s + 3, 2 * s + 2], 1).reshape(-1, 3); I = (q[None] + (np.arange(nm) * E * 2)[:, None, None]).reshape(-1, 3)
+hp, hn, huv, heb = (a.reshape(-1, a.shape[-1]) for a in (hp, hn, huv, heb)); A = cuelga(hp); y = hp[:, 1]
+cab = np.array([0, 1.64, .01]); d = (hp - cab) * [1, .8, 1]; ang = np.floor(np.arctan2(d[:, 0], d[:, 2]) / np.pi * 14).astype(int) * 100 + np.floor(hp[:, 1] * 40).astype(int); _, inv = np.unique(ang, return_inverse=True); ra = np.linalg.norm(d[:, [0, 2]], axis=1); mx = np.zeros(inv.max() + 1); np.maximum.at(mx, inv, ra); hondo = np.clip(1 - (mx[inv] - ra) / .035, 0, 1)
+jj, w = cuatro(A); cero = np.zeros_like(hp); PIEZAS.append(('pelo', dict(p=posa(hp, A), n=posa(hn, A, True), uv=huv, j=jj, w=w, z=np.stack([0 * y, 0 * y, .45 + .55 * hondo], 1).astype(np.float32), h=posa(heb, A, True), **{f'g{k}': cero for k in range(6)}), I)); print('pelo', len(I), 'triángulos')
+
+# ── Escribe el archivo ──
+g = {'asset': {'version': '2.0', 'generator': 'Avatar · isla.py · ' + _RLR}, 'scene': 0, 'scenes': [{'nodes': [0, 23]}], 'nodes': [], 'meshes': [{'name': 'cuerpo', 'primitives': [], 'extras': {'targetNames': GESTOS}}], 'materials': [], 'textures': [], 'images': [], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}], 'accessors': [], 'bufferViews': [], 'buffers': [{}], 'skins': [], 'animations': [], 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp']}
+B = bytearray()
+
+
+def vista(b, **o): B.extend(b'\0' * (-len(B) % 4)); g['bufferViews'].append(dict(buffer=0, byteOffset=len(B), byteLength=len(b), **o)); B.extend(b); return len(g['bufferViews']) - 1
+
+
+def acc(a, tipo, comp, destino=34962, **o):
+    t = {5126: '<f4', 5123: '<u2', 5121: 'u1', 5125: '<u4'}[comp]; a = np.ascontiguousarray(a, t); x = dict(bufferView=vista(a.tobytes(), **({'target': destino} if destino else {})), componentType=comp, count=len(a), type=tipo, **o)
+    if destino != 34963: b = a.reshape(len(a), -1); x['min'], x['max'] = b.min(0).tolist(), b.max(0).tolist()
+    g['accessors'].append(x); return len(g['accessors']) - 1
+
+
+def gesto(d):
+    """Un gesto guarda sólo los puntos que mueve."""
+    k = np.nonzero(np.abs(d).max(1) > 4e-5)[0]; x = dict(componentType=5126, count=len(d), type='VEC3', min=np.minimum(d.min(0), 0).tolist(), max=np.maximum(d.max(0), 0).tolist())
+    if len(k): x['sparse'] = dict(count=len(k), indices=dict(bufferView=vista(k.astype('<u2').tobytes()), componentType=5123), values=dict(bufferView=vista(d[k].astype('<f4').tobytes())))
+    g['accessors'].append(x); return len(g['accessors']) - 1
+
+
+def tex(n):
+    a, cal = TEX[n]; f = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8)).save(f, 'WEBP', quality=cal, method=5, exact=True); g['images'].append({'name': n, 'mimeType': 'image/webp', 'bufferView': vista(f.getvalue())}); g['textures'].append({'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': len(g['images']) - 1}}}); TEX[n] = len(g['textures']) - 1, len(f.getvalue()); return TEX[n][0]
+
+
+t_ = {n: tex(n) for n in list(TEX)}; print('texturas', {n: v[1] // 1024 for n, v in TEX.items()}, 'KB')
+rgb = lambda h: [float(v) for v in lin(np.array([int(h[k:k + 2], 16) for k in (1, 3, 5)]) / 255.)] + [1.]
+CAMISA, PANT = '#f3f0e8', '#26262b'
+MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df')); idm = {}
+for k, (n, c, no, o, co) in MAT.items():
+    m = {'name': n, 'doubleSided': n in ('pelo', 'camisa', 'pantalon'), 'pbrMetallicRoughness': {'metallicFactor': 0., 'roughnessFactor': 1. if n != 'pelo' else .55, 'baseColorTexture': {'index': t_[c]}}}
+    if no: m['normalTexture'] = {'index': t_[no]}
+    if o: m['pbrMetallicRoughness']['metallicRoughnessTexture'] = {'index': t_[o]}
+    if co: m['pbrMetallicRoughness']['baseColorFactor'] = rgb(co)
+    if n == 'pelo': m.update(alphaMode='MASK', alphaCutoff=.4)
+    idm[k] = len(g['materials']); g['materials'].append(m)
+piso = min(a['p'][:, 1].min() for m, a, _ in PIEZAS); baja = np.array([0, piso, 0])
+for m, a, i in PIEZAS:
+    at = dict(POSITION=acc(a['p'] - baja, 'VEC3', 5126), NORMAL=acc(a['n'], 'VEC3', 5126), TEXCOORD_0=acc(a['uv'], 'VEC2', 5126), JOINTS_0=acc(a['j'], 'VEC4', 5121), WEIGHTS_0=acc(a['w'], 'VEC4', 5126), _ZONA=acc(a['z'], 'VEC3', 5126))
+    if 'h' in a: at['_HEBRA'] = acc(a['h'], 'VEC3', 5126)
+    g['meshes'][0]['primitives'].append({'attributes': at, 'indices': acc(i.reshape(-1), 'SCALAR', 5123 if len(a['p']) < 65536 else 5125, 34963), 'material': idm[m], 'targets': [{'POSITION': gesto(a[f'g{k}'] if m in ('ojo', 'cara', 'dientes', 'pestanas') else 0 * a['p'])} for k in range(6)]})
+PM0 = PM; PM = PM - baja; loc = np.array([PM[i] if padre[i] < 0 else Rr[padre[i]].T @ (PM[i] - PM[padre[i]]) for i in range(22)]); inv = np.zeros((22, 16), np.float32)
+for i in range(22): M4 = np.eye(4); M4[:3, :3] = Rr[i].T; M4[:3, 3] = -Rr[i].T @ PM[i]; inv[i] = M4.T.ravel(); n = jr['nodes'][ju[i]]; hijos = [k for k in range(22) if padre[k] == i]; g['nodes'].append({'name': nom[i], 'translation': loc[i].tolist(), 'rotation': n.get('rotation', [0, 0, 0, 1]), **({'children': hijos} if hijos else {})})
+assert padre[0] < 0; g['nodes'] += [{'name': 'lentes_no'}, {'name': 'cuerpo', 'mesh': 0, 'skin': 0}]; g['skins'] = [{'joints': list(range(22)), 'inverseBindMatrices': acc(inv, 'MAT4', 5126, None), 'skeleton': 0}]
+pi = nom.index('pelvis'); largo = lambda p: p[pi][1] - (p[nom.index('pie_i')][1] + p[nom.index('pie_d')][1]) / 2; raz = float(largo(PM) / largo(pr)); fr = next(p for p in json.loads((GENTE / 'gente.json').read_text())['personas'] if p['id'] == REF)
+for a in jr['animations']:
+    A_ = {'name': a['name'], 'channels': [], 'samplers': []}
+    for c in a['channels']:
+        n = jr['nodes'][c['target']['node']]['name']; s = a['samplers'][c['sampler']]
+        if n not in nom or c['target']['path'] == 'scale': continue
+        t, v = glb.lee(jr, Br, s['input']).ravel(), glb.lee(jr, Br, s['output'])
+        if c['target']['path'] == 'translation':
+            if n != 'pelvis': continue
+            v = loc[pi] + (v - pr[pi]) * raz
+        A_['samplers'].append({'input': acc(t[:, None], 'SCALAR', 5126, None), 'output': acc(v, 'VEC4' if v.shape[1] == 4 else 'VEC3', 5126, None), 'interpolation': 'LINEAR'}); A_['channels'].append({'sampler': len(A_['samplers']) - 1, 'target': {'node': nom.index(n), 'path': c['target']['path']}})
+    g['animations'].append(A_)
+B.extend(b'\0' * (-len(B) % 4)); g['buffers'][0]['byteLength'] = len(B); js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); f = SAL / (ID + '.glb'); f.write_bytes(struct.pack('<4sIIII', b'glTF', 2, 28 + len(js) + len(B), len(js), 0x4E4F534A) + js + struct.pack('<II', len(B), 0x004E4942) + B); antes = f.stat().st_size; glb.comprime(f)
+ip, ik = nom.index('muslo_i'), nom.index('pierna_i'); pan = next(a for m, a, _ in PIEZAS if m == 'pantalon'); me = PM[ip] * .42 + PM[ik] * .58; s_ = np.abs(pan['p'] - baja - me) < [.05, .03, .3]; apoyo = float((pan['p'] - baja - me)[s_.all(1), 2].max()) + .028; alto_ = float(max(a['p'][:, 1].max() for m, a, _ in PIEZAS) - piso); tri = sum(len(i) for *_, i in PIEZAS); print(f.name, antes // 1024, '→', f.stat().st_size // 1024, 'KB ·', tri, 'triángulos · mide', round(alto_, 3), '· pierna', round(raz, 3))
+
+# ── De lejos: la misma receta de la isla (multitud.py), con su propio esqueleto y sus clips ──
+def melena(j, B):
+    """De lejos los mechones sueltos se pierden al reducir: se cambian por un solo volumen con la misma silueta."""
+    from scipy import ndimage as nd
+    from skimage import measure
+    P_ = .008; o = todo.min(0) - .05; g3 = np.zeros(np.ceil((todo.max(0) + .05 - o) / P_).astype(int), np.float32); np.add.at(g3, tuple(((todo - o) / P_).astype(int).T), 1)
+    lleno = nd.gaussian_filter(np.minimum(g3, 2), 1.0); solido = nd.binary_fill_holes(lleno > .30); et, n = nd.label(solido); solido = et == np.bincount(et.ravel())[1:].argmax() + 1
+    v, t, nn, _ = measure.marching_cubes(nd.gaussian_filter(solido.astype(np.float32), .8), .5); v = v * P_ + o; t = t[:, ::-1] if np.einsum('ij,ij->i', np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), -nn[t[:, 0]]).mean() > 0 else t
+    fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); vol = (v[t[:, 0]] * fn).sum() / 6; t, fn = (t, fn) if vol > 0 else (t[:, ::-1], -fn)
+    nn = np.zeros_like(v); [np.add.at(nn, t[:, k], fn) for k in range(3)]; nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; t = adelgaza(v, t.astype(np.int64), 1700, nn, None, False); u_, r = np.unique(t, return_inverse=True); v, nn, t = v[u_], nn[u_], r.reshape(-1, 3)
+    A = cuelga(v); jj, w = cuatro(A); B = bytearray(B); im = io.BytesIO(); a = np.clip((1.72 - np.linspace(1.75, 1.2, 64)) / .3, 0, 1); col = srgb(np.clip(raiz + (punta - raiz) * (.62 + .3 * a[:, None]), 0, 1)); Image.fromarray((np.repeat(col[:, None], 8, 1) * 255).astype(np.uint8)).save(im, 'PNG')
+
+    def pon(x, t, comp):
+        B.extend(b'\0' * (-len(B) % 4)); x = np.ascontiguousarray(x, {5126: '<f4', 5121: 'u1', 5125: '<u4'}[comp]); j['bufferViews'].append(dict(buffer=0, byteOffset=len(B), byteLength=x.nbytes)); B.extend(x.tobytes()); j['accessors'].append(dict(bufferView=len(j['bufferViews']) - 1, componentType=comp, count=len(x), type=t)); return len(j['accessors']) - 1
+    j['bufferViews'].append(dict(buffer=0, byteOffset=len(B), byteLength=len(im.getvalue()))); B.extend(im.getvalue()); j['images'].append(dict(mimeType='image/png', bufferView=len(j['bufferViews']) - 1)); j['textures'].append(dict(source=len(j['images']) - 1)); j['materials'].append(dict(name='pelo', pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(j['textures']) - 1))))
+    y = v[:, 1]; hz = np.stack([0 * y, 0 * y, .62 + .38 * np.clip(nn[:, 1] * .6 + .7, 0, 1)], 1); uv = np.stack([0 * y + .5, np.clip((1.75 - y) / .55, .01, .99)], 1)
+    p = next(p for p in j['meshes'][0]['primitives'] if '_HEBRA' in p['attributes']); p['attributes'] = dict(POSITION=pon(posa(v, A) - baja, 'VEC3', 5126), NORMAL=pon(posa(nn, A, True), 'VEC3', 5126), TEXCOORD_0=pon(uv, 'VEC2', 5126), JOINTS_0=pon(jj, 'VEC4', 5121), WEIGHTS_0=pon(w, 'VEC4', 5126), _ZONA=pon(hz, 'VEC3', 5126)); p['indices'] = pon(t.reshape(-1, 1), 'SCALAR', 5125); p['material'] = len(j['materials']) - 1; p.pop('targets', None)
+    print('melena de lejos', len(t), 'triángulos'); return j, bytes(B)
+
+
+mul.TRIS = (3800, 1600); mul.abre = lambda ruta: melena(*glb.abre(ruta))
+j2, B2, niv, datos, huesos, padres = mul.cuerpo(f); assert huesos == nom
+g = {'asset': {'version': '2.0', 'generator': 'Avatar · isla.py'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [], 'bufferViews': [], 'buffers': [{}]}; B = bytearray()
+for k, (Q_, i) in enumerate(niv):
+    col = np.concatenate([np.clip(Q_['c'], 0, 1) * 255, Q_['z'] * 60], 1).round(); pes = np.round(Q_['w'] / Q_['w'].sum(1, keepdims=True) * 255).astype(int); pes[np.arange(len(pes)), pes.argmax(1)] += 255 - pes.sum(1)
+    g['meshes'].append({'name': f'{ID}.{k}', 'primitives': [{'attributes': {'POSITION': acc(Q_['p'], 'VEC3', 5126), 'NORMAL': acc(Q_['n'], 'VEC3', 5126), 'COLOR_0': acc(col, 'VEC4', 5121, normalized=True), 'JOINTS_0': acc(Q_['b'], 'VEC4', 5121), 'WEIGHTS_0': acc(pes, 'VEC4', 5121, normalized=True)}, 'indices': acc(i, 'SCALAR', 5123, 34963)}]}); g['nodes'].append({'name': f'{ID}.{k}', 'mesh': k}); g['scenes'][0]['nodes'].append(k); print('lejos', k, len(i) // 3)
+for a in g['accessors']:
+    if a.get('normalized'): a.pop('min', None); a.pop('max', None)
+g['buffers'][0]['byteLength'] = len(B); js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); f2 = SAL / (ID + '.lejos.glb'); f2.write_bytes(struct.pack('<4sIIII', b'glTF', 2, 28 + len(js) + len(B), len(js), 0x4E4F534A) + js + struct.pack('<II', len(B), 0x004E4942) + B); glb.comprime(f2)
+ficha = dict(fr, id=ID, archivo=ID + '.glb', sexo='f', rol='huesped', altura=round(alto_, 3), descripcion=f'Avatar {VER}: playera blanca y pantalón negro', materiales=['cuerpo', 'cabeza', 'pelo', 'camisa', 'pantalon'], tintables={'camisa': CAMISA, 'pantalon': PANT}, prenda='camisa+pantalon', uniforme=False, vivo=None, piezas=[], lentes=None, tipo='ella', playa=False, barba=False, tela={'camisa': 'algodon', 'pantalon': 'algodon'}, triangulos=tri, velocidad=round(fr['velocidad'] * raz, 3), zancada=round(fr['zancada'] * raz, 3), fuente='avatar.capitaltorreon.com', apoyo=round(apoyo, 3), kb=f.stat().st_size // 1024)
+(SAL / (ID + '.json')).write_text(json.dumps(dict(autor='RLR · Ricardo López Reyero', ficha=ficha, cuerpo=dict(sexo=ID, **datos), clips=mul.clips(j2, B2)), ensure_ascii=False, separators=(',', ':'))); print(f2.stat().st_size // 1024, 'KB lejos ·', (SAL / (ID + '.json')).stat().st_size // 1024, 'KB ficha')
+todas = sorted((json.loads(x.read_text())['ficha'] for x in SAL.glob('v*.json')), key=lambda x: x['id']); (SAL / 'gente.json').write_text(json.dumps(dict(autor='RLR · Ricardo López Reyero', personas=todas), ensure_ascii=False, separators=(',', ':'))); print('apoyo', round(apoyo, 3), '· en la lista:', [x['id'] for x in todas])
