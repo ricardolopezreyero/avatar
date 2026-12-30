@@ -29,13 +29,14 @@ frena | 104_09 | | una | andar | anda vel=.9
 tropieza | 104_13 | | una | andar | anda
 resbala | 90_17 | | una | andar | anda piso
 vuelta_izq | 69_16 | 0-6 | una | andar |
-sube_escalera | 111_27 | 0-5.5 | una | escalera | escalon anda pisos=0,.18,.36
-baja_escalera | 111_27 | 7.6-12 | una | escalera | escalon anda pisos=0,.18,.36
+sube_escalera | 14_23 | | receta | escalera | sube
+baja_escalera | 14_21 | | receta | escalera | baja
 sube_baja | 113_20 | | una | escalera | escalon
 sube_baja_b | 113_19 | | una | escalera | escalon
 sube_escalera_b | 143_17 | | una | escalera | escalon
 sube_tres | 13_35 | | una | escalera | escalon
 sube_tres_b | 83_27 | | una | escalera | escalon
+trepa_arbol | 14_34 | | receta | escalera | trepa
 trepa_escalera | 13_33 | | una | escalera | escalon
 trepa | 01_02 | 0-25 | una | escalera | escalon
 levanta_piso | 139_16 | | una | piso | piso

@@ -3,7 +3,7 @@
 Cada renglón de tabla.txt: nombre | captura | desde-hasta (s) | bucle o una | grupo | opciones"""
 import sys, os, json, struct, numpy as np
 from concurrent.futures import ProcessPoolExecutor
-AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); import pasa as mv
+AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); import pasa as mv, escala
 from pasa import yaw, Ro, I, gaussian_filter1d
 _RLR = "Ricardo López Reyero"
 LL = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'spine_04', 'spine_05', 'neck_01', 'neck_02', 'head'] + [h + '_' + l for l in 'lr' for h in ('clavicle', 'upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot', 'ball')]
@@ -67,7 +67,9 @@ def apoyos(M, vel=.16):
 
 
 def hace(r):
-    n, f, ran, tipo, grupo, op = r; mv.REPOSO = R0; op = dict((q.split('=') + ['1'])[:2] for q in op.split()); M = mv.pasa(f'{BVH}/{f}.bvh'); T = len(M['C']); a, z = [min(T - 1, max(0, int(float(q) * 30))) for q in ran.split('-')] if ran else (2, T - 1); M = suaviza(M, float(op.get('suave', .8))); inf = {}
+    n, f, ran, tipo, grupo, op = r; mv.REPOSO = R0
+    if tipo == 'receta': M, inf = escala.RECETAS[op](lambda q: mv.pasa(f'{BVH}/{q}.bvh')); inf['resbala_mm'] = round(float(np.max(mv.resbala(M) or [0])) * 1000, 1); return empaca(n, f, grupo, {}, M, inf, 'una', 30)
+    op = dict((q.split('=') + ['1'])[:2] for q in op.split()); M = mv.pasa(f'{BVH}/{f}.bvh'); T = len(M['C']); a, z = [min(T - 1, max(0, int(float(q) * 30))) for q in ran.split('-')] if ran else (2, T - 1); M = suaviza(M, float(op.get('suave', .8))); inf = {}
     if 'espejo' in op: M = espejo(M)
     if tipo == 'bucle':
         dmin, dmax = [int(float(q) * 30) for q in op.get('dura', '.7-1.5').split('-')]; d, i, j = mejor_bucle(M, max(a, 10), z, dmin, dmax, float(op.get('minimo', .45)) if 'anda' in op else 0.); inf['parecido'] = round(d, 4); M = bucle(M, i, j, int(op.get('funde', 9)))
@@ -86,7 +88,11 @@ def hace(r):
     elif 'libre' not in op: antes = mv.planta(M, float(op.get('alto', .035)), float(op.get('vel', .5))); inf['resbalaba_mm'] = round(float(np.max(antes or [0])) * 1000)
     r_ = mv.resbala(M); inf['resbala_mm'] = round(float(np.max(r_ or [0])) * 1000, 1); P = mv.puntos(M)
     if 'asiento' in op: k = int(np.argmin(P[:, I['pelvis'], 1])); s = slice(max(0, k - 6), k + 7); inf['asiento'] = np.median(P[s, I['pelvis']], 0).round(3).tolist()
-    fps = 30 if 'rapido' in op or grupo in ('andar', 'baile', 'deporte') else 20; T = len(M['C']); m = max(2, int(round((T - 1) / 30 * fps)) + 1); u = np.linspace(0, T - 1, m); C = np.stack([np.interp(u, np.arange(T), M['C'][:, k]) for k in range(3)], 1); W = {k: mv.Slerp(np.arange(T), v)(u) for k, v in M['G'].items()}; Q = np.zeros((m, len(LL), 3))
+    return empaca(n, f, grupo, op, M, inf, tipo, 30 if 'rapido' in op or grupo in ('andar', 'baile', 'deporte') else 20)
+
+
+def empaca(n, f, grupo, op, M, inf, tipo, fps):
+    T = len(M['C']); m = max(2, int(round((T - 1) / 30 * fps)) + 1); u = np.linspace(0, T - 1, m); C = np.stack([np.interp(u, np.arange(T), M['C'][:, k]) for k in range(3)], 1); W = {k: mv.Slerp(np.arange(T), v)(u) for k, v in M['G'].items()}; Q = np.zeros((m, len(LL), 3))
     for i, h in enumerate(LL):
         p = mv.HUESOS[mv.PADRE[I[h]]]
         while p != 'root' and p not in W: p = mv.HUESOS[mv.PADRE[I[p]]]

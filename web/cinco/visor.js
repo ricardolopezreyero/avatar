@@ -29,7 +29,7 @@ function cuadro(dt) {
   if (obra) { obra.avanza(dt); if (!obra.r.bucle && obra.t >= obra.r.dura && !obra.quieta) { if (globalThis.RLR?.cierra && obra.corte) { obra.quieta = true; globalThis.RLR.cierra(); } else termina(); } }
   if (vive) { vive.paso(dt, suelta && !obra); const p = P.m.pistas.at(-1); if (!obra && p.fin && !p.c.bucle) { P.m.base('quieta', { funde: .5 }); alAcabar?.(false); } }
   const L = obra?.actores.length > 1 ? [otra, P] : [P]; if (obra?.r.manda) L.reverse(); for (const p of L) { p.m.paso(dt); p.luzBoca(); } if (L.length > 1) for (const a of obra.actores) { a.m.enBrazos(0); a.m.cuerpo.ajusta(); a.m.cuerpo.grupo.updateMatrixWorld(true); a.despues(0); }
-  if (obra) obra.cierra(dt); for (const p of L) p.pelo.mueve(dt); const c = P.C.huesos[1].position; if (obra?.r.camara?.sigue || !obra) { if (sigueA && antesC) { const d = c.clone().sub(antesC).setY(0); if (d.length() < .5) { ctl.target.add(d); cam.position.add(d); } } } antesC = c.clone(); if (piso.visible) piso.position.set(Math.round(c.x), piso.position.y, Math.round(c.z)); sigue(c); ctl.update(); R.render(E, cam);
+  if (obra) obra.cierra(dt); for (const p of L) p.pelo.mueve(dt); const c = P.C.huesos[1].position; if (obra?.r.camara?.sigue || !obra) { if (sigueA && antesC) { const d = c.clone().sub(antesC).setY(0); if (d.length() < .5) { ctl.target.add(d); cam.position.add(d); } } } if (obra?.r.camara?.sube) { const y0 = obra.altura ??= c.y, y = y0 + (c.y - y0) * (1 - Math.exp(-3.2 * dt)); if (sigueA) { ctl.target.y += y - y0; cam.position.y += y - y0; } obra.altura = y; } antesC = c.clone(); if (piso.visible) piso.position.set(Math.round(c.x), piso.position.y, Math.round(c.z)); sigue(c); ctl.update(); R.render(E, cam);
 }
 let antesC = null;
 

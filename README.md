@@ -213,7 +213,8 @@ La persona es original: no copia a nadie real. El cuerpo base siempre lleva su c
 | Pieza | Qué hace |
 |---|---|
 | `fabrica/web/cinco.py` | Arma el cuerpo con los 83 huesos, los músculos que corrigen los dobleces, los 52 gestos, la ropa y las guías del pelo |
-| `fabrica/movimientos/biblioteca.py` y `tabla.txt` | Pasan las capturas de CMU a este esqueleto, con los pies plantados: 121 movimientos |
+| `fabrica/movimientos/biblioteca.py` y `tabla.txt` | Pasan las capturas de CMU a este esqueleto, con los pies plantados: 122 movimientos |
+| `fabrica/movimientos/escala.py` | Subir, bajar y trepar: alarga la captura, cambia el tamaño de los escalones y pone una rama en cada apoyo |
 | `fabrica/movimientos/acciones.py` | Escribe las 50 acciones del examen: qué toca, con qué mano, qué cara, a dónde mira |
 | `web/cinco/mueve.js` | Mezcla movimientos, respira, parpadea, mira, y lleva manos y pies a su punto |
 | `web/cinco/acciones.js`, `objetos.js` | Corren cada acción con sus objetos y, si toca, con otra persona |

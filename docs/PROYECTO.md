@@ -619,6 +619,8 @@ Cada fase termina con su prueba. Sin prueba no se pasa a la siguiente.
 
 **Medido en la V5:** en 32 movimientos, el pie plantado se recorre menos de 1 cm en 31; el peor es `esperar_b`, 1.4 cm. De 121 contactos de mano medidos en el examen, 118 quedan a menos de 1 cm de su punto. Fallan: tomar el vaso (3.5 cm), palanca de la puerta (1.6 cm) y una vuelta de las agujetas (1.6 cm).
 
+**Corregido el 30 de diciembre de 2026:** subir y bajar escaleras (120 y 121) y trepar al árbol (924) se rehicieron a partir de personas reales. Escalera de 7 escalones de 17.5 × 29 cm, un pie por escalón. El árbol tiene una rama por cada mano y cada pie. Medido cuadro por cuadro: ninguna rodilla se va hacia atrás, el pecho gira menos de 20° respecto a la cadera, el pie apoyado se recorre menos de 1 mm y las manos quedan a menos de 1 cm de su rama. También se encontró que en «Suave» y «Fuerte» el cuerpo y las manos llevaban relojes distintos: ya van juntos. Medidas las 50 en los tres niveles, 429 de 450 contactos (95 %) quedan a menos de 1 cm; los demás, a 4 cm o menos.
+
 ### Fase 5 · El examen
 - [ ] Las 50 acciones de la sección 13, en tres cuerpos: bajo, medio y alto.
 
