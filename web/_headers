@@ -2,3 +2,5 @@
   Cache-Control: public, max-age=600
 /lib/*
   Cache-Control: public, max-age=86400
+/una/datos/*
+  Cache-Control: public, max-age=600

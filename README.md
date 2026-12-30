@@ -6,7 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
-| La página (estudio 3D) | [`web/index.html`](web/index.html): three.js r188, sin compilar |
+| La página (estudio 3D) | [`web/index.html`](web/index.html) es la portada con la **V2** (visor en `web/una/`); [`web/v1/`](web/v1/index.html) es la **V1**, con la que se empezó. three.js r188, sin compilar |
 | Los modelos que se ven | `web/modelos/<nombre>.glb` (con ropa) y `<nombre>_base.glb` (cuerpo base) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
@@ -78,7 +78,7 @@ mechones largos son los de Taro estirados.
 
 ## Dos versiones para escoger
 
-- **Versión A**, la de este repositorio: `web/index.html`. Se construye sola desde una receta y cualquiera puede
+- **Versión A**, la de este repositorio: `web/v1/index.html`. Se construye sola desde una receta y cualquiera puede
   cambiarla, pero parte de un maniquí gratuito y se nota.
 - **Versión B**, candidata traída de GitHub: `web/b/index.html`. Es un MetaHuman de Epic Games convertido para three.js;
   se ve mucho más real, pero la persona se diseña en Unreal Engine y no en la página.
@@ -140,7 +140,7 @@ Pendiente: que se mueva al caminar (hoy va rígido con la cabeza), más estilos 
 npx -y wrangler@latest dev --port 8788
 ```
 
-y abrir http://localhost:8788. `?avatar=ella&atuendo=base&vista=rostro` abre directo en una vista.
+y abrir http://localhost:8788. En `/v1/`, `?avatar=ella&atuendo=base&vista=rostro` abre directo en una vista.
 
 ## Publicar (crea el dominio la primera vez)
 
@@ -151,6 +151,8 @@ env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx -y wrangler@latest depl
 ```
 
 `wrangler.jsonc` pide el dominio propio `avatar.capitaltorreon.com`; Cloudflare crea el DNS y el certificado solo, igual que con Isla.
+
+Antes de publicar, `web/una/datos/` debe tener el modelo de la V2: no viene en el repositorio (ver `.gitignore`) y sin él la portada sale vacía.
 
 ## Fabricar un avatar
 

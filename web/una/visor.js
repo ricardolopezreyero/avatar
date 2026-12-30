@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as M from './materiales.js';
-const _RLR = 'Ricardo López Reyero', Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), base = Q.get('base') || 'datos/';
+const _RLR = 'Ricardo López Reyero', Q = new URLSearchParams(location.search), $ = i => document.getElementById(i), base = Q.get('base') || new URL('datos/', import.meta.url).href;
 
 const R = new THREE.WebGLRenderer({ canvas: $('lienzo'), antialias: true, preserveDrawingBuffer: Q.has('foto') });
 R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = .98; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
