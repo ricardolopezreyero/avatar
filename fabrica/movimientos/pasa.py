@@ -94,19 +94,19 @@ def dos(a, b, c, m, polo):
     l1, l2 = np.linalg.norm(b - a, axis=-1), np.linalg.norm(c - b, axis=-1); d = m - a; L = np.linalg.norm(d, axis=-1); L2 = np.clip(L, abs(l1 - l2) + 1e-4, (l1 + l2) * .9995); d = uni(d); x = (l1 ** 2 - l2 ** 2 + L2 ** 2) / (2 * L2); h = np.sqrt(np.maximum(l1 ** 2 - x ** 2, 0)); q = polo - d * (polo * d).sum(-1, keepdims=True); return a + d * x[:, None] + uni(q) * h[:, None], a + d * L2[:, None]
 
 
-def planta(M, alto=.035, vel=.35):
+def planta(M, alto=.035, vel=.35, pisos=None):
     """Pies que no patinan: donde el pie está bajo y casi quieto se clava, y la pierna se acomoda. Devuelve cuánto se movía antes y después (m)."""
     G, C = M['G'], M['C']; T = len(C); P = puntos(M); antes, des = [], []; nuevo = {}; f0 = REPOSO
     for l in 'lr':
-        t, b = P[:, I['foot_' + l]].copy(), P[:, I['ball_' + l]].copy(); hb, ht = b[:, 1] - f0[I['ball_' + l], 1], t[:, 1] - f0[I['foot_' + l], 1]; v = np.linalg.norm(np.gradient(gaussian_filter1d(b, 1, axis=0), axis=0), axis=1) * 30; ok = (hb < alto) & (v < vel); ok = np.convolve(ok, np.ones(3), 'same') >= 2; m = b.copy(); i = 0; peso = np.zeros(T)
+        t, b = P[:, I['foot_' + l]].copy(), P[:, I['ball_' + l]].copy(); hb, ht = b[:, 1] - f0[I['ball_' + l], 1], t[:, 1] - f0[I['foot_' + l], 1]; v = np.linalg.norm(np.gradient(gaussian_filter1d(b, 1, axis=0), axis=0), axis=1) * 30; ok = (hb < alto) & (v < vel) if pisos is None else v < vel * .7; ok = np.convolve(ok, np.ones(3), 'same') >= 2; m = b.copy(); i = 0; peso = np.zeros(T)
         while i < T:
             if not ok[i]: i += 1; continue
             j = i
             while j < T and ok[j]: j += 1
-            if j - i >= 3: c = np.median(b[i:j], 0); c[1] = f0[I['ball_' + l], 1]; antes.append(np.linalg.norm(b[i:j, ::2] - c[::2], axis=1).max()); m[i:j] = c; peso[i:j] = 1
+            if j - i >= 3: c = np.median(b[i:j], 0); c[1] = f0[I['ball_' + l], 1] + (0 if pisos is None else min(pisos, key=lambda q: abs(c[1] - f0[I['ball_' + l], 1] - q))); antes.append(np.linalg.norm(b[i:j, ::2] - c[::2], axis=1).max()); m[i:j] = c; peso[i:j] = 1
             i = j
         delta = m - b; w = gaussian_filter1d(peso, 1.6); D = gaussian_filter1d(delta * peso[:, None], 1.6, axis=0) / np.maximum(w, 1e-3)[:, None]; D = np.where(peso[:, None] > 0, delta, D * np.clip(w * 1.6, 0, 1)[:, None])
-        bajo = np.minimum(np.minimum(hb + D[:, 1], ht + D[:, 1] + .012), 0); D[:, 1] -= bajo; nuevo[l] = t + D
+        bajo = np.minimum(np.minimum(hb + D[:, 1], ht + D[:, 1] + .012), 0); D[:, 1] -= bajo if pisos is None else 0; nuevo[l] = t + D
     # si la pierna no alcanza, baja un poco la cadera
     falta = np.zeros(T)
     for l in 'lr':

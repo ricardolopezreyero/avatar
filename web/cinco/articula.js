@@ -23,5 +23,6 @@ export function articula(m, h, { doblar = 0, lado = 0, giro = 0 } = {}) {
   return g(E.abre, (lado) * s * (dedo === 'index' || dedo === 'middle' ? 1 : -1)).multiply(g(E.dobla, doblar));
 }
 
-/** Las 65 articulaciones con sus topes: [[hueso, movimiento, grados], …] */
-export function topes(esq) { const L = []; for (const h of esq.huesos) { const t = h.topes; if (!t) continue; for (const [k, q, s] of [['doblar', 'doblar', 1], ['estirar', 'doblar', -1], ['lado_a', 'lado', 1], ['lado_b', 'lado', -1], ['giro_a', 'giro', 1], ['giro_b', 'giro', -1]]) if (t[k]) L.push([h.nombre, q, s * t[k], k]); } return L; }
+/** Las 65 articulaciones con sus topes: [[hueso, movimiento, grados], …]. En reposo el codo ya va doblado 36 grados; la tabla cuenta desde el brazo recto. */
+const YA = { lowerarm: 36 };
+export function topes(esq) { const L = []; for (const h of esq.huesos) { const t = h.topes; if (!t) continue; for (const [k, q, s] of [['doblar', 'doblar', 1], ['estirar', 'doblar', -1], ['lado_a', 'lado', 1], ['lado_b', 'lado', -1], ['giro_a', 'giro', 1], ['giro_b', 'giro', -1]]) { const y = q === 'doblar' && YA[h.nombre.slice(0, -2)] || 0; if (t[k] || y) L.push([h.nombre, q, s * t[k] - y, k]); } } return L; }

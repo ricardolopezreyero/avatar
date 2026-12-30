@@ -18,7 +18,7 @@ export class Pelo {
     this.cap = [c('neck_01', 'head', .058), c('clavicle_l', 'upperarm_l', .060, [.02, 0, 0], [0, 0, 0]), c('clavicle_r', 'upperarm_r', .060, [-.02, 0, 0], [0, 0, 0]), c('upperarm_l', 'lowerarm_l', .050), c('upperarm_r', 'lowerarm_r', .050), c('spine_04', 'spine_05', .108, [.065, -.02, .012], [.06, -.02, .0]), c('spine_04', 'spine_05', .108, [-.065, -.02, .012], [-.06, -.02, 0]), c('head', 'head', .088, [0, .085, .012], [0, .075, .012])];
     const R = cuerpo.reposo, q = new V(), ab = new V(); this.tope = this.cap.map(k => { const A = R[k.A].clone().add(k.a), B = R[k.B].clone().add(k.b), o = new Float32Array(n); for (let i = 0; i < n; i++) { q.set(P.guia[i * 3], P.guia[i * 3 + 1], P.guia[i * 3 + 2]); ab.copy(B).sub(A); const t = Math.min(1, Math.max(0, q.clone().sub(A).dot(ab) / (ab.lengthSq() || 1))); o[i] = Math.min(k.r, q.distanceTo(A.addScaledVector(ab, t)) - .001); A.addScaledVector(ab, -t); } return o; });
     this.rigidez = Array.from({ length: this.N }, (_, j) => j === 0 ? 1 : .30 * (1 - j / (this.N - 1)) ** 1.6 + .012);
-    this.listo = false; this.sobra = 0; this.viento = new V();
+    this.listo = false; this.sobra = 0; this.viento = new V(); this.planos = [[0, 1, 0, .01]];
   }
 
   calma() { this.listo = false; }
@@ -39,6 +39,7 @@ export class Pelo {
           let x = ox + (v[i] * roza + gx * h) * h, y = oy + (v[i + 1] * roza + gy * h) * h, z = oz + (v[i + 2] * roza + gz * h) * h;
           x += (meta[i] - x) * f; y += (meta[i + 1] - y) * f; z += (meta[i + 2] - z) * f;
           for (let c = 0; c < cap.length; c++) { const C = cap[c], r = tope[c][q] * esc; if (r <= 0) continue; const A = C.pa, B = C.pb, bx = B.x - A.x, by = B.y - A.y, bz = B.z - A.z, L = bx * bx + by * by + bz * bz; let t = L ? ((x - A.x) * bx + (y - A.y) * by + (z - A.z) * bz) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - A.x - bx * t, dy = y - A.y - by * t, dz = z - A.z - bz * t, d = dx * dx + dy * dy + dz * dz; if (d < r * r && d > 1e-9) { const s = r / Math.sqrt(d) - 1; x += dx * s; y += dy * s; z += dz * s; } }
+          for (const W of this.planos) { const d = x * W[0] + y * W[1] + z * W[2] - W[3]; if (d < .006) { x += W[0] * (.006 - d); y += W[1] * (.006 - d); z += W[2] * (.006 - d); } }
           // cada tramo conserva su largo
           const px = p[i - 3], py = p[i - 2], pz = p[i - 1], dx = x - px, dy = y - py, dz = z - pz, s = largo[q] * esc / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1); x = px + dx * s; y = py + dy * s; z = pz + dz * s;
           v[i] = (x - ox) / h; v[i + 1] = (y - oy) / h; v[i + 2] = (z - oz) / h; p[i] = x; p[i + 1] = y; p[i + 2] = z;

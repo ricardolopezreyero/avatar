@@ -80,7 +80,9 @@ def hace(r):
         if tipo == 'bucle': t = np.linspace(0, 1, len(M['C']))[:, None]; q = 0; e = M['C'][-1] * [1, 0, 0]; M['C'] -= t * (e if op.get('va') != 'lado' else M['C'][-1] * [0, 0, 1])
     if 'piso' in op: M = al_piso(M)
     if 'quieto' in op: M['C'][:, [0, 2]] -= np.linspace(0, 1, len(M['C']))[:, None] * (M['C'][-1] - M['C'][0])[[0, 2]]
-    if 'escalon' in op: inf['apoyos'] = apoyos(M)
+    if 'escalon' in op:
+        if 'pisos' in op: mv.planta(M, vel=.35, pisos=[float(q) for q in op['pisos'].split(',')])
+        inf['apoyos'] = apoyos(M)
     elif 'libre' not in op: antes = mv.planta(M, float(op.get('alto', .035)), float(op.get('vel', .5))); inf['resbalaba_mm'] = round(float(np.max(antes or [0])) * 1000)
     r_ = mv.resbala(M); inf['resbala_mm'] = round(float(np.max(r_ or [0])) * 1000, 1); P = mv.puntos(M)
     if 'asiento' in op: k = int(np.argmin(P[:, I['pelvis'], 1])); s = slice(max(0, k - 6), k + 7); inf['asiento'] = np.median(P[s, I['pelvis']], 0).round(3).tolist()

@@ -57,13 +57,14 @@ export class Motor {
   reposo(giros = {}) { for (const b of this.B) b.quaternion.identity(); this.B[1].position.copy(this.R[1]); this.cuerpo.pesos.fill(0); for (const [h, q] of Object.entries(giros)) this.B[this.I[h]].quaternion.copy(q); this.cuerpo.ajusta(); this.cuerpo.formas(); this.cuerpo.grupo.updateMatrixWorld(true); }
 
   paso(dt) {
+    for (const l of ['l', 'r']) if (this.brazo[l].usa) this.brazo[l].usa--;
     this.reloj += dt; const P = this.pistas; for (const p of P) p.avanza(dt); for (let i = 1; i < P.length; i++) P[i].w = P[i].funde ? Math.min(1, P[i].w + dt / P[i].funde) : 1; while (P.length > 1 && P[1].w >= 1) P.shift();
     const B = this.B, a = P[0]; for (let i = 0; i < this.idx.length; i++) B[this.idx[i]].quaternion.copy(a.Q[i]); q1.setFromAxisAngle(Y, a.rumbo); B[1].quaternion.premultiply(q1); B[1].position.copy(a.mundo);
     for (let k = 1; k < P.length; k++) { const p = P[k], w = suave(p.w); for (let i = 1; i < this.idx.length; i++) B[this.idx[i]].quaternion.slerp(p.Q[i], w); q1.setFromAxisAngle(Y, p.rumbo).multiply(p.Q[0]); B[1].quaternion.slerp(q1, w); B[1].position.lerp(p.mundo, w); }
     if (this.antes) this.antes(dt);
-    this.capas(dt); this.vive(dt); this.brazos(dt); this.dedea(dt); this.gestos(dt); this.topa();
+    this.capas(dt); this.vive(dt); this.enBrazos ? this.enBrazos(dt) : this.brazos(dt); this.dedea(dt); this.gestos(dt); this.topa();
     if (this.fija) for (const [h, q] of Object.entries(this.fija)) if (this.I[h] !== undefined) this.B[this.I[h]].quaternion.copy(q);
-    this.cuerpo.ajusta(); this.cuerpo.formas(); this.cuerpo.grupo.updateMatrixWorld(true);
+    this.cuerpo.ajusta(); this.cuerpo.formas(); this.cuerpo.grupo.updateMatrixWorld(true); if (this.despues) this.despues(dt);
   }
 
   /** Capa de otro movimiento sólo en ciertos huesos: beber mientras camina, saludar mientras espera. */
@@ -117,9 +118,32 @@ export class Motor {
     const qt = q2.setFromRotationMatrix(m1.extractRotation(this.B[this.I.spine_05].matrixWorld)), polo = new V(A.s * (.35 + Math.sin(codo * G) * 1.6), -1 * Math.cos(codo * G), -.45).applyQuaternion(qt); polo.addScaledVector(d, -polo.dot(d)).normalize(); const E = S.clone().addScaledVector(d, x).addScaledVector(polo, h), M = S.clone().addScaledVector(d, D);
     // giros: del rumbo de reposo al nuevo, con el eje del codo bien puesto
     const e0 = this.cuerpo.eje['lowerarm_' + l], u = E.clone().sub(S).normalize(), f = M.clone().sub(E).normalize(), n = new V().crossVectors(u, f); if (n.lengthSq() < 1e-6) n.copy(polo).cross(u).negate(); n.normalize(); const Q1 = base3(A.d1, e0, u, n), Q2 = base3(A.d2, e0, f, n);
-    const l1 = qp.clone().invert().multiply(Q1); q3.copy(ub.quaternion); ub.quaternion.slerp(l1, w); const l2 = Q1.clone().invert().multiply(Q2); fb.quaternion.slerp(l2, w); if (q) { fb.updateMatrixWorld(true); q3.setFromRotationMatrix(m1.extractRotation(fb.matrixWorld)); hb.quaternion.slerp(q3.invert().multiply(q), w); } hb.updateMatrixWorld(true);
+    const l1 = qp.clone().invert().multiply(Q1); q3.copy(ub.quaternion); ub.quaternion.slerp(l1, w); const l2 = Q1.clone().invert().multiply(Q2); fb.quaternion.slerp(l2, w); ub.updateMatrixWorld(true); if (q) { q3.setFromRotationMatrix(m1.extractRotation(fb.matrixWorld)); hb.quaternion.slerp(q3.invert().multiply(q), w); } hb.updateMatrixWorld(true);
+  }
+  /** Cuánto se pasa la muñeca de lo natural (grados) y, si se pide, la regresa a su tope. */
+  muneca(l, corrige) {
+    const I = this.I, hb = this.B[I['hand_' + l]], e = this.brazo[l].d2, E = this.ejeM ||= {}, k = E[l] ||= { f: new V().crossVectors(this['largo_' + l], this['palma_' + l]).normalize(), s: new V().crossVectors(this['largo_' + l], this.dedos[l].pulgar).normalize() }, q = hb.quaternion, c = q.w < 0 ? -1 : 1, tw = 2 * Math.atan2(c * (q.x * e.x + q.y * e.y + q.z * e.z), c * q.w) / G, T = new K().setFromAxisAngle(e, tw * G), S = q.clone().multiply(T.clone().invert()); if (S.w < 0) S.set(-S.x, -S.y, -S.z, -S.w);
+    const n = Math.hypot(S.x, S.y, S.z), a = n < 1e-6 ? 0 : 2 * Math.atan2(n, S.w) / G / n, v = new V(S.x * a, S.y * a, S.z * a), f = v.dot(k.f), sd = v.dot(k.s), lim = (x, m) => Math.max(-m, Math.min(m, x)), f1 = lim(f, 66), s1 = lim(sd, 26), t1 = lim(tw, 84), malo = Math.abs(f - f1) + Math.abs(sd - s1) + Math.abs(tw - t1);
+    if (corrige && malo > .5) { const u = k.f.clone().multiplyScalar(f1).addScaledVector(k.s, s1), g = u.length(); hb.quaternion.setFromAxisAngle(g ? u.divideScalar(g) : k.f, g * G).multiply(T.setFromAxisAngle(e, t1 * G)); hb.updateMatrixWorld(true); } return malo;
+  }
+  /** Lleva un punto e de la mano al punto p. Busca el codo más cómodo y, si la muñeca no da, gira la mano hasta donde da sin soltar el punto. */
+  toca(l, p, e, q, w, codo = 0) {
+    const I = this.I, H = CADENA(l).map(h => this.B[I[h]]), antes = H.map(b => b.quaternion.clone()), pon = () => H.forEach((b, i) => b.quaternion.copy(antes[i])), esc = this.cuerpo.grupo.scale.x, hb = H[3], A = this.brazo[l], pq = new K();
+    const mano = () => pq.setFromRotationMatrix(m1.extractRotation(hb.matrixWorld)).clone(), va = (Q, c, u) => { pon(); this.alcanza(l, e.clone().multiplyScalar(-esc).applyQuaternion(Q).add(p), Q, u, c); };
+    if (!q) { let Q = mano(); for (let i = 0; i < 3; i++) { pon(); this.alcanza(l, e.clone().multiplyScalar(-esc).applyQuaternion(Q).add(p), null, w, codo); Q = mano(); if (w < 1) break; } return; }
+    const costo = c => { va(q, c, 1); return this.muneca(l) + .10 * Math.abs(c - codo); }; let m = A.abre, b;
+    if (m === undefined || !A.usa) { b = 1e9; for (let c = -20; c <= 100; c += 15) { const k = costo(c); if (k < b) { b = k; m = c; } } } else { b = costo(m); for (const d of [-4, 4]) { const c = Math.max(-25, Math.min(105, m + d)), k = costo(c); if (k < b - .02) { b = k; m = c; } } } A.abre = m; A.usa = 2;
+    let Q = q; for (let i = 0; i < 4; i++) { va(Q, m, 1); if (this.muneca(l, true) < .5) break; Q = mano(); } va(Q, m, w);
   }
   brazos(dt) { for (const l of ['l', 'r']) { const A = this.brazo[l]; A.w += Math.sign(A.meta - A.w) * Math.min(Math.abs(A.meta - A.w), dt * A.sube); if (A.w > 0) this.alcanza(l, A.p, A.conGiro ? A.q : null, suave(A.w), A.codo); } }
+
+  /** Lleva la planta del pie a un punto del mundo; q = giro del pie en el mundo. rod: hacia dónde apunta la rodilla. */
+  pisa(l, p, q, w, rod) {
+    const I = this.I, B = this.B, R = this.R, tb = B[I['thigh_' + l]], cb = B[I['calf_' + l]], fb = B[I['foot_' + l]], esc = this.cuerpo.grupo.scale.x; if (w <= 0) return; tb.parent.updateWorldMatrix(true, false); tb.updateMatrixWorld(true);
+    const rt = R[I['thigh_' + l]], rc = R[I['calf_' + l]], rf = R[I['foot_' + l]], a = rt.distanceTo(rc) * esc, b = rc.distanceTo(rf) * esc, S = new V().setFromMatrixPosition(tb.matrixWorld), qp = new K().setFromRotationMatrix(m1.extractRotation(tb.parent.matrixWorld)); const tob = p.clone().add(new V(0, rf.y * esc, 0).applyQuaternion(q || new K())), d = tob.sub(S), D = Math.min(d.length(), (a + b) * .9985); d.normalize(); const x = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - x * x)), po = rod ? rod.clone() : new V(l === 'l' ? .12 : -.12, .15, 1).applyQuaternion(qp); po.addScaledVector(d, -po.dot(d)).normalize();
+    const E = S.clone().addScaledVector(d, x).addScaledVector(po, h), M = S.clone().addScaledVector(d, D), e0 = this.cuerpo.eje['calf_' + l], u = E.clone().sub(S).normalize(), f = M.clone().sub(E).normalize(), n = new V().crossVectors(u, f); if (n.lengthSq() < 1e-6) n.crossVectors(po, u); n.normalize(); const Q1 = base3(rc.clone().sub(rt).normalize(), e0, u, n), Q2 = base3(rf.clone().sub(rc).normalize(), e0, f, n);
+    tb.quaternion.slerp(qp.invert().multiply(Q1), w); cb.quaternion.slerp(Q1.clone().invert().multiply(Q2), w); tb.updateMatrixWorld(true); if (q) { q3.setFromRotationMatrix(m1.extractRotation(cb.matrixWorld)); fb.quaternion.slerp(q3.invert().multiply(q), w); } fb.updateMatrixWorld(true);
+  }
 
   // ---------- manos ----------
   ejesMano(l) {
@@ -160,9 +184,9 @@ export class Motor {
   }
 
   // ---------- topes ----------
-  topa() { if (this.sinTopes) return; const B = this.B, I = this.I; for (const l of ['l', 'r']) for (const [h, a, z] of [['lowerarm_', 2, 148], ['calf_', 1, 138]]) { const b = B[I[h + l]], e = this.cuerpo.eje[h + l], q = b.quaternion, s = q.w < 0 ? -1 : 1, g = 2 * Math.atan2(s * (q.x * e.x + q.y * e.y + q.z * e.z), s * q.w) / G, r = Math.max(a, Math.min(z, g)); if (r !== g) q.premultiply(q1.setFromAxisAngle(e, (r - g) * G)); } }
+  topa() { if (this.sinTopes) return; const B = this.B, I = this.I; for (const l of ['l', 'r']) for (const [h, a, z] of [['lowerarm_', -33, 113], ['calf_', -2, 138]]) { const b = B[I[h + l]], e = this.cuerpo.eje[h + l], q = b.quaternion, s = q.w < 0 ? -1 : 1, g = 2 * Math.atan2(s * (q.x * e.x + q.y * e.y + q.z * e.z), s * q.w) / G, r = Math.max(a, Math.min(z, g)); if (r !== g) q.premultiply(q1.setFromAxisAngle(e, (r - g) * G)); } }
 }
 const X = new V(1, 0, 0);
 function giro(b, e, g, e2, g2) { b.quaternion.setFromAxisAngle(e, g * G); if (g2) b.quaternion.premultiply(q1.setFromAxisAngle(e2, g2 * G)); }
 /** Giro que lleva la pareja (d0, n0) a (d1, n1). */
-function base3(d0, n0, d1, n1) { const f = (d, n) => { const z = new V().crossVectors(d, n).normalize(), y = new V().crossVectors(z, d).normalize(); return new THREE.Matrix4().makeBasis(d, y, z); }; const A = f(d0, n0), B = f(d1, n1); return new K().setFromRotationMatrix(B.multiply(A.transpose())); }
+export function base3(d0, n0, d1, n1) { const f = (d, n) => { const z = new V().crossVectors(d, n).normalize(), y = new V().crossVectors(z, d).normalize(); return new THREE.Matrix4().makeBasis(d, y, z); }; const A = f(d0, n0), B = f(d1, n1); return new K().setFromRotationMatrix(B.multiply(A.transpose())); }
