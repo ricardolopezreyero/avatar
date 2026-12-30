@@ -1,0 +1,123 @@
+# RLR · Qué pedazo de cada captura se usa — Ricardo López Reyero
+# nombre | captura | desde-hasta | bucle o una | grupo | opciones
+quieta | 139_02 | .5-8 | bucle | pie | dura=4-7.4 quieto
+quieta_b | 111_28 | 0-6 | bucle | pie | dura=3-6 quieto
+esperar | 137_23 | 1-22 | bucle | pie | dura=8-18 quieto
+esperar_coqueta | 137_37 | 1-20 | bucle | pie | dura=8-18 quieto
+esperar_b | 141_20 | 0-20 | bucle | pie | dura=2.5-5 quieto
+caminar | 07_01 | | bucle | andar | anda dura=.8-1.4
+caminar_dama | 137_24 | .5-5 | bucle | andar | anda dura=.8-1.5
+caminar_coqueta | 137_38 | 2-9 | bucle | andar | anda dura=.8-1.6
+caminar_lento | 07_04 | | bucle | andar | anda dura=.9-1.8
+caminar_rapido | 07_12 | | bucle | andar | anda dura=.7-1.3
+caminar_feliz | 104_11 | | bucle | andar | anda dura=.7-1.6
+caminar_triste | 91_13 | 1-12 | bucle | andar | anda dura=.9-2
+caminar_timida | 91_20 | 1-10 | bucle | andar | anda dura=.8-1.8
+caminar_puntas | 136_27 | 1-8 | bucle | andar | anda dura=.7-1.8 alto=.09
+caminar_sigilo | 139_29 | 1-16 | bucle | andar | anda dura=.9-3
+caminar_mano | 22_08 | | bucle | andar | anda dura=.8-1.5
+cojear | 77_19 | 0-7 | bucle | andar | anda dura=.8-2.5
+trotar | 35_17 | | bucle | andar | anda dura=.5-1.1 vel=.9
+correr | 09_01 | | bucle | andar | anda dura=.4-1 vel=1.4 suave=.6
+de_lado | 141_33 | 1-8 | bucle | andar | anda va=lado dura=.7-1.8
+de_lado_cruzado | 141_32 | 1-6.5 | bucle | andar | anda va=lado dura=.8-2.2
+atras | 69_34 | 0-14 | bucle | andar | anda va=atras dura=.8-1.8 minimo=.3
+gatear | 111_03 | 4-10 | bucle | andar | anda dura=.9-2.6 libre piso minimo=.12
+# una sola vez
+arranca_trote | 104_06 | | una | andar | anda vel=.9
+frena | 104_09 | | una | andar | anda vel=.9
+tropieza | 104_13 | | una | andar | anda
+resbala | 90_17 | | una | andar | anda piso
+vuelta_izq | 69_16 | 0-6 | una | andar |
+sube_escalera | 111_27 | | una | escalera | escalon anda
+sube_baja | 113_20 | | una | escalera | escalon
+sube_baja_b | 113_19 | | una | escalera | escalon
+sube_escalera_b | 143_17 | | una | escalera | escalon
+sube_tres | 13_35 | | una | escalera | escalon
+sube_tres_b | 83_27 | | una | escalera | escalon
+trepa_escalera | 13_33 | | una | escalera | escalon
+trepa | 01_02 | 0-25 | una | escalera | escalon
+levanta_piso | 139_16 | | una | piso | piso
+levanta_piso_b | 111_06 | | una | piso | piso
+levanta_boca_abajo | 140_01 | | una | piso | piso
+levanta_de_lado | 140_03 | | una | piso | piso
+rueda | 111_21 | | una | piso | piso
+acuesta | 111_12 | | una | piso | piso
+acuesta_levanta | 114_11 | | una | piso | piso
+yoga | 111_38 | 0-30 | una | piso | piso
+yoga_b | 111_39 | 0-30 | una | piso | piso
+sentada_piso | 82_05 | 0-20 | una | piso | piso
+sienta_levanta | 113_15 | | una | silla | asiento
+sienta_levanta_b | 143_18 | | una | silla | asiento
+sienta_banco | 143_19 | | una | silla | asiento
+sienta_media | 75_17 | | una | silla | asiento
+sienta_alta | 75_18 | | una | silla | asiento
+sentada | 114_05 | | una | silla | asiento
+levanta_silla | 114_04 | | una | silla | asiento
+sienta_estira | 114_16 | | una | silla | asiento
+estira | 114_10 | 0-25 | una | pie | quieto
+barbilla_mano | 13_04 | 0-20 | una | silla | asiento
+tobillo_rodilla | 14_30 | 0-20 | una | silla | asiento
+columpia_pies | 14_29 | 0-20 | una | silla | asiento
+consuela_sentada | 22_03 | 0-20 | una | silla | asiento
+consuela_hincada | 23_03 | 0-20 | una | piso | piso
+agacha_recoge | 111_17 | | una | pie |
+agacha_dama | 137_22 | 0-16 | una | pie |
+levanta_caja | 115_06 | | una | pie |
+sentadillas | 13_29 | | una | pie |
+saluda | 111_37 | | una | pie |
+saluda_b | 143_25 | 0-12 | una | pie |
+saluda_c | 141_16 | 0-12 | una | pie |
+reverencia | 111_02 | | una | pie |
+reverencia_dama | 111_04 | | una | pie |
+encoge_hombros | 111_25 | | una | pie |
+bosteza_estira | 141_13 | | una | pie |
+bosteza_estira_b | 111_32 | | una | pie |
+bosteza_estira_c | 143_30 | | una | pie |
+rie | 79_70 | 0-15 | una | pie |
+rie_b | 13_14 | 0-15 | una | pie |
+llora | 79_72 | 0-15 | una | pie |
+triste | 79_71 | 0-15 | una | pie |
+feliz | 80_43 | 0-15 | una | pie |
+muy_feliz | 79_69 | 0-15 | una | pie |
+asustada | 79_73 | 0-15 | una | pie |
+molesta | 79_74 | 0-15 | una | pie |
+con_frio | 80_41 | 0-15 | una | pie |
+mira_alrededor | 139_01 | 0-20 | una | pie |
+explica | 18_09 | 0-25 | una | pie |
+explica_b | 80_14 | 0-20 | una | pie |
+indica | 139_25 | 0-25 | una | pie |
+cuclillas_mueve | 69_70 | | una | pie |
+choca_mano | 141_22 | | una | pie |
+da_mano | 141_23 | | una | pie |
+bebe | 79_38 | 0-15 | una | pie |
+bebe_soda | 13_09 | 0-20 | una | pie |
+cafe_dama | 137_21 | 0-18 | una | pie |
+come | 79_12 | 0-20 | una | pie |
+contesta | 79_36 | 0-15 | una | pie |
+peina | 79_84 | 0-15 | una | pie |
+lava_dientes | 79_81 | 0-15 | una | pie |
+teclea | 79_85 | 0-15 | una | pie |
+pinta | 79_43 | 0-15 | una | pie |
+barre | 13_23 | 0-20 | una | pie |
+violin | 79_17 | 0-15 | una | pie |
+piano | 79_19 | 0-15 | una | pie |
+rema | 79_95 | 0-20 | una | deporte |
+nada_crol | 126_01 | | una | deporte | libre
+nada_libre | 125_06 | | una | deporte | libre
+nada_pecho | 125_01 | | una | deporte | libre
+nada_mariposa | 126_06 | | una | deporte | libre
+salta | 13_39 | | una | deporte | vel=.9
+salta_frente | 13_11 | | una | deporte | vel=.9
+salta_alcanza | 13_10 | 0-12 | una | deporte |
+patea | 10_01 | | una | deporte | vel=.9
+rayuela | 143_31 | | una | deporte | vel=.9
+frisbee | 124_09 | 0-10 | una | deporte |
+piruetas | 05_02 | 0-20 | una | baile | vel=.8
+salsa | 60_01 | 0-20 | una | baile |
+salsa_b | 61_01 | 0-20 | una | baile |
+macarena | 143_35 | 0-20 | una | baile |
+twist | 141_12 | 0-15 | una | baile |
+charleston | 93_03 | 0-15 | una | baile |
+gira_baila | 55_01 | 0-12 | una | baile |
+taichi | 12_04 | 0-20 | una | baile |

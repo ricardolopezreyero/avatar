@@ -47,6 +47,9 @@ def marco(x, y):
     x = uni(np.asarray(x, float)); z = uni(np.cross(x, y)); return Ro.from_matrix(np.stack([x, np.cross(z, x), z], 1))
 
 
+def yaw(y): return Ro.from_rotvec(np.asarray(y, float)[..., None] * [0., 1, 0])
+
+
 def mitad(a, b, t=.5): return a * Ro.from_rotvec((a.inv() * b).as_rotvec() * t)
 
 
@@ -68,7 +71,7 @@ def coloca(M, a=None, z=None, piso=True, frente=True):
     """Recorta, pone la cadera a su altura, el primer cuadro en el origen y mirando a +Z."""
     G = {k: v[a:z] for k, v in M['G'].items()}; C = M['C'][a:z].copy()
     if frente:
-        f = np.concatenate([G['pelvis'][:8].apply([0, 0, 1.]), G['spine_05'][:8].apply([0, 0, 1.])]).mean(0); y = np.arctan2(f[0], f[2]); q = Ro.from_euler('y', -y); G = {k: q * v for k, v in G.items()}; C = q.apply(C - C[0] * [1, 0, 1])
+        f = np.concatenate([G['pelvis'][:8].apply([0, 0, 1.]), G['spine_05'][:8].apply([0, 0, 1.])]).mean(0); y = np.arctan2(f[0], f[2]); q = yaw(-y); G = {k: q * v for k, v in G.items()}; C = q.apply(C - C[0] * [1, 0, 1])
     M = dict(G=G, C=C); P = puntos(M)
     if piso:
         s = np.min([P[:, I['ball_l'], 1] - REPOSO[I['ball_l'], 1], P[:, I['ball_r'], 1] - REPOSO[I['ball_r'], 1], P[:, I['foot_l'], 1] - REPOSO[I['foot_l'], 1], P[:, I['foot_r'], 1] - REPOSO[I['foot_r'], 1]], 0); C[:, 1] -= np.percentile(s, 6)
