@@ -7,3 +7,7 @@ node_modules/
 *.blend
 *.blend1
 __pycache__/
+
+# contenido MetaHuman (licencia de Epic Games): nunca al repositorio
+web/b/characters/
+*.blend

@@ -60,6 +60,22 @@ el paso es agregar formas correctivas por articulación, no anatomía completa.
 Pendiente de esta parte: cotejar la tabla de referencia contra el libro (se transcribió de memoria), y usar una tabla
 aparte para mujer y para hombre.
 
+## Nueva base: «ella» sobre MetaHuman
+
+![ella](docs/img/09-ella-metahuman.jpg)
+
+Se decidió seguir con la versión B. `fabrica/metahuman/` arma una mujer original (no es nadie real) con piezas MetaHuman:
+cabeza, camisa, pantalón y manos de Ada; pelo, tenis y piel clara de Taro; y las piernas atléticas de la versión A.
+
+1. `junta.py` reúne las piezas y la posición de los huesos en un archivo de trabajo.
+2. `funde.py` esculpe la cara, alarga y aparta la melena, baja los brazos, corta los shorts, ajusta las piernas y empareja
+   el tono de piel. Todos los números están en `receta_ella.py`.
+3. `web/b/index.html?personaje=ella&base=<dirección>` la muestra con luz de retrato.
+
+**El modelo que resulta no se sube**: contiene material de Epic Games y falta confirmar la licencia para publicarlo.
+**Pendiente:** no trae esqueleto (está fija; sólo mueve la cara), la mirada y la línea del pelo se pueden pulir, y los
+mechones largos son los de Taro estirados.
+
 ## Dos versiones para escoger
 
 - **Versión A**, la de este repositorio: `web/index.html`. Se construye sola desde una receta y cualquiera puede

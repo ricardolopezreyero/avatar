@@ -35,4 +35,4 @@ Se buscó en GitHub un humano 3D realista que ya corra en three.js. Lo encontrad
    video. No hay forma de que un visitante cree su avatar MetaHuman desde la página: se tendrían personas hechas de
    antemano (por ejemplo, un catálogo), no un creador en línea.
 3. **Peso.** Hay que bajar cada modelo de 50 MB a menos de 25 MB (texturas más chicas) para alojarlo aquí.
-4. **Lo que hoy no trae.** Viene en pose de brazos abiertos, sin caminar ni estar de pie, y sin «cuerpo base».
+4. **Lo que hoy no trae** (los personajes de muestra). Viene en pose de brazos abiertos, sin caminar ni estar de pie, y sin «cuerpo base».

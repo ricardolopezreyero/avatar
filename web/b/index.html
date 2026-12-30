@@ -3,7 +3,7 @@
      Muestra un personaje MetaHuman ya convertido a GLB por el proyecto metahuman-to-glb (visor MIT en visor.js).
      El modelo NO vive en este repositorio: se pide a la página pública de sus autores (pesa 51 MB y es contenido
      bajo licencia de Epic Games). Parámetros:
-       ?personaje=ada|taro|bo|bruce   ?base=<otra dirección con la misma estructura>   ?vista=rostro|medio|cuerpo -->
+       ?personaje=ella|ada|taro|bo|bruce («ella» es la persona armada aquí con fabrica/metahuman; su modelo no se publica: pide ?base=)   ?base=<otra dirección con la misma estructura>   ?vista=rostro|medio|cuerpo -->
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -23,14 +23,30 @@
 <script type="module">
 import { mount } from './visor.js';
 const q = new URLSearchParams(location.search);
-const FICHAS = { ada: 'characters/ada/', taro: 'characters/taro/', bo: '5.7/characters/bo/', bruce: '5.7/characters/bruce/' };
+const FICHAS = { ella: 'characters/ella/', ada: 'characters/ada/', taro: 'characters/taro/', bo: '5.7/characters/bo/', bruce: '5.7/characters/bruce/' };
 const personaje = FICHAS[q.get('personaje')] ? q.get('personaje') : 'ada';
-const base = (q.get('base') || 'https://creategamecharacters.github.io/metahuman-to-glb/').replace(/\/?$/, '/') + FICHAS[personaje];
+const base = (q.get('base') || (personaje === 'ella' ? './' : 'https://creategamecharacters.github.io/metahuman-to-glb/')).replace(/\/?$/, '/') + FICHAS[personaje];
 const estado = document.getElementById('estado');
 try {
   const v = await mount(document.getElementById('escena'), {
     glbUrl: base + personaje + '.glb', mappingUrl: base + 'mh_materials.json', characterId: personaje,
     autoRotate: false, interactive: true });
+  // luz de retrato: principal cálida con sombra, relleno suave y contraluz (sólo para la persona armada aquí)
+  if (personaje === 'ella') {
+    const T = await import('three');
+    v.scene.background = new T.Color(0x23262c);
+    v.scene.environmentIntensity = 0.50;
+    v.renderer.shadowMap.enabled = true; v.renderer.shadowMap.type = T.PCFSoftShadowMap;
+    const pone = (color, fuerza, x, y, z, sombra) => {
+      const l = new T.DirectionalLight(color, fuerza); l.position.set(x, y, z); l.target.position.set(0, 1, 0);
+      if (sombra) { l.castShadow = true; l.shadow.mapSize.set(4096, 4096); l.shadow.radius = 5; l.shadow.normalBias = 0.004; l.shadow.bias = -0.0004;
+        Object.assign(l.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1.1, near: 0.5, far: 8 }); }
+      v.scene.add(l, l.target); };
+    pone(0xfff0e0, 2.0, 1.0, 2.5, 3.4, true); pone(0xdbe8ff, 0.55, -2.6, 1.6, 2.2); pone(0xffe6c8, 1.6, -1.6, 2.8, -2.6);
+    v.gltf.scene.traverse(o => { if (!o.isMesh) return;
+      const n = (o.material.name || '').toLowerCase(), fino = /eye|lash|saliva|cartil|teeth/.test(n);
+      o.castShadow = !fino && !(o.material.transparent && !/__inner/.test(n)); o.receiveShadow = !/eyeshell|eyeedge|lash/.test(n); });
+  }
   // encuadres fijos, para comparar con la versión A en las mismas tomas
   const vista = q.get('vista');
   if (vista === 'medio' || vista === 'cuerpo') {
@@ -42,7 +58,7 @@ try {
     v.controls.maxDistance = lejos * 3;
     v.camera.position.set(cx, y, cz + lejos); v.controls.target.set(cx, y, cz); v.controls.update();
   }
-  window.__listo = true;
+  window.__visor = v; window.__listo = true;
   estado.innerHTML = 'Versión B · MetaHuman «' + personaje + '» · visor y conversión de ' +
     '<a href="https://github.com/creategamecharacters/metahuman-to-glb" rel="noopener">metahuman-to-glb</a> (MIT) · personaje © Epic Games';
 } catch (e) {
