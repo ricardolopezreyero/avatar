@@ -1,0 +1,1460 @@
+{
+ "autor": "RLR · Ricardo López Reyero",
+ "version": 1,
+ "unidad": "cm",
+ "estatura": 173.0,
+ "ejes": "x: izquierda de la persona +; y: arriba; z: al frente",
+ "huesos": [
+  {
+   "nombre": "root",
+   "padre": null,
+   "x": 0.0,
+   "y": 0.0,
+   "z": 0.0,
+   "alto": 0.0,
+   "largo_al_siguiente": 94.0,
+   "lugar": "piso",
+   "tipo": "raiz",
+   "topes": null
+  },
+  {
+   "nombre": "pelvis",
+   "padre": "root",
+   "x": 0.0,
+   "y": 94.0,
+   "z": 1.9,
+   "alto": 0.543,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "raiz",
+   "topes": null
+  },
+  {
+   "nombre": "spine_01",
+   "padre": "pelvis",
+   "x": 0.0,
+   "y": 101.0,
+   "z": -2.6,
+   "alto": 0.584,
+   "largo_al_siguiente": 6.5,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 15,
+    "estirar": 6,
+    "lado_a": 5,
+    "lado_b": 5,
+    "giro_a": 2,
+    "giro_b": 2
+   }
+  },
+  {
+   "nombre": "spine_02",
+   "padre": "spine_01",
+   "x": 0.0,
+   "y": 107.2,
+   "z": -0.6,
+   "alto": 0.62,
+   "largo_al_siguiente": 8.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 22,
+    "estirar": 8,
+    "lado_a": 9,
+    "lado_b": 9,
+    "giro_a": 3,
+    "giro_b": 3
+   }
+  },
+  {
+   "nombre": "spine_03",
+   "padre": "spine_02",
+   "x": 0.0,
+   "y": 115.7,
+   "z": 0.8,
+   "alto": 0.669,
+   "largo_al_siguiente": 13.4,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 22,
+    "estirar": 9,
+    "lado_a": 9,
+    "lado_b": 9,
+    "giro_a": 5,
+    "giro_b": 5
+   }
+  },
+  {
+   "nombre": "spine_04",
+   "padre": "spine_03",
+   "x": 0.0,
+   "y": 128.8,
+   "z": -1.8,
+   "alto": 0.745,
+   "largo_al_siguiente": 8.9,
+   "lugar": "MH",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 9,
+    "estirar": 4,
+    "lado_a": 4,
+    "lado_b": 4,
+    "giro_a": 10,
+    "giro_b": 10
+   }
+  },
+  {
+   "nombre": "spine_05",
+   "padre": "spine_04",
+   "x": 0.0,
+   "y": 137.7,
+   "z": -0.9,
+   "alto": 0.796,
+   "largo_al_siguiente": null,
+   "lugar": "1/2",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 9,
+    "estirar": 3,
+    "lado_a": 3,
+    "lado_b": 3,
+    "giro_a": 10,
+    "giro_b": 10
+   }
+  },
+  {
+   "nombre": "neck_01",
+   "padre": "spine_05",
+   "x": 0.0,
+   "y": 146.7,
+   "z": -0.1,
+   "alto": 0.848,
+   "largo_al_siguiente": 3.7,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 15,
+    "estirar": 15,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 15,
+    "giro_b": 15
+   }
+  },
+  {
+   "nombre": "neck_02",
+   "padre": "neck_01",
+   "x": 0.0,
+   "y": 150.1,
+   "z": 1.3,
+   "alto": 0.868,
+   "largo_al_siguiente": 8.8,
+   "lugar": "MH",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 15,
+    "estirar": 15,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 15,
+    "giro_b": 15
+   }
+  },
+  {
+   "nombre": "head",
+   "padre": "neck_02",
+   "x": 0.0,
+   "y": 158.4,
+   "z": 4.1,
+   "alto": 0.916,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 15,
+    "estirar": 15,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 50,
+    "giro_b": 50
+   }
+  },
+  {
+   "nombre": "jaw",
+   "padre": "head",
+   "x": 0.0,
+   "y": 158.9,
+   "z": 5.4,
+   "alto": 0.918,
+   "largo_al_siguiente": null,
+   "lugar": "MH",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 32,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "eye_l",
+   "padre": "head",
+   "x": 3.0,
+   "y": 161.5,
+   "z": 12.4,
+   "alto": 0.934,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 47,
+    "estirar": 28,
+    "lado_a": 45,
+    "lado_b": 44,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "eye_r",
+   "padre": "head",
+   "x": -3.0,
+   "y": 161.6,
+   "z": 12.4,
+   "alto": 0.934,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 47,
+    "estirar": 28,
+    "lado_a": 45,
+    "lado_b": 44,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "clavicle_l",
+   "padre": "spine_05",
+   "x": 2.5,
+   "y": 139.3,
+   "z": 2.4,
+   "alto": 0.805,
+   "largo_al_siguiente": 14.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 25,
+    "estirar": 25,
+    "lado_a": 35,
+    "lado_b": 10,
+    "giro_a": 0,
+    "giro_b": 40
+   }
+  },
+  {
+   "nombre": "upperarm_l",
+   "padre": "clavicle_l",
+   "x": 17.0,
+   "y": 137.6,
+   "z": 2.1,
+   "alto": 0.795,
+   "largo_al_siguiente": 27.9,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 135,
+    "estirar": 50,
+    "lado_a": 135,
+    "lado_b": 0,
+    "giro_a": 70,
+    "giro_b": 90
+   }
+  },
+  {
+   "nombre": "upperarm_twist_01_l",
+   "padre": "upperarm_l",
+   "x": 23.4,
+   "y": 130.8,
+   "z": 2.3,
+   "alto": 0.756,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "upperarm_twist_02_l",
+   "padre": "upperarm_l",
+   "x": 29.7,
+   "y": 124.0,
+   "z": 2.5,
+   "alto": 0.717,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "lowerarm_l",
+   "padre": "upperarm_l",
+   "x": 36.0,
+   "y": 117.2,
+   "z": 2.7,
+   "alto": 0.677,
+   "largo_al_siguiente": 24.9,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 150,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 80,
+    "giro_b": 80
+   }
+  },
+  {
+   "nombre": "lowerarm_twist_01_l",
+   "padre": "lowerarm_l",
+   "x": 40.2,
+   "y": 112.5,
+   "z": 8.2,
+   "alto": 0.65,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "lowerarm_twist_02_l",
+   "padre": "lowerarm_l",
+   "x": 44.3,
+   "y": 107.9,
+   "z": 13.7,
+   "alto": 0.624,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "hand_l",
+   "padre": "lowerarm_l",
+   "x": 48.4,
+   "y": 103.3,
+   "z": 19.2,
+   "alto": 0.597,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 70,
+    "lado_a": 20,
+    "lado_b": 30,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "thumb_01_l",
+   "padre": "hand_l",
+   "x": 48.8,
+   "y": 102.4,
+   "z": 23.1,
+   "alto": 0.592,
+   "largo_al_siguiente": 3.9,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 22,
+    "estirar": 20,
+    "lado_a": 51,
+    "lado_b": 0,
+    "giro_a": 8,
+    "giro_b": 8
+   }
+  },
+  {
+   "nombre": "thumb_02_l",
+   "padre": "thumb_01_l",
+   "x": 46.3,
+   "y": 101.2,
+   "z": 25.9,
+   "alto": 0.585,
+   "largo_al_siguiente": 3.0,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 55,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "thumb_03_l",
+   "padre": "thumb_02_l",
+   "x": 45.3,
+   "y": 99.9,
+   "z": 28.4,
+   "alto": 0.577,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 25,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_metacarpal_l",
+   "padre": "hand_l",
+   "x": 49.0,
+   "y": 102.4,
+   "z": 21.1,
+   "alto": 0.592,
+   "largo_al_siguiente": 6.8,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 11,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_01_l",
+   "padre": "index_metacarpal_l",
+   "x": 50.7,
+   "y": 99.5,
+   "z": 27.0,
+   "alto": 0.575,
+   "largo_al_siguiente": 3.9,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_02_l",
+   "padre": "index_01_l",
+   "x": 51.4,
+   "y": 97.4,
+   "z": 30.2,
+   "alto": 0.563,
+   "largo_al_siguiente": 2.3,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_03_l",
+   "padre": "index_02_l",
+   "x": 51.4,
+   "y": 95.8,
+   "z": 31.8,
+   "alto": 0.554,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_metacarpal_l",
+   "padre": "hand_l",
+   "x": 49.4,
+   "y": 102.0,
+   "z": 20.9,
+   "alto": 0.59,
+   "largo_al_siguiente": 6.5,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 7,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_01_l",
+   "padre": "middle_metacarpal_l",
+   "x": 52.2,
+   "y": 98.5,
+   "z": 25.7,
+   "alto": 0.569,
+   "largo_al_siguiente": 4.4,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_02_l",
+   "padre": "middle_01_l",
+   "x": 53.4,
+   "y": 95.3,
+   "z": 28.4,
+   "alto": 0.551,
+   "largo_al_siguiente": 2.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_03_l",
+   "padre": "middle_02_l",
+   "x": 53.6,
+   "y": 93.2,
+   "z": 30.0,
+   "alto": 0.539,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_metacarpal_l",
+   "padre": "hand_l",
+   "x": 49.7,
+   "y": 101.7,
+   "z": 20.7,
+   "alto": 0.588,
+   "largo_al_siguiente": 5.8,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 20,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_01_l",
+   "padre": "ring_metacarpal_l",
+   "x": 52.7,
+   "y": 98.0,
+   "z": 24.1,
+   "alto": 0.566,
+   "largo_al_siguiente": 4.1,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_02_l",
+   "padre": "ring_01_l",
+   "x": 54.3,
+   "y": 94.8,
+   "z": 26.1,
+   "alto": 0.548,
+   "largo_al_siguiente": 2.4,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_03_l",
+   "padre": "ring_02_l",
+   "x": 54.7,
+   "y": 92.7,
+   "z": 27.2,
+   "alto": 0.536,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_metacarpal_l",
+   "padre": "hand_l",
+   "x": 50.0,
+   "y": 101.2,
+   "z": 20.4,
+   "alto": 0.585,
+   "largo_al_siguiente": 5.3,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 27,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_01_l",
+   "padre": "pinky_metacarpal_l",
+   "x": 53.0,
+   "y": 97.3,
+   "z": 22.4,
+   "alto": 0.563,
+   "largo_al_siguiente": 3.2,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_02_l",
+   "padre": "pinky_01_l",
+   "x": 54.2,
+   "y": 94.6,
+   "z": 23.5,
+   "alto": 0.547,
+   "largo_al_siguiente": 1.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_03_l",
+   "padre": "pinky_02_l",
+   "x": 54.3,
+   "y": 93.1,
+   "z": 24.1,
+   "alto": 0.538,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "thigh_l",
+   "padre": "pelvis",
+   "x": 9.4,
+   "y": 92.7,
+   "z": 1.5,
+   "alto": 0.536,
+   "largo_al_siguiente": 42.0,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 130,
+    "estirar": 17,
+    "lado_a": 45,
+    "lado_b": 30,
+    "giro_a": 45,
+    "giro_b": 45
+   }
+  },
+  {
+   "nombre": "thigh_twist_01_l",
+   "padre": "thigh_l",
+   "x": 10.9,
+   "y": 78.8,
+   "z": 2.6,
+   "alto": 0.455,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "thigh_twist_02_l",
+   "padre": "thigh_l",
+   "x": 12.5,
+   "y": 64.9,
+   "z": 3.7,
+   "alto": 0.375,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "calf_l",
+   "padre": "thigh_l",
+   "x": 14.1,
+   "y": 51.1,
+   "z": 4.8,
+   "alto": 0.295,
+   "largo_al_siguiente": 44.4,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 138,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "calf_twist_01_l",
+   "padre": "calf_l",
+   "x": 15.0,
+   "y": 36.4,
+   "z": 3.9,
+   "alto": 0.21,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "calf_twist_02_l",
+   "padre": "calf_l",
+   "x": 15.9,
+   "y": 21.6,
+   "z": 3.0,
+   "alto": 0.125,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "foot_l",
+   "padre": "calf_l",
+   "x": 16.8,
+   "y": 6.9,
+   "z": 2.0,
+   "alto": 0.04,
+   "largo_al_siguiente": 12.5,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 20,
+    "estirar": 55,
+    "lado_a": 35,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ball_l",
+   "padre": "foot_l",
+   "x": 17.5,
+   "y": 1.1,
+   "z": 13.1,
+   "alto": 0.006,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 35,
+    "estirar": 70,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "clavicle_r",
+   "padre": "spine_05",
+   "x": -2.5,
+   "y": 139.3,
+   "z": 2.4,
+   "alto": 0.805,
+   "largo_al_siguiente": 14.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 25,
+    "estirar": 25,
+    "lado_a": 35,
+    "lado_b": 10,
+    "giro_a": 0,
+    "giro_b": 40
+   }
+  },
+  {
+   "nombre": "upperarm_r",
+   "padre": "clavicle_r",
+   "x": -17.0,
+   "y": 137.6,
+   "z": 2.1,
+   "alto": 0.795,
+   "largo_al_siguiente": 27.9,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 135,
+    "estirar": 50,
+    "lado_a": 135,
+    "lado_b": 0,
+    "giro_a": 70,
+    "giro_b": 90
+   }
+  },
+  {
+   "nombre": "upperarm_twist_01_r",
+   "padre": "upperarm_r",
+   "x": -23.4,
+   "y": 130.8,
+   "z": 2.3,
+   "alto": 0.756,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "upperarm_twist_02_r",
+   "padre": "upperarm_r",
+   "x": -29.7,
+   "y": 124.0,
+   "z": 2.5,
+   "alto": 0.717,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "lowerarm_r",
+   "padre": "upperarm_r",
+   "x": -36.0,
+   "y": 117.2,
+   "z": 2.7,
+   "alto": 0.677,
+   "largo_al_siguiente": 24.9,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 150,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 80,
+    "giro_b": 80
+   }
+  },
+  {
+   "nombre": "lowerarm_twist_01_r",
+   "padre": "lowerarm_r",
+   "x": -40.2,
+   "y": 112.5,
+   "z": 8.2,
+   "alto": 0.65,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "lowerarm_twist_02_r",
+   "padre": "lowerarm_r",
+   "x": -44.3,
+   "y": 107.9,
+   "z": 13.7,
+   "alto": 0.624,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "hand_r",
+   "padre": "lowerarm_r",
+   "x": -48.4,
+   "y": 103.3,
+   "z": 19.2,
+   "alto": 0.597,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 70,
+    "lado_a": 20,
+    "lado_b": 30,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "thumb_01_r",
+   "padre": "hand_r",
+   "x": -48.8,
+   "y": 102.4,
+   "z": 23.1,
+   "alto": 0.592,
+   "largo_al_siguiente": 3.9,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 22,
+    "estirar": 20,
+    "lado_a": 51,
+    "lado_b": 0,
+    "giro_a": 8,
+    "giro_b": 8
+   }
+  },
+  {
+   "nombre": "thumb_02_r",
+   "padre": "thumb_01_r",
+   "x": -46.3,
+   "y": 101.2,
+   "z": 25.9,
+   "alto": 0.585,
+   "largo_al_siguiente": 3.0,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 55,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "thumb_03_r",
+   "padre": "thumb_02_r",
+   "x": -45.3,
+   "y": 99.9,
+   "z": 28.4,
+   "alto": 0.577,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 25,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_metacarpal_r",
+   "padre": "hand_r",
+   "x": -49.0,
+   "y": 102.4,
+   "z": 21.1,
+   "alto": 0.592,
+   "largo_al_siguiente": 6.8,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 11,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_01_r",
+   "padre": "index_metacarpal_r",
+   "x": -50.7,
+   "y": 99.5,
+   "z": 27.0,
+   "alto": 0.575,
+   "largo_al_siguiente": 3.9,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_02_r",
+   "padre": "index_01_r",
+   "x": -51.4,
+   "y": 97.4,
+   "z": 30.2,
+   "alto": 0.563,
+   "largo_al_siguiente": 2.3,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "index_03_r",
+   "padre": "index_02_r",
+   "x": -51.4,
+   "y": 95.8,
+   "z": 31.8,
+   "alto": 0.554,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_metacarpal_r",
+   "padre": "hand_r",
+   "x": -49.4,
+   "y": 102.0,
+   "z": 20.9,
+   "alto": 0.59,
+   "largo_al_siguiente": 6.5,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 7,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_01_r",
+   "padre": "middle_metacarpal_r",
+   "x": -52.2,
+   "y": 98.5,
+   "z": 25.7,
+   "alto": 0.569,
+   "largo_al_siguiente": 4.4,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_02_r",
+   "padre": "middle_01_r",
+   "x": -53.4,
+   "y": 95.3,
+   "z": 28.4,
+   "alto": 0.551,
+   "largo_al_siguiente": 2.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "middle_03_r",
+   "padre": "middle_02_r",
+   "x": -53.6,
+   "y": 93.2,
+   "z": 30.0,
+   "alto": 0.539,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_metacarpal_r",
+   "padre": "hand_r",
+   "x": -49.7,
+   "y": 101.7,
+   "z": 20.7,
+   "alto": 0.588,
+   "largo_al_siguiente": 5.8,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 20,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_01_r",
+   "padre": "ring_metacarpal_r",
+   "x": -52.7,
+   "y": 98.0,
+   "z": 24.1,
+   "alto": 0.566,
+   "largo_al_siguiente": 4.1,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_02_r",
+   "padre": "ring_01_r",
+   "x": -54.3,
+   "y": 94.8,
+   "z": 26.1,
+   "alto": 0.548,
+   "largo_al_siguiente": 2.4,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ring_03_r",
+   "padre": "ring_02_r",
+   "x": -54.7,
+   "y": 92.7,
+   "z": 27.2,
+   "alto": 0.536,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_metacarpal_r",
+   "padre": "hand_r",
+   "x": -50.0,
+   "y": 101.2,
+   "z": 20.4,
+   "alto": 0.585,
+   "largo_al_siguiente": 5.3,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 27,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_01_r",
+   "padre": "pinky_metacarpal_r",
+   "x": -53.0,
+   "y": 97.3,
+   "z": 22.4,
+   "alto": 0.563,
+   "largo_al_siguiente": 3.2,
+   "lugar": "RX",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 90,
+    "estirar": 10,
+    "lado_a": 15,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_02_r",
+   "padre": "pinky_01_r",
+   "x": -54.2,
+   "y": 94.6,
+   "z": 23.5,
+   "alto": 0.547,
+   "largo_al_siguiente": 1.6,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 100,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "pinky_03_r",
+   "padre": "pinky_02_r",
+   "x": -54.3,
+   "y": 93.1,
+   "z": 24.1,
+   "alto": 0.538,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 80,
+    "estirar": 5,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "thigh_r",
+   "padre": "pelvis",
+   "x": -9.4,
+   "y": 92.7,
+   "z": 1.5,
+   "alto": 0.536,
+   "largo_al_siguiente": 42.0,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 130,
+    "estirar": 17,
+    "lado_a": 45,
+    "lado_b": 30,
+    "giro_a": 45,
+    "giro_b": 45
+   }
+  },
+  {
+   "nombre": "thigh_twist_01_r",
+   "padre": "thigh_r",
+   "x": -10.9,
+   "y": 78.8,
+   "z": 2.6,
+   "alto": 0.455,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "thigh_twist_02_r",
+   "padre": "thigh_r",
+   "x": -12.5,
+   "y": 64.9,
+   "z": 3.7,
+   "alto": 0.375,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "calf_r",
+   "padre": "thigh_r",
+   "x": -14.1,
+   "y": 51.1,
+   "z": 4.8,
+   "alto": 0.295,
+   "largo_al_siguiente": 44.4,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 138,
+    "estirar": 0,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "calf_twist_01_r",
+   "padre": "calf_r",
+   "x": -15.0,
+   "y": 36.4,
+   "z": 3.9,
+   "alto": 0.21,
+   "largo_al_siguiente": null,
+   "lugar": "1/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "calf_twist_02_r",
+   "padre": "calf_r",
+   "x": -15.9,
+   "y": 21.6,
+   "z": 3.0,
+   "alto": 0.125,
+   "largo_al_siguiente": null,
+   "lugar": "2/3",
+   "tipo": "torsion",
+   "topes": null
+  },
+  {
+   "nombre": "foot_r",
+   "padre": "calf_r",
+   "x": -16.8,
+   "y": 6.9,
+   "z": 2.0,
+   "alto": 0.04,
+   "largo_al_siguiente": 12.5,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 20,
+    "estirar": 55,
+    "lado_a": 35,
+    "lado_b": 15,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  },
+  {
+   "nombre": "ball_r",
+   "padre": "foot_r",
+   "x": -17.5,
+   "y": 1.1,
+   "z": 13.1,
+   "alto": 0.006,
+   "largo_al_siguiente": null,
+   "lugar": "V1",
+   "tipo": "articulacion",
+   "topes": {
+    "doblar": 35,
+    "estirar": 70,
+    "lado_a": 0,
+    "lado_b": 0,
+    "giro_a": 0,
+    "giro_b": 0
+   }
+  }
+ ]
+}
