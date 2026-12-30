@@ -6,7 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
-| La página (estudio 3D) | [`web/index.html`](web/index.html) es la portada con la **V3** y su ropero (datos en `web/tres/`); [`web/v2/`](web/v2/index.html) es la **V2** (visor común en `web/una/`); [`web/v1/`](web/v1/index.html) es la **V1**, con la que se empezó. three.js r188, sin compilar |
+| La página (estudio 3D) | [`web/index.html`](web/index.html) es la portada con la **V4**: giro de fotos y 3D de cuerpo completo (datos en `web/cuatro/`); [`web/v3/`](web/v3/index.html) es la **V3** y su ropero (`web/tres/`); [`web/v2/`](web/v2/index.html) es la **V2** (visor común en `web/una/`); [`web/v1/`](web/v1/index.html) es la **V1**, con la que se empezó. three.js r188, sin compilar |
 | Los modelos que se ven | `web/modelos/<nombre>.glb` (con ropa) y `<nombre>_base.glb` (cuerpo base) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
@@ -152,7 +152,7 @@ env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx -y wrangler@latest depl
 
 `wrangler.jsonc` pide el dominio propio `avatar.capitaltorreon.com`; Cloudflare crea el DNS y el certificado solo, igual que con Isla.
 
-Antes de publicar, `web/tres/datos/` debe tener el modelo de la V3 y `web/una/datos/` el de la V2: no vienen en el repositorio (ver `.gitignore`) y sin ellos la página sale vacía.
+Antes de publicar, `web/cuatro/datos/` y `web/cuatro/giro/` deben tener el modelo y las 72 fotos de la V4, `web/tres/datos/` el modelo de la V3 y `web/una/datos/` el de la V2: no vienen en el repositorio (ver `.gitignore`) y sin ellos la página sale vacía.
 
 ## Fabricar un avatar
 
@@ -208,6 +208,22 @@ La persona es original: no copia a nadie real. El cuerpo base siempre lleva su c
 6. **Tu propio avatar:** crear el avatar de una persona a partir de sus fotos, con su permiso.
 
 <!-- RLR · Ricardo López Reyero -->
+
+### V4: sólo la cara
+
+El cuerpo es el de la V3 y toda la ropa va en negro para que no distraiga. La cara parte otra vez de la primera de Unreal (`Tres_001`,
+sin el moldeado de la V3, que ensanchaba y adelgazaba los labios) y se acerca a la referencia **dentro de Unreal**, con sus 81 puntos
+de control: así la malla, la piel y los labios se mueven como una cara y no como una tela estirada.
+
+1. `fabrica/unreal/v4/0_marcas.py` pasa lo medido en la referencia a esos 81 puntos; los pasos `1` a `6` crean la cara, la visten,
+   oscurecen las cejas (grosor de la hebra en el propio peinado), dan una sonrisa leve y encuadran.
+2. `7_giro.sh` toma la vuelta de 72 fotos que enseña el modo **Foto** (`web/cuatro/giro.js`).
+3. `8_fotos_piel.py.t` toma 11 fotos con la cámara medida y `fabrica/web/hornea.py` las proyecta sobre la textura de la cara: el modo
+   **3D** enseña la piel, las cejas y la luz que resolvió Unreal, con sólo una parte del relieve de la luz del navegador.
+4. `fabrica/web/tres.py` arma el modelo; si en las piezas hay `cara_pelo.glb` (la cabeza sobre la que se peinó), mueve el cabello lo
+   mismo que se movió la piel debajo.
+
+Para rehacerla: `python3 fabrica/web/tres.py PIEZAS web/cuatro/datos/una.glb` y `python3 fabrica/web/hornea.py PIEZAS/cara.glb FOTOS web/cuatro/datos/t/cara_u.webp`.
 
 ### V3: cara de una referencia digital y ropero
 

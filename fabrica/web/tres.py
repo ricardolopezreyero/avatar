@@ -1,4 +1,4 @@
-# RLR · Arma la V3: cara moldeada, cuerpo, pelo ondulado y su ropero — Ricardo López Reyero
+# RLR · Arma la V3 y la V4: cara, cuerpo, pelo ondulado y su ropero — Ricardo López Reyero
 """python3 tres.py PIEZAS SALIDA.glb [moldes.npz ...]"""
 import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,6 +11,14 @@ AQ = os.path.dirname(os.path.abspath(__file__)); D, SAL = sys.argv[1:3]
 jc, C, ac = lee(D + '/cara.glb'); jb, B, ab = lee(D + '/cuerpo.glb'); PELO = {n: lee(f'{D}/{n}.glb')[1][0] for n in ('pelo0', 'pelo1', 'cejas')}
 for m in sys.argv[3:]:
     m, f = (m.split('@') + ['1'])[:2]; aplica(C, [PELO['cejas']], np.load(m), float(f))
+if os.path.exists(D + '/cara_pelo.glb'):  # el pelo se peinó sobre otra cabeza: se mueve lo mismo que se movió la piel debajo
+    from scipy.spatial import cKDTree
+    a0 = lee(D + '/cara_pelo.glb')[1][0]; v0 = a0['POSITION'].astype(float); du, k = cKDTree(C[0]['TEXCOORD_0']).query(a0['TEXCOORD_0']); assert du.max() < 1e-3, du.max()
+    dv = C[0]['POSITION'].astype(float)[k] - v0; ar = cKDTree(v0); print('la cabeza se movió, mm', abs(dv).max(0) * 1000)
+    for p in PELO.values():
+        q = p['POSITION'].astype(float); d, i = ar.query(q, 24); w = 1 / (d + .004) ** 2; w /= w.sum(1)[:, None]
+        p['POSITION'] = (q + (dv[i] * w[..., None]).sum(1) * np.exp(-(np.maximum(d[:, 0] - .02, 0) / .05) ** 2)[:, None]).astype('f4')
+    retoca([C[0]], [dict(espejo=True, centro=[.0275, 1.5775, .092], radio=[.013, .011, .025], mueve=[.0010, .0022, -.0006]), dict(espejo=True, centro=[.040, 1.592, .080], radio=[.018, .016, .03], mueve=[.0004, .0009, .0008])])  # sonrisa leve
 retoca([C[i] for i in (0, 5, 6, 7, 8)], [dict(espejo=True, centro=[.032, 1.643, .089], radio=[.026, .0085, .03], mueve=[0, -.0013, 0]), dict(espejo=True, centro=[.032, 1.627, .088], radio=[.024, .008, .03], mueve=[0, .0007, 0])])  # mirada relajada, como en la foto
 g = PELO['cejas']['POSITION'].astype(float); c = g[:, 1].mean(); g[:, 1] = c - .001 + (g[:, 1] - c) * .74; PELO['cejas']['POSITION'] = g
 retoca(B, json.load(open(AQ + '/retoques.json'))['cuerpo'] + [dict(espejo=True, centro=[.178, 1.365, -.03], radio=[.075, .11, .10], mueve=[-.013, -.004, 0])]); P = Piel(jb, ab, B[0], jc, C[0]); cad = Cadera(P); V = P.V; X, Y, Z = V.T; x = abs(X); mg = P.manga(V)

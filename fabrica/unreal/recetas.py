@@ -20,3 +20,26 @@ UNA = dict(
                     foundation=dict(apply_foundation=True, intensity=.12, concealer=.22, roughness=.6)),
     pelo=dict(corte='L_Straight', Melanin=.36, Redness=.3, Roughness=.34), cejas=dict(corte='M_Natural', Melanin=.6, Redness=.3), pestanas=dict(corte='L_Curl', Melanin=.95),
     ropa=dict(PrimaryColorShirt=col(.85, .85, .84), PrimaryColorShort=col(.05, .09, .2)))
+# TRES: persona digital creada por Ricardo con un generador de imágenes (no es nadie real). Parte del mismo molde de UNA.
+
+_clona = lambda d: {k: _clona(v) for k, v in d.items()} if isinstance(d, dict) else d
+TRES = _clona(UNA)
+TRES['cara'].update(mandibula=(-.3, 0, .1), angulo=(-.2, 0, .05), angulo_bajo=(-.2, 0, .05), mandibula_frente=(-.35, .03, .02), menton_lado=(-.2, .05, -.02), mejilla_baja=(-.25, 0, 0), arco=(.02, .02, .03), labio_sup=(0, .02, .0), labio_inf=(0, .04, .0), comisura=(.12, 0, .1))
+TRES['piel'] = dict(u=.30, v=.45, roughness=1.0)
+TRES['ojos'] = dict(iris=dict(primary_color_u=.42, primary_color_v=.4, global_saturation=1.05), pupil=dict(dilation=1.1))
+TRES['maquillaje']['lips'].update(color=col(.46, .17, .14), opacity=.35)
+TRES['pelo'] = dict(corte='L_MessyClumps', Melanin=.78, Redness=.32, Roughness=.32)
+TRES['cejas'] = dict(corte='M_Full', Melanin=.86, Redness=.25)
+# CUATRO: mismo molde de TRES; la cara se acerca a la referencia digital de Ricardo con los puntos de control de Unreal
+CUATRO = _clona(TRES)
+CUATRO['pelo'] = dict(corte='L_Straight', Melanin=.80, Redness=.30, Roughness=.30); CUATRO['cejas'] = dict(corte='M_Dense', Melanin=.93, Redness=.2)
+CUATRO['pestanas'] = dict(corte='L_Curl', Melanin=1.0)
+CUATRO['piel'] = dict(u=.36, v=.42, roughness=1.02); CUATRO['pecas'] = dict(density=0., strength=0., saturation=0.)
+CUATRO['ojos'] = dict(iris=dict(primary_color_u=.62, primary_color_v=.45, global_saturation=.95), pupil=dict(dilation=1.1))
+CUATRO['cejas'] = dict(corte='M_Full', Melanin=1.0, Redness=.12)
+CUATRO['maquillaje']['eyes'].update(opacity=.7); CUATRO['maquillaje']['lips'].update(color=col(.50, .19, .15), opacity=.38)
+
+CUATRO['ojos'] = dict(iris=dict(primary_color_u=.42, primary_color_v=.4, global_saturation=1.1, global_tint=col(1.55, .98, .55)), pupil=dict(dilation=1.1))
+CUATRO['ropa'] = dict(PrimaryColorShirt=col(.012, .012, .013), PrimaryColorShort=col(.012, .012, .013))
+CUATRO['pelo'] = dict(corte='L_Straight', Melanin=.74, Redness=.34, Roughness=.42)
+CUATRO['pelo'].update(Melanin=.80)
