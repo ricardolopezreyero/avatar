@@ -282,8 +282,9 @@ Las mujeres **se hacen aquí** y la isla (isla.capitaltorreon.com/mundo) las lee
 
     python3 fabrica/web/isla.py 5.6 web/cinco/datos CARPETA_DEL_REPO_ISLA web/isla/
 
-Deja en `web/isla/` cinco cosas: `v56.glb` (de cerca, 2.2 MB, 22 huesos y 6 gestos), `v56.lejos.glb` (de lejos, 50 KB), `v56.json` (su ficha, huesos y clips), `gente.json` (la lista de todas) y, con `herramientas/estudio/minis.html` de la isla, `mini/v56.webp` (su foto para la portada). Luego se publica este sitio y ya.
+Deja en `web/isla/` cinco cosas: `v56.glb` (de cerca, 2.6 MB, **82 huesos y 52 gestos**: dedos, ojos, mandíbula y torsiones), `v56.lejos.glb` (de lejos, 50 KB), `v56.json` (su ficha, huesos y clips), `gente.json` (la lista de todas) y, con `herramientas/estudio/minis.html` de la isla, `mini/v56.webp` (su foto para la portada). Luego se publica este sitio y ya.
 
 - Los modelos nacen de MetaHuman: `web/isla/` **no va al repositorio** y sólo la página de la isla puede leerlos (`web/_headers`).
-- Va con la ropa de diario (playera blanca, pantalón negro, tenis). La piel lleva la mitad del rubor que la isla le pone a los demás (`VIVA`), porque en piel clara salían manchas rojas.
-- La isla usa sus propios clips de caminar y respirar; los 50 movimientos de la V5 se quedan en esta página.
+- De la V5.1 a la V5.6 ya viven allá. Es el formato de todas las personas que sigan; quien mueve lo nuevo es `gente/fino.js`, en la isla.
+- Van con la ropa de diario (playera, pantalón y tenis; los colores de cada una, en `ROPA`). La piel lleva la mitad del rubor que la isla le pone a los demás (`VIVA`), porque en piel clara salían manchas rojas.
+- La isla usa sus propios clips de caminar y respirar; las formas de la mano y de la boca salen de `web/movimientos/`; los 50 movimientos de la V5 se quedan en esta página.
