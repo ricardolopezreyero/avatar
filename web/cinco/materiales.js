@@ -112,6 +112,7 @@ export function tejido(trama, o = {}) {
       float arr( vec3 p ){ return sin( p.y * 46. + sin( p.x * 21. ) * 2.2 + p.z * 17. ) * sin( p.x * 13. + p.y * 9. + 1.3 ) + .5 * sin( p.y * 83. + p.x * 37. ); }`],
     ['#include <map_fragment>', (o.flores ? 'diffuseColor.rgb = mix( diffuseColor.rgb, uFlor, ramo( plano() * 26. ) );' : '') + ' float pt = smoothstep( .0012, .0002, abs( vOrilla - .009 ) ); diffuseColor.rgb *= 1. - .28 * uCostura * pt;'],
     ['#include <normal_fragment_maps>', `vec2 tr = texture2D( tTrama, plano() * uRepT ).xy * 2. - 1.; float e0 = .0015; vec3 gA = vec3( arr( vP + vec3( e0, 0., 0. ) ), arr( vP + vec3( 0., e0, 0. ) ), arr( vP + vec3( 0., 0., e0 ) ) ) - arr( vP );
-      normal = normalize( normal + ( viewMatrix * vec4( gA * uArruga * -.45 + vec3( tr.x, tr.y, tr.x ) * uTrama * .35, 0. ) ).xyz );`],
+      normal = normalize( normal + ( viewMatrix * vec4( gA * uArruga * -.45 + vec3( tr.x, tr.y, tr.x ) * uTrama * .35, 0. ) ).xyz );
+      vec3 nG = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ); normal = normalize( mix( normal, nG, smoothstep( .92, .55, dot( normal, nG ) ) ) );  // donde la tela se estira, manda su forma real`],
   ], [['#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vNo; varying float vOrilla;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vNo = normal; vOrilla = uv.x;']]);
 }

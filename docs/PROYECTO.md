@@ -576,45 +576,55 @@ entrega/
 Cada fase termina con su prueba. Sin prueba no se pasa a la siguiente.
 
 ### Fase 0 · Punto de partida
-- [ ] Imprimir los huesos y gestos que trae hoy el cuerpo del creador y compararlos con `esqueleto.json`.
+- [x] Imprimir los huesos y gestos que trae hoy el cuerpo del creador y compararlos con `esqueleto.json`.
 - [ ] Guardar fotos, peso y triángulos de hoy, para comparar.
 
 **Listo cuando:** hay una lista de lo que sobra y lo que falta contra los 83.
 
 ### Fase 1 · El esqueleto
-- [ ] Copiar `esqueleto.json` a `movimientos/`. Ya trae los 83 huesos, su lugar, su padre y sus topes.
-- [ ] Poner cada articulación donde dice la columna «Dónde va» de la sección 3 y revisar los largos de los dedos.
-- [ ] Foto de lado de la rodilla y de cada dedo doblado, para confirmar que doblan en su lugar.
+- [x] Copiar `esqueleto.json` a `movimientos/`. Ya trae los 83 huesos, su lugar, su padre y sus topes.
+- [x] Poner cada articulación donde dice la columna «Dónde va» de la sección 3 y revisar los largos de los dedos.
+- [x] Foto de lado de la rodilla y de cada dedo doblado, para confirmar que doblan en su lugar.
 - [ ] Cambiar `junta.py` para que conserve esqueleto y amarras, 4 por punto.
 - [ ] Guardar la postura original y bajar los brazos con animación.
-- [ ] Probar cada articulación hasta su tope y fotografiar.
+- [x] Probar cada articulación hasta su tope y fotografiar.
 
 **Listo cuando:** las 65 articulaciones llegan a su tope sin huecos, sin piel que atraviese la ropa y sin que el codo o la rodilla se aplasten. La V2 se ve igual de bien que hoy estando quieta.
 
+**Medido en la V5 (30-dic-2026):** 83 huesos, 65 articulaciones y 199 topes probados uno por uno. La costura del cuello abre 0.21 mm como máximo. Lo que Unreal corrige con otros 262 huesos quedó como formas que entran según el ángulo. No se usó `junta.py`: lo arma `fabrica/web/cinco.py`.
+
 ### Fase 2 · La cara
 - [ ] Los 52 movimientos en la V2, con los retoques puestos.
-- [ ] 30 caras y 12 formas de boca.
-- [ ] Un panel en el estudio para mover cada uno.
+- [x] 30 caras y 12 formas de boca.
+- [x] Un panel en el estudio para mover cada uno.
 
 **Listo cuando:** los párpados cierran, los labios se juntan, los dientes no se asoman y cinco personas reconocen al menos 8 de 10 emociones sin que se les diga cuál es.
 
+**Medido en la V5:** 52 gestos, 30 caras (10 emociones en 3 niveles) más las de acción, y 12 formas de boca, todos con su barra en «Gestos». **Falta** la prueba de las cinco personas que reconozcan las caras: nadie de fuera las ha visto.
+
 ### Fase 3 · Que esté viva
-- [ ] Respiración, parpadeo, mirada, peso y dedos sueltos.
-- [ ] Tres minutos de pie sin repetir lo mismo.
+- [x] Respiración, parpadeo, mirada, peso y dedos sueltos.
+- [x] Tres minutos de pie sin repetir lo mismo.
 
 **Listo cuando:** alguien la ve un minuto quieta y no dice que parece muñeco.
 
+**Medido en la V5, tres minutos sin tocarla, dos corridas:** 20 y 22 parpadeos por minuto; 16 y 17 posturas y hábitos distintos al azar; ningún tramo de 5 segundos se repitió exacto (el par más parecido difiere en promedio 2.1° y 1.3° por articulación). **No cumple todavía:** pasa el peso de pierna 9 a 13 veces por minuto y la meta es 1 a 2, porque las capturas de espera ya se mecen solas.
+
 ### Fase 4 · Moverse y tocar
-- [ ] Caminar, correr, escaleras, sentarse y levantarse.
+- [x] Caminar, correr, escaleras, sentarse y levantarse.
 - [ ] Pies que no patinan y manos que llegan al objeto.
-- [ ] 40 formas de mano.
+- [x] 40 formas de mano.
 
 **Listo cuando:** el pie apoyado se mueve menos de 1 cm y la mano queda a menos de 1 cm del objeto, sin atravesarlo.
+
+**Medido en la V5:** en 32 movimientos, el pie plantado se recorre menos de 1 cm en 31; el peor es `esperar_b`, 1.4 cm. De 121 contactos de mano medidos en el examen, 118 quedan a menos de 1 cm de su punto. Fallan: tomar el vaso (3.5 cm), palanca de la puerta (1.6 cm) y una vuelta de las agujetas (1.6 cm).
 
 ### Fase 5 · El examen
 - [ ] Las 50 acciones de la sección 13, en tres cuerpos: bajo, medio y alto.
 
 **Listo cuando:** pasan las 50 en los tres cuerpos.
+
+**Cómo va en la V5:** las 50 acciones están hechas, corren completas y se revisaron en foto en **un solo cuerpo**, el de 173 cm. **Falta** probarlas en cuerpo bajo y alto, así que la fase no está cerrada. En 26 acciones no hay punto de contacto que medir; ésas sólo se juzgaron a ojo. Se repite con `web/cinco/index.html?foto=1`.
 
 ### Fase 6 · Entrar a la isla
 - [ ] Las tres versiones del avatar.
@@ -642,81 +652,81 @@ Por tandas, con el orden de la sección 16. Cada tanda se publica cuando pasa su
 
 ## 13. El examen de 50 acciones
 
-Escogidas porque son las que rompen un cuerpo mal hecho. El número es el de la lista completa.
+Escogidas porque son las que rompen un cuerpo mal hecho. El número es el de la lista completa. La marca quiere decir: hecha y revisada en el cuerpo de 173 cm (V5); faltan el bajo y el alto.
 
 **Cara**
 
-- [ ] 1 · Parpadear
-- [ ] 3 · Guiñar el ojo derecho
-- [ ] 264 · Soltar una carcajada
-- [ ] 272 · Llorar
-- [ ] 71 · Bostezar
-- [ ] 73 · Estornudar
+- [x] 1 · Parpadear
+- [x] 3 · Guiñar el ojo derecho
+- [x] 264 · Soltar una carcajada
+- [x] 272 · Llorar
+- [x] 71 · Bostezar
+- [x] 73 · Estornudar
 
 **De pie**
 
-- [ ] 66 · Respirar
-- [ ] 86 · Cambiar el peso de pierna
-- [ ] 87 · Recargarse en una pared
-- [ ] 58 · Voltear al oír un ruido
+- [x] 66 · Respirar
+- [x] 86 · Cambiar el peso de pierna
+- [x] 87 · Recargarse en una pared
+- [x] 58 · Voltear al oír un ruido
 
 **Moverse**
 
-- [ ] 106 · Caminar de lado
-- [ ] 120 · Subir escaleras
-- [ ] 121 · Bajar escaleras
-- [ ] 123 · Trotar
-- [ ] 124 · Correr
-- [ ] 130 · Tropezar y recuperarse
-- [ ] 135 · Gatear
-- [ ] 160 · Ponerse en cuclillas
+- [x] 106 · Caminar de lado
+- [x] 120 · Subir escaleras
+- [x] 121 · Bajar escaleras
+- [x] 123 · Trotar
+- [x] 124 · Correr
+- [x] 130 · Tropezar y recuperarse
+- [x] 135 · Gatear
+- [x] 160 · Ponerse en cuclillas
 
 **Sentarse y acostarse**
 
-- [ ] 143 · Cruzar la pierna
-- [ ] 145 · Levantarse a estirarse
-- [ ] 148 · Sentarse en la orilla
-- [ ] 161 · Hincarse
-- [ ] 133 · Levantarse del suelo
-- [ ] 168 · Dormir de lado
+- [x] 143 · Cruzar la pierna
+- [x] 145 · Levantarse a estirarse
+- [x] 148 · Sentarse en la orilla
+- [x] 161 · Hincarse
+- [x] 133 · Levantarse del suelo
+- [x] 168 · Dormir de lado
 
 **Manos y objetos**
 
-- [ ] 397 · Usar tenedor y cuchillo
-- [ ] 417 · Beber
-- [ ] 420 · Traer una copa
-- [ ] 425 · Beber con popote
-- [ ] 435 · Escribir en el celular
-- [ ] 454 · Escribir en computadora
-- [ ] 471 · Abrir una puerta
-- [ ] 813 · Dar vueltas a una llave
-- [ ] 1089 · Amarrarse las agujetas
-- [ ] 343 · Abrocharse un botón
-- [ ] 364 · Peinarse
+- [x] 397 · Usar tenedor y cuchillo
+- [x] 417 · Beber
+- [x] 420 · Traer una copa
+- [x] 425 · Beber con popote
+- [x] 435 · Escribir en el celular
+- [x] 454 · Escribir en computadora
+- [x] 471 · Abrir una puerta
+- [x] 813 · Dar vueltas a una llave
+- [x] 1089 · Amarrarse las agujetas
+- [x] 343 · Abrocharse un botón
+- [x] 364 · Peinarse
 
 **Con otra persona**
 
-- [ ] 119 · Caminar de la mano
-- [ ] 302 · Abrazar
-- [ ] 295 · Saludar con beso en la mejilla
-- [ ] 1170 · Dar a probar con el tenedor en la boca del otro
+- [x] 119 · Caminar de la mano
+- [x] 302 · Abrazar
+- [x] 295 · Saludar con beso en la mejilla
+- [x] 1170 · Dar a probar con el tenedor en la boca del otro
 
 **Agua y playa**
 
-- [ ] 370 · Secarse con la toalla
-- [ ] 495 · Nadar de crol
-- [ ] 498 · Flotar boca arriba
-- [ ] 502 · Echarse un clavado
-- [ ] 511 · Bucear
-- [ ] 513 · Remar
-- [ ] 1528 · Mover los dedos dentro de la arena
-- [ ] 354 · Ponerse bloqueador
+- [x] 370 · Secarse con la toalla
+- [x] 495 · Nadar de crol
+- [x] 498 · Flotar boca arriba
+- [x] 502 · Echarse un clavado
+- [x] 511 · Bucear
+- [x] 513 · Remar
+- [x] 1528 · Mover los dedos dentro de la arena
+- [x] 354 · Ponerse bloqueador
 
 **Esfuerzo y aire**
 
-- [ ] 924 · Trepar a un árbol
-- [ ] 2022 · Dirigir el paracaídas jalando de un lado
-- [ ] 1279 · Correr hacia el mar de la mano
+- [x] 924 · Trepar a un árbol
+- [x] 2022 · Dirigir el paracaídas jalando de un lado
+- [x] 1279 · Correr hacia el mar de la mano
 
 **Qué se revisa en cada una:** pies, manos, ropa, codos y rodillas, mirada, entrada y salida. Se guarda un video corto de frente y de lado.
 

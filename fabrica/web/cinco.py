@@ -210,12 +210,17 @@ def mete(q, n, m):
     return L
 
 
+def bajo_falda(m, c):
+    """Las piernas dentro de la falda tampoco se dibujan: la falda es suelta y al caminar el muslo la atravesaría."""
+    y = m['p'][:, 1]; pierna = m['W'][:, [i for i, h in enumerate(H) if h.startswith(('thigh', 'calf', 'pelvis', 'spine_01'))]].sum(1) > .5; borde = {'vestido': .575, 'noche': .20}.get(c); return pierna & (y > borde) & (y < 1.13) if borde else np.zeros(len(y), bool)
+
+
 meta = dict(autor='RLR · Ricardo López Reyero', huesos=H, padre=PA, reposo=np.round(R0, 5).tolist(), gestos=ORDEN, musculos=[{k: c[k] for k in ('k', 'tipo', 'hueso', 'dato')} for c in CORR]); q = Paquete(); meta['mallas'] = {n: mete(q, n, m) for n, m in MA.items() if n not in R}; q.cierra(SAL + '/ella.bin', meta)
 for c, L_ in CONJ.items():
     q = Paquete(); me = {n: mete(q, n, MA[n]) for n in L_}
     if L_:  # la piel tapada no se dibuja: así nunca atraviesa la tela
         QV, QF, o = [], [], 0
         for n in L_: QV.append(MA[n]['p']); QF.append(MA[n]['i'].reshape(-1, 3).astype(int) + o); o += len(MA[n]['p'])
-        for n in ('piel_cuerpo', 'piel_cara'): r = recorta(dict(POSITION=MA[n]['p'].copy(), NORMAL=MA[n]['n'].copy(), I=MA[n]['i'].astype(int).copy()), np.vstack(QV), np.vstack(QF), 3 if n == 'piel_cuerpo' else 5); k = np.setdiff1d(np.arange(0), []); tap = {tuple(t) for t in r['I'].reshape(-1, 3).tolist()}; ver = np.array([t for t in MA[n]['i'].reshape(-1, 3).tolist() if tuple(t) not in tap]); q.pon('ver.' + n, ver.astype('u2').ravel())
+        for n in ('piel_cuerpo', 'piel_cara'): r = recorta(dict(POSITION=MA[n]['p'].copy(), NORMAL=MA[n]['n'].copy(), I=MA[n]['i'].astype(int).copy()), np.vstack(QV), np.vstack(QF), 3 if n == 'piel_cuerpo' else 5); k = np.setdiff1d(np.arange(0), []); tap = {tuple(t) for t in r['I'].reshape(-1, 3).tolist()}; ver = np.array([t for t in MA[n]['i'].reshape(-1, 3).tolist() if tuple(t) not in tap]); ver = ver[~bajo_falda(MA[n], c)[ver].all(1)]; q.pon('ver.' + n, ver.astype('u2').ravel())
     q.cierra(f'{SAL}/ropa_{c}.bin', dict(mallas=me))
 q = Paquete(); q.pon('p', PO.reshape(-1, 3).astype('f4')); q.pon('n', np.round(NO.reshape(-1, 3) * 32767).astype('i2')); q.pon('uv', UV.reshape(-1, 2).astype('f4')); q.pon('t', np.round(TA.reshape(-1, 4) * 127).astype('i1')); q.pon('g', GI.reshape(-1, 4)); q.pon('i', FP.astype('u4')); q.pon('guia', L9[ce].astype('f4')); q.cierra(SAL + '/pelo.bin', dict(guias=ncl, puntos=G9))

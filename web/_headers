@@ -1,6 +1,6 @@
-/modelos/*
-  Cache-Control: public, max-age=600
 /lib/*
   Cache-Control: public, max-age=86400
-/una/datos/*
+/cinco/datos/*
+  Cache-Control: public, max-age=600
+/movimientos/*
   Cache-Control: public, max-age=600
