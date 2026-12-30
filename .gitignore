@@ -11,3 +11,5 @@ __pycache__/
 # contenido MetaHuman (licencia de Epic Games): nunca al repositorio
 web/b/characters/
 *.blend
+
+web/una/datos/

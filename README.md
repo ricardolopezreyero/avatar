@@ -181,6 +181,20 @@ La receta anterior los llevaba hasta 1.45 y por eso la cara salía deformada.
 (`prenda_interior` en `construye.py`). No existe una versión desnuda: la prenda va también pintada en la piel que tapa,
 así que quitar su malla no descubre nada.
 
+## Versión C: persona de MetaHuman hecha en Unreal y girada en el navegador
+
+Es la que sigue adelante. **Una sola persona, siempre el mismo molde**: los cambios se suman a lo que ya hay.
+
+1. `fabrica/unreal/` (dentro de Unreal, en la máquina rentada): `recetas.py` describe a la persona, `taller.py` la crea y la fotografía,
+   `retoca.py` cambia zonas de la ya hecha dejando respaldo. `formas.py` y `pieles.py` sacan mallas y pieles.
+2. `fabrica/web/texturas.py ORIGINALES SALIDA/t` deja las pieles listas para web.
+3. `fabrica/web/junta.py PIEZAS SALIDA/una.glb postura.json` une todo, baja los brazos y aplica `retoques.json` (nariz, boca, mandíbula, cintura).
+   Es el camino rápido para afinar: editar un número y volver a correr tarda dos segundos.
+4. `web/una/` es el visor. Busca el modelo en `web/una/datos/`, que **no se sube**: los modelos de Epic no van a este repositorio público.
+   `?v=rostro|medio|manos|pies|cuerpo&g=grados` elige la toma y `?c=x,y,z,distancia,grados` acerca la cámara a un punto.
+
+La persona es original: no copia a nadie real. La piel bajo la ropa no se exporta.
+
 ## Siguientes pasos
 
 1. **Pelo:** hecho en mechones (ver «Cabello»); falta movimiento y más estilos.
