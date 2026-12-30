@@ -608,7 +608,7 @@ Cada fase termina con su prueba. Sin prueba no se pasa a la siguiente.
 
 **Listo cuando:** alguien la ve un minuto quieta y no dice que parece muñeco.
 
-**Medido en la V5, tres minutos sin tocarla, dos corridas:** 20 y 22 parpadeos por minuto; 16 y 17 posturas y hábitos distintos al azar; ningún tramo de 5 segundos se repitió exacto (el par más parecido difiere en promedio 2.1° y 1.3° por articulación). **No cumple todavía:** pasa el peso de pierna 9 a 13 veces por minuto y la meta es 1 a 2, porque las capturas de espera ya se mecen solas.
+**Medido en la V5, tres minutos sin tocarla, dos corridas:** 19 y 22 parpadeos por minuto; 14 y 13 posturas y hábitos al azar; ningún tramo de 5 segundos se repitió exacto (el par más parecido difiere en promedio 1.1° por articulación, así que hay ratos de verdad quietos). **No cumple todavía:** pasa el peso de pierna 4 a 5 veces por minuto y la meta es 1 a 2.
 
 ### Fase 4 · Moverse y tocar
 - [x] Caminar, correr, escaleras, sentarse y levantarse.

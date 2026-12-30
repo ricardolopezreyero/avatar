@@ -1,6 +1,6 @@
 // RLR · Lo que hace cuando nadie le pide nada: cambia el peso, voltea, se acomoda el pelo — Ricardo López Reyero
 const _RLR = 'Ricardo López Reyero', azar = (a, b) => a + Math.random() * (b - a), q = (t, o = {}) => ({ t, ...o });
-const POSES = [['quieta', 5], ['quieta_b', 4], ['esperar', 1], ['esperar_b', 1], ['esperar_coqueta', 1.5]], CARAS = [['neutra', 2, 4], ['alegre', 1, 4], ['alegre', 2, 2], ['pensativa', 1, 1.5], ['ternura', 1, 1], ['cansada', 1, .5]];
+const POSES = [['quieta', 5], ['quieta_b', 5], ['esperar_coqueta', 1.5]], CARAS = [['neutra', 2, 4], ['alegre', 1, 4], ['alegre', 2, 2], ['pensativa', 1, 1.5], ['ternura', 1, 1], ['cansada', 1, .5]];
 const B = (dura, brazo, mas = {}) => ({ habito: true, dura, brazo, ...mas }), toca = (a, t0, t1, k) => [q(.05), q(t0, { a, ...k }), q(t1, { a, ...k, mano: undefined }), q(t1 + .9)];
 /** Hábitos chicos: duran poco y no la mueven de su lugar. */
 export const HABITOS = {
@@ -22,7 +22,8 @@ export class Vive {
     if (libre && this.ojos < 0) { const r = Math.random(); this.ojos = azar(.6, 3) * (r < .62 ? 1.7 : 1); this.a = r < .62 ? null : [azar(-2.2, 2.2), azar(.9, 2.0), 2.6]; } if (libre) { if (!this.a) m.vida.mirar.copy(this.cam.position); else { const c = m.B[1].position, y = this.cam.position, g = Math.atan2(y.x - c.x, y.z - c.z), [x, h, z] = this.a; m.vida.mirar.set(c.x + Math.cos(g) * x + Math.sin(g) * z, h, c.z - Math.sin(g) * x + Math.cos(g) * z); } }
     this.sesgo ||= [0, 0, 0]; this.va ||= [0, 0, 0]; if (!libre) return; for (let i = 0; i < 3; i++) { this.sesgo[i] += (this.va[i] - this.sesgo[i]) * (1 - Math.exp(-dt * .9)); } m.torsoMeta = [...this.sesgo]; this.giro -= dt; if (!(this.giro > 0)) { this.giro = azar(3.5, 9); this.va = [azar(-1.5, 3.5), azar(-7, 7), azar(-3, 3)]; for (const l of ['l', 'r']) if (Math.random() < .4) m.ponMano(l, Math.random() < .5 ? 'suelta' : 'relajada', azar(.6, 1.2)); }
     this.pose -= dt; this.cara -= dt; this.maña -= dt;
-    if (this.pose < 0) { const [n] = saca(POSES, this.viejas.slice(-1)), D = m.bib.clips[n].dura; const v = D < 8 ? azar(.3, .42) : azar(.4, .55); this.pose = Math.min(azar(14, 27), D / v * .95); this.viejas.push(n); m.base(n, { funde: 1.1, desde: azar(0, D * .9), v }); this.registro.push(n); }
+    if (this.pose < 0) { const [n] = saca(POSES, this.viejas.slice(-1)), D = m.bib.clips[n].dura; const v = D < 8 ? azar(.13, .2) : azar(.22, .3);  // lento: una persona parada pasa el peso una o dos veces por minuto
+      this.pose = Math.min(azar(16, 30), D / v * .95); this.viejas.push(n); m.base(n, { funde: 1.1, desde: azar(0, D * .9), v }); this.registro.push(n); }
     if (this.cara < 0) { this.cara = azar(4, 13); const [n, k] = saca(CARAS, []); m.ponCara(n, k, azar(.5, .9)); }
     if (this.maña < 0) { this.maña = azar(14, 32); const N = Object.keys(HABITOS).filter(n => !this.gestos.slice(-3).includes(n)), n = N[Math.random() * N.length | 0]; this.gestos.push(n); this.registro.push(n); this.haz(HABITOS[n]); }
   }
