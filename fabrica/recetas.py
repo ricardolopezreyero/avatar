@@ -129,20 +129,20 @@ ELLA = dict(MUJER, nombre="ella", edad_aparente=27, estatura=1.73,
         # ── 3. GRASA (la general va en macro.weight) ──
         ("head-fat-decr", 0.25), *par("cheek-volume-decr", 0.20), ("buttocks-volume-incr", 0.20),
         # ── 4. PIEL Y FACCIONES · partes blandas: ojos, punta de la nariz, labios ──
-        *par("eye-scale-incr", 0.30), *par("eye-corner1-up", 0.25), *par("eye-bag-decr", 0.50), *par("eye-height2-decr", 0.20),
+        *par("eye-scale-incr", 0.15), *par("eye-corner1-up", 0.25), *par("eye-bag-decr", 0.50), *par("eye-height2-decr", 0.20),
         ("eyebrows-angle-up", 0.20),
         ("nose-point-up", 0.15), ("nose-volume-decr", 0.15), ("nose-flaring-decr", 0.20),
-        ("mouth-upperlip-volume-incr", 0.10), ("mouth-cupidsbow-incr", 0.30), ("mouth-angles-up", 0.25),
-        ("mouth-scale-horiz-incr", 0.10), ("mouth-trans-backward", 0.40), ("mouth-scale-depth-decr", 0.30),
-        ("mouth-lowerlip-volume-decr", 0.25),
+        ("mouth-upperlip-volume-incr", 0.10), ("mouth-cupidsbow-incr", 0.30), ("mouth-angles-up", 0.45),
+        ("mouth-trans-backward", 0.25),
         # asimetría leve: ninguna cara real es un espejo
         ("asym-eye-2-l", 0.08), ("asym-mouth-1-r", 0.08), ("asym-nose-2-l", 0.06),
     ],
     piel=dict(mhmat=("skins", "young_caucasian_female", "young_caucasian_female.mhmat"),
-              tono=(0.78, 0.56, 0.44), gamma=1.05, saturacion=1.12),
-    rasgo=None, ojos=dict(color="oliva", semilla=5),
-    cejas=dict(asset="eyebrow001", tono=(0.10, 0.06, 0.04)),
-    pelo=dict(tipo="hebras", tono="castano", largo_m=0.36, raya=0.012, mechones=620, onda=0.15),
+              tono=(0.78, 0.56, 0.44), gamma=1.05, saturacion=1.12, parpados=1.0, rubor=0.10, articulaciones=0.8),
+    rasgo=None, ojos=dict(color="avellana", semilla=5, sombra=0.30, parpado=0.42),
+    maquillaje="ligero", pestanas="eyelashes01",
+    cejas=dict(asset="eyebrow008", tono=(0.13, 0.085, 0.055)),
+    pelo=dict(tipo="hebras", tono="castano", largo_m=0.36, raya=0.012, mechones=620, onda=0.15, pelusa=320),
 )
 
 RECETAS = {"mujer": MUJER, "hombre": HOMBRE, "neutra": NEUTRA, "ella": ELLA}

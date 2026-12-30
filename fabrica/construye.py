@@ -393,7 +393,7 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
         cen = np.array([s * (abs(h["ojo_i"][0]) + 0.022), cx[1] + 0.012, cx[2] - 0.040])
         pom = np.maximum(pom, np.exp(-(np.linalg.norm(c - cen, axis=1) / 0.024) ** 2))
     pom *= cab
-    multiplica(mascara_uv(cuerpo, pom, TAM_PIEL, 6), (1.0, 0.80, 0.80), 0.45 if rec["sexo"] == "f" else 0.25)
+    multiplica(mascara_uv(cuerpo, pom, TAM_PIEL, 6), (1.0, 0.80, 0.80), rec["piel"].get("rubor", 0.45 if rec["sexo"] == "f" else 0.25))
 
     if rec.get("barba") == "tres_dias":
         ang = np.degrees(np.arctan2(np.abs(x), -(y - h["oreja_y"])))           # 0 = frente, 90 = lado
@@ -415,8 +415,9 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
         multiplica(m * np.clip(pec, 0, 1), (0.62, 0.40, 0.26), 0.85)
     if rec.get("maquillaje"):
         noche = rec["maquillaje"] == "noche"
+        fm = 0.45 if rec["maquillaje"] == "ligero" else 1.0            # «ligero»: apenas un tinte en labios y pestañas
         ml = mascara_uv(cuerpo, labios, TAM_PIEL, 1.5)
-        aplica(ml, (0.60, 0.20, 0.20) if noche else (0.72, 0.38, 0.35), 0.62 if noche else 0.42)
+        aplica(ml, (0.60, 0.20, 0.20) if noche else (0.72, 0.38, 0.35), (0.62 if noche else 0.42) * fm)
         # delineado: piel pegada a la línea de pestañas; sombra suave en el párpado superior
         lin = np.zeros(n, np.float32)
         som = np.zeros(n, np.float32)
@@ -426,9 +427,9 @@ def textura_piel(rec, cuerpo, c, h, dirtex, pestanas_c):
             lin[idx] = np.exp(-(d / 0.0022) ** 2)
             arriba = c[idx, 2] > cx[2] + 0.001
             som[idx] = np.exp(-(d / 0.0055) ** 2) * arriba
-        multiplica(mascara_uv(cuerpo, lin, TAM_PIEL, 1.0), (0.10, 0.07, 0.06), 0.80 if noche else 0.45)
+        multiplica(mascara_uv(cuerpo, lin, TAM_PIEL, 1.0), (0.10, 0.07, 0.06), (0.80 if noche else 0.45) * fm)
         multiplica(mascara_uv(cuerpo, som, TAM_PIEL, 3), (0.50, 0.34, 0.28) if not noche else (0.25, 0.18, 0.2),
-                   0.16 if not noche else 0.6)
+                   (0.16 if not noche else 0.6) * (0.0 if fm < 1 else 1.0))
     else:
         ml = mascara_uv(cuerpo, labios, TAM_PIEL, 1.5)
         aplica(ml, (0.60, 0.36, 0.32), 0.25)
@@ -574,6 +575,116 @@ def textura_ropa(rec, prenda, obj, cuerpo_info, dirtex):
         ruta_n = os.path.join(dirtex, "%s_%s_n.png" % (rec["nombre"], asset))
         Image.open(nor).convert("RGB").resize((tam // 2, tam // 2), Image.LANCZOS).save(ruta_n)
     return ruta, ruta_n
+
+
+def recorta_pestanas(pest, cuerpo, h, arriba=0.85, abajo=0.42):
+    """Las pestañas de la base son de muñeca: las de abajo casi tan largas como las de arriba. Cada pelo se encoge hacia
+    su raíz (el punto de su misma tira que toca el párpado): las de arriba un poco, las de abajo a menos de la mitad."""
+    from mathutils.bvhtree import BVHTree
+    co = coords(cuerpo)
+    piel = np.zeros(len(co), bool)                         # sólo la piel: la malla completa trae piezas de ayuda justo donde van las pestañas
+    piel[grupo(cuerpo, "body")] = True
+    bvh = BVHTree.FromPolygons([tuple(map(float, v)) for v in co],
+                               [tuple(pl.vertices) for pl in cuerpo.data.polygons if all(piel[i] for i in pl.vertices)])
+    me = pest.data
+    p = coords(pest)
+    d = np.array([bvh.find_nearest(tuple(map(float, v)))[3] for v in p], np.float32)
+    isla = np.arange(len(p))                               # islas por aristas (unión simple)
+    def raiz(i):
+        while isla[i] != i:
+            isla[i] = isla[isla[i]]
+            i = isla[i]
+        return i
+    for e in me.edges:
+        a, b = raiz(e.vertices[0]), raiz(e.vertices[1])
+        if a != b:
+            isla[a] = b
+    isla = np.array([raiz(i) for i in range(len(p))])
+    z_ojo = (h["ojo_i"][2] + h["ojo_d"][2]) / 2
+    n = 0
+    for k in np.unique(isla):
+        idx = np.nonzero(isla == k)[0]
+        base = idx[d[idx] <= np.percentile(d[idx], 25) + 1e-5]          # los vértices pegados al párpado
+        f = abajo if p[idx, 2].mean() < z_ojo else arriba
+        for i in idx:
+            r = p[base[np.argmin(np.linalg.norm(p[base] - p[i], axis=1))]]
+            me.vertices[i].co = tuple(map(float, r + (p[i] - r) * f))
+            n += 1
+    me.update()
+    p2 = coords(pest)
+    bajo = p[:, 2] < z_ojo - 0.001
+    dice("pestañas: %d tiras; alto de las de abajo %.1f → %.1f mm, de las de arriba %.1f → %.1f mm" % (
+        len(np.unique(isla)), np.ptp(p[bajo & (p[:, 0] > 0), 2]) * 1000, np.ptp(p2[bajo & (p[:, 0] > 0), 2]) * 1000,
+        np.ptp(p[~bajo & (p[:, 0] > 0), 2]) * 1000, np.ptp(p2[~bajo & (p[:, 0] > 0), 2]) * 1000))
+
+
+def cierra_labios(cuerpo, h, traslape=0.0003):
+    """En la base los labios quedan entreabiertos y por la rendija asoman los dientes: una raya blanca que delata al muñeco.
+    Se mide la rendija columna por columna (rayos de frente: donde el rayo se va al fondo de la boca, hay hueco) y cada
+    labio recorre la mitad, de modo que se tocan justo en la línea media. Devuelve cuánto medía la abertura, en mm."""
+    from mathutils.bvhtree import BVHTree
+    me = cuerpo.data
+    co = coords(cuerpo)
+    bvh = BVHTree.FromPolygons([tuple(map(float, v)) for v in co], [tuple(pl.vertices) for pl in me.polygons])
+    b = h["boca"]
+    xs = np.linspace(-0.040, 0.040, 41)
+    zs = np.arange(b[2] - 0.006, b[2] + 0.006, 0.0002)
+    zc, g = np.full(len(xs), b[2], np.float32), np.zeros(len(xs), np.float32)
+    frente = np.full(len(xs), b[1], np.float32)
+    for i, x in enumerate(xs):
+        prof = np.array([(lambda r: r[0].y if r[0] is not None else 9.0)(bvh.ray_cast((float(x), float(b[1]) - 0.06, float(z)), (0, 1, 0)))
+                         for z in zs], np.float32)
+        frente[i] = prof.min()
+        hueco = np.nonzero(prof > prof.min() + 0.005)[0]
+        if len(hueco):                                   # el tramo corrido más largo: la rendija
+            cortes = np.split(hueco, np.nonzero(np.diff(hueco) > 1)[0] + 1)
+            t = max(cortes, key=len)
+            zc[i], g[i] = (zs[t[0]] + zs[t[-1]]) / 2, zs[t[-1]] - zs[t[0]] + 0.0002
+    if g.max() <= 0:
+        return 0.0
+    ok = g > 0
+    zc_v = np.interp(co[:, 0], xs[ok], zc[ok])
+    g_v = np.interp(co[:, 0], xs, g)
+    fr_v = np.interp(co[:, 0], xs, frente)
+    dz = co[:, 2] - zc_v
+    a = np.abs(dz)
+    w = (1 - T._suave(g_v / 2 + 0.001, 0.010, a)) * (1 - T._suave(0.014, 0.028, co[:, 1] - fr_v)) * (np.abs(co[:, 0]) < 0.040)
+    nuevo = np.maximum(a - (g_v / 2 + traslape) * w, np.minimum(a, 0.0))
+    z2 = zc_v + np.sign(dz) * np.where(w > 0, np.minimum(a, np.maximum(nuevo, -traslape)), a)
+    for i in np.nonzero(np.abs(z2 - co[:, 2]) > 1e-7)[0]:
+        me.vertices[i].co.z = float(z2[i])
+    me.update()
+    dice("labios: abertura máxima %.1f mm, cerrada (%d vértices)" % (g.max() * 1000, int((np.abs(z2 - co[:, 2]) > 1e-7).sum())))
+    return round(float(g.max()) * 1000, 2)
+
+
+def empareja_tono(ruta, cuerpo, c, centros, radio, fuerza, que=""):
+    """Lleva la piel de unas zonas (alrededor de «centros») al tono de la piel que las rodea, conservando parte del relieve
+    pintado. Sirve para quitar enrojecimientos que la textura de la base trae de más."""
+    d = np.min([np.linalg.norm(c - np.asarray(p, np.float32), axis=1) for p in centros], axis=0)
+    m = mascara_uv(cuerpo, np.exp(-(d / radio) ** 2).astype(np.float32), TAM_PIEL, 5)
+    ip = np.asarray(Image.open(ruta).convert("RGB"), np.float32) / 255.0
+    lum = ip.mean(axis=2, keepdims=True)
+    aro = (m > 0.03) & (m < 0.12)
+    ref = ip[aro].mean(axis=0)                                               # el tono de la piel de alrededor
+    meta = ref * (0.55 + 0.45 * lum / ref.mean())
+    f = (np.clip(m * 1.6, 0, 1) * fuerza)[..., None]
+    dice("%s: piel de alrededor %s | zona corregida %d px" % (que, np.round(ref, 3).tolist(), int((f > 0.3).sum())))
+    Image.fromarray((np.clip(ip * (1 - f) + meta * f, 0, 1) * 255).astype(np.uint8), "RGB").save(ruta)
+
+
+def limpia_piel(cuerpo, ruta):
+    """Borra de la textura de la piel todo lo que ya no tiene malla (lo que tapa la ropa se recortó del cuerpo): queda del
+    tono medio de la piel. Así el archivo sólo trae pintada la piel que de verdad se ve, y pesa menos."""
+    usado = mascara_uv(cuerpo, np.ones(len(cuerpo.data.vertices), np.float32), 1024, 0)
+    usado = Image.fromarray((usado > 0.01).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(13))
+    piel = np.asarray(Image.open(ruta).convert("RGB"), np.float32) / 255.0
+    m = (np.asarray(usado.resize(piel.shape[1::-1], Image.BILINEAR), np.float32) / 255.0)[..., None]
+    tono = piel[m[..., 0] > 0.9].mean(axis=0)
+    Image.fromarray((np.clip(piel * m + tono * (1 - m), 0, 1) * 255).astype(np.uint8), "RGB").save(ruta)
+    for img in bpy.data.images:
+        if img.filepath and os.path.abspath(bpy.path.abspath(img.filepath)) == os.path.abspath(ruta):
+            img.reload()
 
 
 def prenda_interior(cuerpo, dirtex, rec):
@@ -928,9 +1039,16 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     # hitos, medidas y texturas (todo sobre la malla completa, antes de recortar)
     ojos_c = coords(piezas["ojos"][0])
     h = hitos_cara(cuerpo, c, ojos_c, piezas["ojos"][0].data.polygons)
+    recorta_pestanas(piezas["pestanas"][0], cuerpo, h, **rec.get("pestanas_largo", {}))
     med = dict(nombre=nombre, sexo=rec["sexo"], cara=medidas_cara(h), cuerpo=medidas_cuerpo(cuerpo, c, rig, rec["sexo"]))
     dice("medidas", json.dumps(med["cara"]), json.dumps(med["cuerpo"]))
     piel, piel_orm = textura_piel(rec, cuerpo, c, h, dirtex, coords(piezas["pestanas"][0]))
+    # la textura de la base trae los párpados enrojecidos (como irritados) y las rodillas y codos muy rojos: se emparejan
+    if rec["piel"].get("parpados"):
+        empareja_tono(piel, cuerpo, c, [h["ojo_i"], h["ojo_d"]], 0.040, rec["piel"]["parpados"], "párpados")
+    if rec["piel"].get("articulaciones"):
+        art = [np.array(rig.data.bones[b].head_local) for b in ("calf_l", "calf_r", "lowerarm_l", "lowerarm_r") if b in rig.data.bones]
+        empareja_tono(piel, cuerpo, c, art, 0.085, rec["piel"]["articulaciones"], "rodillas y codos")
     micro = os.path.join(dirtex, "micro_normal.png")
     T.micro_normal(512, 7, 1.0).save(micro)
     ruta_ojo = os.path.join(dirtex, nombre + "_ojos.png")
@@ -941,7 +1059,7 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
         caras_piel = [tuple(f.vertices) for f in cuerpo.data.polygons if all(v in vis for v in f.vertices)]
         piezas["pelo"] = (PL.crea(cuerpo, rig, c, h, rec, caras_piel)[0], None)
         PL.textura(ruta_pelo, rec["pelo"]["tono"])
-        PL.pinta_cuero(piel, mascara_uv(cuerpo, PL.peso_cuero(c, h) * (c[:, 2] > h["menton"][2] - 0.06), TAM_PIEL, 0), rec["pelo"]["tono"])
+        PL.pinta_cuero(piel, mascara_uv(cuerpo, PL.peso_cuero(c, h) * (c[:, 2] > h["menton"][2] - 0.06), TAM_PIEL, 0), rec["pelo"]["tono"], piel_orm)
         dice("cabello:", len(piezas["pelo"][0].data.polygons) // PL.SEG, "mechones")
     else:
         carp_pelo = os.path.dirname(E.asset("hair", rec["pelo"]["asset"], rec["pelo"]["asset"] + ".mhclo"))
@@ -976,8 +1094,29 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
         bm.to_mesh(o.data)
         bm.free()
     ojos.name, cornea.name = "ojos", "cornea"
+    if rec["ojos"].get("sombra"):                     # el párpado le da sombra al blanco del ojo: sin ella, la mirada sale de muñeca
+        io = np.asarray(Image.open(ruta_ojo).convert("RGB"), np.float32) / 255.0
+        yy, xx = np.mgrid[0:io.shape[0], 0:io.shape[1]].astype(np.float32)
+        uu, vv = (xx + 0.5) / io.shape[1], 1.0 - (yy + 0.5) / io.shape[0]
+        r = np.minimum(*[np.hypot(uu - cu, vv - cv) for cu, cv in T.OJO_CENTROS])
+        io *= (1.0 - rec["ojos"]["sombra"] * T._suave(T.OJO_R_IRIS * 1.05, T.OJO_R_IRIS * 2.3, r))[..., None]
+        # y la sombra que echan el párpado de arriba y sus pestañas: se busca en la malla hacia dónde queda «arriba» en la textura
+        mo = ojos.data
+        pts = np.array([(mo.uv_layers.active.data[l.index].uv[0], mo.uv_layers.active.data[l.index].uv[1],
+                         mo.vertices[l.vertex_index].co.z) for l in mo.loops], np.float32)
+        for cu, cv in T.OJO_CENTROS:
+            cerca = np.hypot(pts[:, 0] - cu, pts[:, 1] - cv) < T.OJO_R_IRIS * 2.5
+            if cerca.sum() < 6:
+                continue
+            plano = np.c_[pts[cerca, 0] - cu, pts[cerca, 1] - cv, np.ones(int(cerca.sum()))]
+            g = np.linalg.lstsq(plano, pts[cerca, 2], rcond=None)[0][:2]
+            g /= np.linalg.norm(g) + 1e-9
+            t = ((uu - cu) * g[0] + (vv - cv) * g[1]) / T.OJO_R_IRIS
+            cae = T._suave(-0.35, 1.05, t) * (np.abs(np.hypot(uu - cu, vv - cv) - r) < 1e-6)     # sólo en su propio ojo
+            io *= (1.0 - rec["ojos"].get("parpado", 0.5) * cae)[..., None]
+        Image.fromarray((np.clip(io, 0, 1) * 255).astype(np.uint8), "RGB").save(ruta_ojo)
     pon_material(ojos, material("ojos", base=ruta_ojo, rugosidad=0.32, especular=0.5, sss=0.0))
-    pon_material(cornea, material("cornea", color=(1, 1, 1), rugosidad=0.0, transmision=1.0, ior=1.376, especular=0.8))
+    pon_material(cornea, material("cornea", color=(0, 0, 0), rugosidad=0.0, transmision=1.0, ior=1.376, especular=0.8))
     cornea.visible_shadow = False
     piezas["cornea"] = (cornea, None)
 
@@ -987,7 +1126,7 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
                 return os.path.join(carpeta, f)
         return None
 
-    for clave, tono_k in (("cejas", rec["cejas"]["tono"]), ("pestanas", (0.03, 0.02, 0.02))):
+    for clave, tono_k in (("cejas", rec["cejas"]["tono"]), ("pestanas", (0.055, 0.035, 0.028))):
         obj = piezas[clave][0]
         carp = os.path.dirname(E.asset("eyebrows" if clave == "cejas" else "eyelashes",
                                        rec["cejas"]["asset"] if clave == "cejas" else rec["pestanas"], "."))
@@ -1048,6 +1187,8 @@ def construye(nombre, dirtrabajo, glb=None, clips=None, sin_atuendo=False):
     assert len(cuerpo.data.vertices) == len(conserva)
     if sin_atuendo:
         prenda_interior(cuerpo, dirtex, rec)
+    limpia_piel(cuerpo, os.path.join(dirtex, rec["nombre"] + "_piel.png"))
+    med["cara"]["labios_abertura_mm"] = cierra_labios(cuerpo, h)
 
     # ── blendshapes ──
     def claves_forma(obj, deltas):

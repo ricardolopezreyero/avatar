@@ -24,6 +24,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 | Cuerpo base de `ella` | ![cuerpo base](docs/img/03-ella-01-cuerpo-base.jpg) |
 | El estudio en el navegador, con la vista de esqueleto | ![estudio](docs/img/04-estudio-web.jpg) |
 | Brazos, antes y después de la auditoría | ![brazos](docs/img/05-brazos-antes-y-ahora.jpg) |
+| Rostro, antes y después de la pasada de realismo | ![rostro](docs/img/06-rostro-antes-y-ahora.jpg) |
 
 **Lo que ya hay:** una mujer sintética (`ella`) con cara proporcionada, ropa, cuerpo base, seis gestos, parpadeo, y dos
 movimientos (de pie y caminar). El estudio gira, acerca y cambia de atuendo con un botón.
@@ -57,6 +58,19 @@ el paso es agregar formas correctivas por articulación, no anatomía completa.
 Pendiente de esta parte: cotejar la tabla de referencia contra el libro (se transcribió de memoria), y usar una tabla
 aparte para mujer y para hombre.
 
+## Rostro: lo que delataba al muñeco
+
+Cada cosa se midió primero y se corrigió en la fábrica, no a mano sobre el modelo:
+
+- **Labios:** en la base quedan entreabiertos y asomaban los dientes como una raya blanca. `cierra_labios` mide la
+  rendija con rayos y junta los labios en la línea media.
+- **Ojos:** la córnea ya no vela el iris (sólo suma su reflejo), el blanco se sombrea hacia las orillas y bajo el
+  párpado de arriba, y el iris es de un color natural (`avellana`).
+- **Pestañas:** las de abajo eran casi tan largas como las de arriba; `recorta_pestanas` las encoge hacia su raíz.
+- **Piel:** `empareja_tono` quita el enrojecimiento de párpados, rodillas y codos que trae la textura de la base, y el
+  rubor ya no sube hasta los ojos. `limpia_piel` borra de la textura la piel que la ropa tapa.
+- **Cejas y maquillaje:** cejas con pelo (`eyebrow008`) y maquillaje `ligero` (apenas un tinte).
+
 ## Cabello
 
 El cabello ya no es la cáscara con foto de la base. `fabrica/pelo.py` lo genera: 620 mechones nacen del cuero cabelludo
@@ -64,6 +78,9 @@ El cabello ya no es la cáscara con foto de la base. `fabrica/pelo.py` lo genera
 sobre cabeza, cuello y hombros, y se vuelven tiras finas con hebras dibujadas. El cuero se tiñe en la piel para que entre
 mechones se vea pelo, y la orilla lleva pelusa de nacimiento. Se controla desde la receta: largo, raya, onda, tono y
 cantidad de mechones.
+
+Cada mechón se redondea (sin codos) y lleva más tramos cerca de la raíz; la orilla del nacimiento es un degradado
+ralo, no puntitos, y cada mechón enmarca la cara a una distancia distinta para que el contorno no salga recto.
 
 Pendiente: que se mueva al caminar (hoy va rígido con la cabeza), más estilos (corto, recogido, rizado) y probarlo en hombre.
 
@@ -118,7 +135,7 @@ así que quitar su malla no descubre nada.
 
 1. **Pelo:** hecho en mechones (ver «Cabello»); falta movimiento y más estilos.
 2. **Piel:** mapa de relieve de poros y arrugas finas por zona, y brillo distinto en frente, nariz y mejillas.
-3. **Ojos y boca:** párpados con grosor, lagrimal, dientes y una sonrisa hecha a mano en lugar de la mezcla automática.
+3. **Ojos y boca:** lagrimal, pliegue del párpado y una sonrisa hecha a mano (la automática todavía sale forzada).
 4. **Ropa:** prendas propias con caída, no las de la base.
 5. **Botón «Belleza sintética»:** sortear recetas dentro de rangos que siempre salen bien (el «espacio de belleza» de Isla).
 6. **Tu propio avatar:** crear el avatar de una persona a partir de sus fotos, con su permiso.

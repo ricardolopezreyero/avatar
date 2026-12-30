@@ -57,6 +57,7 @@ new GLTFLoader().load(`./base/${modelo}.glb`, (g) => {
     const m = o.material;
     if (m.name === 'pelo') { m.alphaTest = 0.5; m.alphaToCoverage = true; m.side = THREE.DoubleSide; pelos.push(o); }
     if (m.name === 'pestanas' || m.name === 'cejas') { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; }
+    if (m.name === 'cornea') { m.transmission = 0; m.color.set(0); m.transparent = true; m.opacity = 1; m.blending = THREE.AdditiveBlending; m.roughness = 0.05; m.envMapIntensity = 0.5; m.depthWrite = false; }   // la córnea sólo suma su reflejo: no vela el iris
     if (m.map) m.map.anisotropy = 8;
   });
   for (const o of pelos) {

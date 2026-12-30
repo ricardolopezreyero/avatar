@@ -46,10 +46,12 @@ def pule(j, meta=None):
         if "KHR_materials_sheen" in ext:        # Blender exporta el color sin el peso: se deja un velo tenue
             v = [0.10, 0.075, 0.065] if n == "piel" else [0.22, 0.22, 0.22]
             ext["KHR_materials_sheen"]["sheenColorFactor"] = v
-        if n == "cornea":
-            ext["KHR_materials_transmission"] = {"transmissionFactor": 1.0}
+        if n == "cornea":                       # capa que sólo refleja: negra y transparente; el visor le suma el brillo
+            ext.pop("KHR_materials_transmission", None)
             ext.pop("KHR_materials_specular", None)
-            m["pbrMetallicRoughness"]["roughnessFactor"] = 0.04
+            m["pbrMetallicRoughness"]["baseColorFactor"] = [0, 0, 0, 0.0]
+            m["pbrMetallicRoughness"]["roughnessFactor"] = 0.05
+            m["alphaMode"] = "BLEND"
         if not ext:
             m.pop("extensions")
     for nodo in j.get("nodes", []):            # cada malla toma el nombre de su nodo (cuerpo, pelo, ropa…)

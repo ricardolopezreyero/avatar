@@ -27,7 +27,18 @@ import texturas as T
 
 _RLR = "Ricardo López Reyero"
 
-SEG = 14                 # tramos por mechón
+SEG = 18                 # tramos por mechón
+T_HEBRA = np.linspace(0, 1, SEG + 1) ** 1.35            # más tramos cerca de la raíz, que es donde el pelo da la vuelta
+
+
+def _curva(p, veces=2):
+    """Redondea una línea quebrada (corte de esquinas de Chaikin): el pelo no tiene codos."""
+    for _ in range(veces):
+        a, b = p[:-1], p[1:]
+        m = np.empty((2 * len(a), 3), p.dtype)
+        m[0::2], m[1::2] = 0.75 * a + 0.25 * b, 0.25 * a + 0.75 * b
+        p = np.vstack([p[:1], m, p[-1:]])
+    return p
 COLUMNAS, FILAS = 4, 2   # mosaico de la textura: 4 densidades × (afuera, adentro)
 # Línea de nacimiento vista desde el centro del cráneo: ángulo alrededor (0° = frente, 180° = nuca) → elevación mínima.
 # El primer valor se cambia por la elevación real del triquion de cada cara.
@@ -99,7 +110,7 @@ def textura(ruta, tono, semilla=11, tam=1024):
     return ruta
 
 
-def pinta_cuero(ruta_piel, mascara, tono, semilla=5):
+def pinta_cuero(ruta_piel, mascara, tono, ruta_orm=None, semilla=5):
     """Tiñe el cuero cabelludo en la textura de la piel: entre mechón y mechón se ve pelo, no piel, y la orilla nace difusa."""
     osc, med, _ = (np.asarray(c, np.float32) for c in T.PELO[tono])
     piel = np.asarray(Image.open(ruta_piel).convert("RGB"), np.float32) / 255.0
@@ -107,10 +118,18 @@ def pinta_cuero(ruta_piel, mascara, tono, semilla=5):
     m = np.asarray(m.resize(piel.shape[1::-1], Image.BILINEAR), np.float32) / 255.0
     rng = np.random.default_rng(semilla)
     grano = rng.random(piel.shape[:2]).astype(np.float32)
-    # en la orilla (m entre 0.1 y 0.7) el pelo entra a puntitos: pelusa de nacimiento
-    a = np.clip(np.where(m > 0.7, 1.0, (m / 0.7) ** 1.5 * (0.45 + 0.9 * (grano > 1 - m / 0.7))), 0, 1)[..., None]
+    # la orilla nace difusa: el pelo de la frente y las sienes es ralo y deja ver la piel (a puntitos parecía rapado)
+    k = piel.shape[0] / 2048.0
+    ms = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9 * k)), np.float32) / 255.0
+    gs = np.asarray(Image.fromarray((grano * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2 * k)), np.float32) / 255.0
+    a = np.clip(T._suave(0.18, 0.92, ms) ** 1.25 * (0.84 + 0.32 * (gs - 0.5) * 4 * (ms < 0.9)), 0, 1)[..., None]
     raiz = (osc * 0.6 + med * 0.4) * (0.85 + 0.3 * grano[..., None])
     Image.fromarray((np.clip(piel * (1 - a * 0.94) + raiz * a * 0.94, 0, 1) * 255).astype(np.uint8), "RGB").save(ruta_piel)
+    if ruta_orm and os.path.exists(ruta_orm):                 # el cuero no brilla como la piel de la frente
+        orm = np.asarray(Image.open(ruta_orm).convert("RGB"), np.float32) / 255.0
+        mo = np.asarray(Image.fromarray((a[..., 0] * 255).astype(np.uint8)).resize(orm.shape[1::-1], Image.BILINEAR), np.float32) / 255.0
+        orm[..., 1] = orm[..., 1] * (1 - mo) + 0.92 * mo
+        Image.fromarray((np.clip(orm, 0, 1) * 255).astype(np.uint8), "RGB").save(ruta_orm)
 
 
 def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
@@ -182,6 +201,7 @@ def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
         pts, fase, amp = [p.copy()], rng.uniform(0, 6.3), onda * rng.uniform(0.5, 1.2)
         z_fin = z_corte + rng.normal(0, 0.018) + 0.05 * (rng.random() < 0.18)             # capas: unas más cortas
         pasos = int(rng.integers(3, 6)) if es_pelusa[k] else 60
+        suelto = rng.uniform(-0.004, 0.012)                                               # cada mechón enmarca la cara a su manera: orilla desflecada
         for i in range(pasos):
             rig_ = 0.24 + 0.12 * min(i / 6, 1)                                            # el pelo cede a su peso
             d = d * (1 - rig_) + np.array([0, 0, -1.0]) * rig_ + rng.normal(0, 0.035, 3)
@@ -203,7 +223,7 @@ def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
                 q[0] = np.sign(q[0]) * (x_hombro - 0.015)
             # el pelo enmarca la cara, no la tapa
             if z_menton - 0.03 < q[2] < z_frente + 0.012 and q[1] < y_oreja - 0.01:
-                ancho_cara = 0.070 + 0.010 * capa[k] + 0.03 * float(T._suave(z_menton + 0.02, z_menton - 0.03, np.array([q[2]]))[0])
+                ancho_cara = 0.070 + suelto + 0.006 * capa[k] + 0.03 * float(T._suave(z_menton + 0.02, z_menton - 0.03, np.array([q[2]]))[0])
                 if abs(q[0]) < ancho_cara:
                     q[0] = (lado if abs(q[0]) < 0.01 else np.sign(q[0])) * ancho_cara
                 q[1] = max(q[1], y_sien)                                                   # y tampoco se viene delante del pómulo
@@ -215,8 +235,9 @@ def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
         pts = np.array(pts)
         if len(pts) < 4:
             continue
-        s = np.linspace(0, len(pts) - 1, SEG + 1)                                          # mismo número de tramos para todos
-        hebras.append(np.stack([np.interp(s, np.arange(len(pts)), pts[:, j]) for j in range(3)], 1))
+        pts = _curva(pts)
+        largo = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+        hebras.append(np.stack([np.interp(T_HEBRA * largo[-1], largo, pts[:, j]) for j in range(3)], 1))   # mismo número de tramos para todos
         radios.append(k)
 
     # ── 3. cada mechón se vuelve una tira; las normales salen «infladas» para que la luz lo lea como volumen ──
@@ -235,7 +256,7 @@ def crea(cuerpo, rig, c, h, rec, caras_cuerpo):
         lado_v /= np.linalg.norm(lado_v, axis=1)[:, None] + 1e-9
         giro = rng.normal(0, 0.45)                                                         # no todas las tiras miran igual
         lado_v = lado_v * np.cos(giro) + afuera * np.sin(giro)
-        t = np.linspace(0, 1, SEG + 1)
+        t = T_HEBRA
         w0 = rng.uniform(0.016, 0.030) * (1.0 + 0.3 * capa[k]) * (0.6 if es_pelusa[k] else 1.0)
         ancho = w0 * (0.55 + 0.45 * T._suave(0.0, 0.25, t)) * (1 - 0.2 * t)
         col = int(np.clip(rng.choice([0, 0, 0, 1, 1, 1]) + (1 if capa[k] > 0.85 else 0), 0, COLUMNAS - 1))
