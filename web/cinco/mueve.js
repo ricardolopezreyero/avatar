@@ -53,12 +53,16 @@ export class Motor {
   }
   rumboDe(p) { const q = p.Q[0]; v3.set(0, 0, 1).applyQuaternion(q); const y = Math.abs(v3.y) > .75 ? 0 : Math.atan2(v3.x, v3.z); return p.rumbo + y; }
 
+  /** Sin capturas ni vida: el cuerpo de pie, para revisar articulaciones. */
+  reposo(giros = {}) { for (const b of this.B) b.quaternion.identity(); this.B[1].position.copy(this.R[1]); this.cuerpo.pesos.fill(0); for (const [h, q] of Object.entries(giros)) this.B[this.I[h]].quaternion.copy(q); this.cuerpo.ajusta(); this.cuerpo.formas(); this.cuerpo.grupo.updateMatrixWorld(true); }
+
   paso(dt) {
     this.reloj += dt; const P = this.pistas; for (const p of P) p.avanza(dt); for (let i = 1; i < P.length; i++) P[i].w = P[i].funde ? Math.min(1, P[i].w + dt / P[i].funde) : 1; while (P.length > 1 && P[1].w >= 1) P.shift();
     const B = this.B, a = P[0]; for (let i = 0; i < this.idx.length; i++) B[this.idx[i]].quaternion.copy(a.Q[i]); q1.setFromAxisAngle(Y, a.rumbo); B[1].quaternion.premultiply(q1); B[1].position.copy(a.mundo);
     for (let k = 1; k < P.length; k++) { const p = P[k], w = suave(p.w); for (let i = 1; i < this.idx.length; i++) B[this.idx[i]].quaternion.slerp(p.Q[i], w); q1.setFromAxisAngle(Y, p.rumbo).multiply(p.Q[0]); B[1].quaternion.slerp(q1, w); B[1].position.lerp(p.mundo, w); }
     if (this.antes) this.antes(dt);
     this.capas(dt); this.vive(dt); this.brazos(dt); this.dedea(dt); this.gestos(dt); this.topa();
+    if (this.fija) for (const [h, q] of Object.entries(this.fija)) if (this.I[h] !== undefined) this.B[this.I[h]].quaternion.copy(q);
     this.cuerpo.ajusta(); this.cuerpo.formas(); this.cuerpo.grupo.updateMatrixWorld(true);
   }
 
@@ -119,11 +123,11 @@ export class Motor {
 
   // ---------- manos ----------
   ejesMano(l) {
-    const R = this.R, I = this.I, s = l === 'l' ? 1 : -1, o = {}, h = R[I['hand_' + l]], dorso = new V().crossVectors(R[I['middle_01_' + l]].clone().sub(h), R[I['index_01_' + l]].clone().sub(R[I['pinky_01_' + l]])).normalize().multiplyScalar(s);
+    const R = this.R, I = this.I, s = l === 'l' ? 1 : -1, o = {}, h = R[I['hand_' + l]], dorso = new V().crossVectors(R[I['middle_01_' + l]].clone().sub(h), R[I['index_01_' + l]].clone().sub(R[I['pinky_01_' + l]])).normalize().multiplyScalar(-s);
     this['palma_' + l] = dorso.clone().negate(); this['largo_' + l] = R[I['middle_01_' + l]].clone().sub(h).normalize();
     for (const d of ['index', 'middle', 'ring', 'pinky']) { const a = R[I[d + '_01_' + l]], b = R[I[d + '_03_' + l]], e = b.clone().sub(a).normalize(); o[d] = { e, dobla: new V().crossVectors(e, dorso).normalize().negate(), abre: dorso.clone(), m: new V().crossVectors(a.clone().sub(R[I[d + '_metacarpal_' + l]]).normalize(), dorso).normalize().negate() }; }
     const em = o.middle.e; for (const d of ['index', 'middle', 'ring', 'pinky']) { const e = o[d].e.clone().addScaledVector(dorso, -o[d].e.dot(dorso)).normalize(), f = em.clone().addScaledVector(dorso, -em.dot(dorso)).normalize(); o[d].junto = Math.atan2(new V().crossVectors(e, f).dot(dorso), e.dot(f)) / G; }
-    const a = R[I['thumb_01_' + l]], b = R[I['thumb_03_' + l]], e = b.clone().sub(a).normalize(), dentro = R[I['index_01_' + l]].clone().sub(R[I['pinky_01_' + l]]).normalize(), n = new V().crossVectors(e, dorso).normalize(); o.thumb = { e, dobla: dentro.clone().cross(e).normalize(), junta: n.clone().negate(), s }; o.s = s; return o;
+    const a = R[I['thumb_01_' + l]], b = R[I['thumb_03_' + l]], e = b.clone().sub(a).normalize(), dentro = R[I['index_01_' + l]].clone().sub(R[I['pinky_01_' + l]]).normalize(), n = new V().crossVectors(e, dorso).normalize(); o.thumb = { e, dobla: dentro.clone().cross(e).normalize(), junta: n.clone().negate(), s }; o.pulgar = dentro; o.s = s; return o;
   }
   ponMano(l, n, dt = .3) { const m = this.mano[l]; if (m.a === n) return; m.viejo = this.formaActual(l); m.a = n; m.w = 0; m.dt = dt; }
   formaDe(n) { const f = this.manos[n] || this.manos.suelta; return f; }
@@ -138,8 +142,11 @@ export class Motor {
   }
 
   // ---------- cara ----------
-  /** Pide una cara de la biblioteca; se mezcla sola. fuerza 0.7 suave, 1 normal, 1.3 agitado. */
-  ponCara(n, fuerza = 1, rapida = .25) { this.caraMeta.fill(0); const c = this.caras[n] || {}; for (const [g, v] of Object.entries(c)) { const i = this.cuerpo.gesto[g]; if (i !== undefined) this.caraMeta[i] = Math.min(1, v * fuerza); } this.caraRapida = rapida; this.caraNombre = n; }
+  /** Pide una cara: nivel 1 suave, 2 intermedio, 3 agitado. Se mezcla sola y nunca sale idéntica. */
+  ponCara(n, nivel = 2, rapida = .25) { this.caraMeta.fill(0); const c = this.caras.caras[n]?.[nivel - 1] || {}, d = azar(.93, 1.05); for (const [g, v] of Object.entries(c)) { const i = this.cuerpo.gesto[g]; if (i !== undefined) this.caraMeta[i] = Math.min(1, v * (v > .95 ? 1 : d)); } this.caraRapida = rapida; this.caraNombre = n; this.caraNivel = nivel; }
+  /** Dice una frase: convierte letras del español en formas de boca. */
+  di(texto, ritmo = 13) { const L = [], t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (let i = 0; i < t.length; i++) { const c = t[i], d = c + (t[i + 1] || ''); let f = d === 'ch' || d === 'll' ? (i++, 'CH') : d === 'qu' ? (i++, 'KG') : 'pbmv'.includes(c) ? 'PBM' : c === 'f' ? 'FV' : 'td'.includes(c) ? 'TD' : 'szc'.includes(c) ? (c === 'c' && /[aou]/.test(t[i + 1] || '') ? 'KG' : 'SZ') : 'gjkx'.includes(c) ? 'KG' : 'lnr'.includes(c) ? 'LNR' : c === 'y' ? 'I' : 'aeiou'.includes(c) ? c.toUpperCase() : c === 'h' ? null : /[.,;!?]/.test(c) ? 'pausa' : 'silencio'; if (f) L.push([f === 'pausa' ? 'silencio' : f, (f === 'pausa' ? 4 : f === 'silencio' ? .7 : 'AEIOU'.includes(f) ? 1.25 : 1) / ritmo * azar(.9, 1.1)]); } this.frase = L; this.enFrase = 0; this.tFrase = 0; this.bocaAhora ||= new Float32Array(52); this.vida.cada = 2.3; }
+  habla(dt, W, g) { if (!this.frase) return; this.tFrase += dt; while (this.frase[this.enFrase] && this.tFrase > this.frase[this.enFrase][1]) { this.tFrase -= this.frase[this.enFrase][1]; this.enFrase++; } const f = this.frase[this.enFrase], B = this.bocaAhora, c = this.caras.boca[f ? f[0] : 'silencio']; const k = 1 - Math.exp(-dt * (f && f[0] === 'PBM' ? 55 : 26)); let s = 0; for (let i = 14; i < 41; i++) { const v = c[this.cuerpo.meta.gestos[i]] || 0; B[i] += (v - B[i]) * k; s += B[i]; } const jaw = g.JawOpen; for (let i = 14; i < 41; i++) W[i] = Math.min(1, W[i] * (f ? .45 : 1) + B[i]); if (f && f[0] === 'PBM') { const j = W[jaw]; W[g.MouthClose] = Math.max(W[g.MouthClose], j); } if (!f && s < .02) { this.frase = null; this.vida.cada = 3.5; } }
   gestos(dt) {
     const W = this.cuerpo.pesos, g = this.cuerpo.gesto, C = this.cara, k = 1 - Math.exp(-dt * 3 / this.caraRapida), k2 = 1 - Math.exp(-dt * 2.4 / this.caraRapida); for (let i = 0; i < 52; i++) C[i] += (this.caraMeta[i] - C[i]) * (i % 2 ? k : k2);  // un lado va un poco antes que el otro
     for (let i = 0; i < 52; i++) W[i] = C[i]; if (this.habla) this.habla(dt, W, g);

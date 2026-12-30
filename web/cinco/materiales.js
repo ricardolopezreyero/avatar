@@ -66,8 +66,9 @@ export function pelo(atlas, o = {}) {
       vec3 T = normalize( vHebra + vec3( 0., 1e-4, 0. ) ); vec3 H = normalize( directLight.direction + geometryViewDir ); float corrido = ( hSem - .5 ) * .22;
       vec3 T1 = normalize( T + geometryNormal * ( corrido - .10 ) ), T2 = normalize( T + geometryNormal * ( corrido + .16 ) );
       float s1 = pow( sqrt( max( 0., 1. - pow2( dot( T1, H ) ) ) ), 170. ), s2 = pow( sqrt( max( 0., 1. - pow2( dot( T2, H ) ) ) ), 38. ); float paso = smoothstep( -.25, .45, dot( geometryNormal, directLight.direction ) );
-      reflectedLight.directDiffuse += directLight.color * paso * uBr * ( s1 * .022 + s2 * .42 * material.diffuseColor );
+      reflectedLight.directDiffuse += directLight.color * paso * uBr * ( s1 * vec3( .017, .012, .008 ) + s2 * .42 * material.diffuseColor );
       reflectedLight.directSpecular += .0 *`).replace('vec3 irradiance = dotNL * directLight.color;', 'dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + .35 ) / 1.35 ); vec3 irradiance = dotNL * directLight.color;').replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = 0.; ')],
+    ['#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularF90 = .12;'],
     ['#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if ( ! ( dot( normal, normal ) > .5 ) ) normal = normalize( vViewPosition );'],
     ['#include <opaque_fragment>', 'if ( ! ( dot( outgoingLight, outgoingLight ) < 3. ) ) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>'],
     ['void main() {', 'float hSem = .5;\nvoid main() {\n hSem = texture2D( tPelo, vU ).b;'],

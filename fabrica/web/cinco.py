@@ -176,10 +176,10 @@ for q in list(FORMAS):
     if q in R or q == 'piel_cuerpo': FORMAS[q] = [(k + 52, *r) for k, *r in FORMAS[q]]
 
 # ---------- pelo en tarjetas que siguen a hebras guía ----------
-z = np.load(PEI); GU = z['guias'].astype(float); FU = z['fuera'].astype(float); capa = z['capa']; suel = z['suelto']; rg = np.random.default_rng(5); ns = 17; t0 = np.linspace(0, 43, ns); a0 = np.floor(t0).astype(int).clip(0, 42); fr = (t0 - a0)[None, :, None]
+z = np.load(PEI); GU = z['guias'].astype(float); FU = z['fuera'].astype(float); capa = z['capa']; suel = z['suelto']; rg = np.random.default_rng(5); ns = 22; t0 = 43 * np.linspace(0, 1, ns) ** 1.18; a0 = np.floor(t0).astype(int).clip(0, 42); fr = (t0 - a0)[None, :, None]
 L = GU[:, a0] * (1 - fr) + GU[:, a0 + 1] * fr; N = FU[:, a0] * (1 - fr) + FU[:, a0 + 1] * fr; tg = np.gradient(L, axis=1); tg /= np.linalg.norm(tg, axis=2, keepdims=True) + 1e-9; N -= tg * (N * tg).sum(2, keepdims=True); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
 for _ in range(3): N[:, 1:-1] = (N[:, :-2] + 2 * N[:, 1:-1] + N[:, 2:]); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
-S = np.cross(tg, N); COL = [(8, 230, 8, 1016), (260, 500, 8, 1020), (532, 738, 8, 1010), (800, 996, 40, 1010)]; FINA = [(1060, 1256, 14, 766), (1305, 1510, 12, 760), (1575, 1785, 14, 764), (24, 236, 1036, 2020)]; n = len(L); u = np.linspace(0, 1, ns)
+S = np.cross(tg, N); COL = [(8, 230, 8, 1016), (260, 500, 8, 1020), (532, 738, 8, 1010), (800, 996, 40, 1010)]; FINA = [(1060, 1256, 14, 766), (1305, 1510, 12, 760), (1575, 1785, 14, 764), (24, 236, 1036, 2020)]; n = len(L); u = np.linspace(0, 1, ns) ** 1.18
 ancho = np.where(suel, .010, .0165) * rg.uniform(.85, 1.2, n); prof = ancho[:, None] * (1 - .25 * u[None] ** 2); gi = rg.normal(0, .16, n)[:, None, None]; SG = S * np.cos(gi) + N * np.sin(gi); PO = np.stack([L - SG * prof[..., None] / 2, L + SG * prof[..., None] / 2], 2) ; comba = N * .0012; NO = np.stack([N - S * .45, N + S * .45], 2); NO /= np.linalg.norm(NO, axis=3, keepdims=True)
 UV = np.zeros((n, ns, 2, 2))
 for i in range(n): a, b, c, d = (FINA if suel[i] or capa[i] > .86 else COL)[rg.integers(4)]; e = (a, b) if rg.random() < .5 else (b, a); UV[i, :, 0, 0], UV[i, :, 1, 0] = np.array(e) / 2048; UV[i, :, :, 1] = (c + (d - c) * u)[:, None] / 2048
@@ -202,7 +202,7 @@ def mete(q, n, m):
     q.pon(n + '.p', m['p'].astype('f4')); nn = m['n'] / (np.linalg.norm(m['n'], axis=1, keepdims=True) + 1e-9); q.pon(n + '.n', np.round(nn * 32767).astype('i2')); q.pon(n + '.uv', m['uv'].astype('f4')); q.pon(n + '.i', m['i'] if len(m['p']) > 65535 else m['i'].astype('u2')); q.pon(n + '.j', m['j']); q.pon(n + '.w', m['w'])
     if m['t'] is not None: q.pon(n + '.t', np.round(m['t'] * 127).astype('i1'))
     if n == 'piel_cara':  # el cuero cabelludo se pinta del tono del pelo
-        import peina; CV, _, _, CB = peina.cuero(D); q.pon(n + '.cu', np.round(255 * suave(.30, .95, CB[cKDTree(CV).query(m['p'])[1]])).astype('u1'))
+        import peina; CV, _, _, CB = peina.cuero(D); q.pon(n + '.cu', np.round(255 * suave(.62, 1., CB[cKDTree(CV).query(m['p'])[1]])).astype('u1'))
     F = FORMAS.get(n, []); L = []
     if F:
         for k, ix, dp, dn in F: e = float(np.abs(dp).max()) or 1.; L.append([k, len(ix), e]); 
