@@ -30,7 +30,7 @@ let hechos = 0, total = 21; const avance = () => { $('barra').style.width = Math
 const TL = new THREE.TextureLoader();
 const T = async (n, color, rep) => { const t = await TL.loadAsync(base + 't/' + n + '.webp'); t.flipY = false; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = THREE.RepeatWrapping; avance(); return t; };
 
-const VISTAS = { cuerpo: [.80, 2.16, 14], medio: [1.32, .94, 10], rostro: [1.61, .40, 18], manos: [0.88, .30, 40, 0.24, 0.20], pies: [.10, .42, 28] };
+const VISTAS = { cuerpo: [.72, 2.36, 14], medio: [1.32, .94, 10], rostro: [1.61, .40, 18], manos: [0.88, .30, 40, 0.24, 0.20], pies: [.10, .42, 28] };
 let meta = null;
 function vista(n, ya) {
   const [y, alto, g, x = 0, z = .03] = VISTAS[n], a = cam.aspect, an = { cuerpo: 1.02, medio: .62, rostro: .27, manos: .26, pies: .40 }[n], d = Math.max(alto, an / a) / 2 / Math.tan(cam.fov * Math.PI / 360) * 1.06, r = (Q.has('g') ? +Q.get('g') : g) * Math.PI / 180;
