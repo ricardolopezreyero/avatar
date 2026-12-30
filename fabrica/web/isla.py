@@ -175,7 +175,7 @@ cara = cara * (1 - gz) + (tono * (1 - .5 * raya[..., None]) + cuello * .75 * .5 
 nor = lambda n, l, m: (lambda c: np.stack([c[..., 0], 1 - c[..., 1], c[..., 2]], -1) * (1 - m) + np.array([.5, .5, 1.]) * m)(T(n, l))                                  # mis relieves vienen con el verde al revés
 rug = T('cara_r', 512); orm_cara = np.stack([grande(np.squeeze(gz).astype(np.float32), 512) * .85, np.clip(rug[..., 1] + .06, .42, .9), np.zeros((512, 512), np.float32)], -1)
 Bc = sin_ropa(lin(T('cuerpo_c', 1024))); rb = T('cuerpo_r', 256); orm_cuerpo = np.stack([0 * rb[..., 1], np.clip(rb[..., 1] * .5 + .28, .46, .8), 0 * rb[..., 1]], -1)
-O = 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); _an = ir[(r > IR * .45) & (r < IR * .8)].mean(0); _g = _an @ [.21, .72, .07]; _sat = 1 - _an.min() / _an.max(); ir = _g + (ir - _g) * (1 - .5 * float(suave(.62, .95, _sat) * suave(.10, .20, _g))); ir *= min(1, .10 / _g); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None];   # ni fosforescente ni más claro que un ojo de verdad: el ámbar y el verde muy vivos se apagan
+O = 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); _an = ir[(r > IR * .45) & (r < IR * .8)].mean(0); _g = _an @ [.21, .72, .07]; _sat = 1 - _an.min() / _an.max(); ir = _g + (ir - _g) * (1 - .5 * float(suave(.62, .95, _sat) * suave(.10, .20, _g))); ir *= min(1, .08 / _g); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None];   # ni fosforescente ni más claro que un ojo de verdad: el ámbar y el verde muy vivos se apagan
 bo = (1 - suave(IR * .90, IR * 1.07, r))[..., None]; ojo = e * (1 - bo) + ir * bo
 at = T('pelo', 1024); pel = (raiz + (punta - raiz) * suave(0, .55, at[..., 1])[..., None]) * (1 + (at[..., 2:3] - .5) * ella['pelo'].get('vari', .85)); PELO = np.concatenate([srgb(np.clip(pel, 0, 1)), at[..., :1]], -1)
 pt = T('pestanas', 1024)[..., :1]; PEST = np.concatenate([np.tile(np.array([.05, .032, .024], np.float32), (1024, 1024, 1)), suave(.05, .5, pt)], -1)
@@ -296,7 +296,7 @@ def ropa_de(n):
 
 
 CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_de(NUM); VIVO = '#a8834a'
-MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df'), vivo=('vivo', 'blanca', None, None, VIVO), bordado=('bordado', 'bordado', None, None, VIVO), placa=('placa', 'blanca', None, None, None))
+MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), cara_lig=('cabeza', 'cara_lig', 'cara_n_lig', 'cara_o_lig', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df'), vivo=('vivo', 'blanca', None, None, VIVO), bordado=('bordado', 'bordado', None, None, VIVO), placa=('placa', 'blanca', None, None, None))
 TODA = hace('plena', not COMUN, 'uniforme' if EQUIPO else 'cuerpo')                        # completa: da las medidas y la figura de lejos
 piso = min(a['p'][:, 1].min() for m, a, _ in TODA); baja = np.array([0, piso, 0])
 PM0 = PM; PM = PM - baja; loc = np.array([PM[i] if padre[i] < 0 else Rr[padre[i]].T @ (PM[i] - PM[padre[i]]) for i in range(22)]); assert padre[0] < 0
@@ -311,9 +311,39 @@ def cuat(M):
 CRUDAS = dict(TEX)
 
 
+TIRA = .3                                                                               # en la ligera, ojos y dientes van en una tira abajo de la foto de la cara (alto, respecto al ancho)
+PARTE = dict(camisa=0., pantalon=.33, placa=.66, tenis=1.)                               # en la ligera, toda la ropa es una sola pieza: _ZONA.y dice qué es y molde_gente.js le pone su color
+
+
+def une(piezas, ligera):
+    """Junta lo que lleva el mismo material, para dibujar a cada mujer en pocas llamadas. En la ligera junta más: cara, ojos y dientes por un lado; toda la ropa por otro."""
+    sal = {}
+    for m, a, i in piezas:
+        a = dict(a); q = m
+        if ligera and m in ('ojo', 'dientes'):
+            q = 'cara_lig'; a['uv'] = np.clip(a['uv'], .01, .99) * [TIRA, TIRA / (1 + TIRA)] + [0 if m == 'ojo' else TIRA, 1 / (1 + TIRA)]
+        elif ligera and m == 'cara': q = 'cara_lig'; a['uv'] = a['uv'] * [1, 1 / (1 + TIRA)]
+        elif ligera and m in PARTE: q = 'camisa'; a['z'] = np.array(a['z']); a['z'][:, 1] = PARTE[m]
+        sal.setdefault(q, []).append((a, i))
+    for q, l in sal.items():
+        n = np.cumsum([0] + [len(a['p']) for a, _ in l]); ks = set().union(*(a for a, _ in l))
+        yield q, {k: np.concatenate([a[k] if k in a else np.zeros((len(a['p']), 3), np.float32) for a, _ in l]) for k in ks if k != 'h' or all('h' in a for a, _ in l)}, np.concatenate([i + d for (_, i), d in zip(l, n)])
+
+
+def fotos_ligeras():
+    """La foto de la cara con su tira de ojos y dientes: color, relieve y brillo."""
+    chica = lambda n, w, h: cv2.resize(np.asarray(CRUDAS[n][0], np.float32)[..., :3], (w, h), interpolation=cv2.INTER_AREA)
+    for n, L_, de in (('cara', 640, ('ojo', 'dientes')), ('cara_n', 512, None), ('cara_o', 128, ('blanda', 'blanda'))):
+        b = round(L_ * TIRA); o = np.empty((L_ + b, L_, 3), np.float32); o[:] = [.5, .5, 1.]; o[:L_] = chica(n, L_, L_)
+        for k, x in enumerate(de or ()): o[L_:, k * b:(k + 1) * b] = chica(x, b, b)
+        CRUDAS[n + '_lig'] = o, CRUDAS[n][1] - 6
+
+
 def escribe(f, fino, piezas, ligera=False):
     """fino: con todos los huesos y los 52 gestos; si no, con los 22 y los clips (sólo sirve para sacar la figura de lejos)."""
     global g, B, TEX
+    if fino: piezas = list(une(piezas, ligera))
+    if fino and any(m == 'cara_lig' for m, *_ in piezas): fotos_ligeras()
     g = {'asset': {'version': '2.0', 'generator': 'Avatar · isla.py · ' + _RLR}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'materials': [], 'textures': [], 'images': [], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}], 'accessors': [], 'bufferViews': [], 'buffers': [{}], 'skins': [], 'animations': [], 'extensionsUsed': ['EXT_texture_webp'], 'extensionsRequired': ['EXT_texture_webp']}
     B = bytearray()
     TEX = dict(CRUDAS); con_ = {m for m, *_ in piezas}; t_ = {n: tex(n, ligera) for n in sorted({x for m in con_ for x in MAT[m][1:4] if x})}; print('texturas', {n: TEX[n][1] // 1024 for n in t_}, 'KB') if fino else None
@@ -331,7 +361,7 @@ def escribe(f, fino, piezas, ligera=False):
     for m, a, i in piezas:
         at = dict(POSITION=acc(a['p'] - baja, 'VEC3', 5126), NORMAL=acc(a['n'], 'VEC3', 5126), TEXCOORD_0=acc(a['uv'], 'VEC2', 5126), JOINTS_0=acc(a['J' if fino else 'j'], 'VEC4', 5121), WEIGHTS_0=acc(a['W' if fino else 'w'], 'VEC4', 5126), _ZONA=acc(a['z'], 'VEC3', 5126))
         if 'h' in a: at['_HEBRA'] = acc(a['h'], 'VEC3', 5126)
-        con = fino and m in CARA; pr_ = {'attributes': at, 'indices': acc(i.reshape(-1), 'SCALAR', 5123 if len(a['p']) < 65536 else 5125, 34963), 'material': idm[m]}
+        con = fino and m in CARA + ('cara_lig',); pr_ = {'attributes': at, 'indices': acc(i.reshape(-1), 'SCALAR', 5123 if len(a['p']) < 65536 else 5125, 34963), 'material': idm[m]}
         if con: pr_['targets'] = [{'POSITION': gesto(a[f'G{k}'])} for k in range(len(G))]
         mallas.setdefault('cara' if con else 'cuerpo', []).append(pr_)
     for n, l in mallas.items(): g['meshes'].append({'name': n, 'primitives': l, **({'extras': {'targetNames': G}} if n == 'cara' else {})})      # aparte: así sólo la cara carga con los gestos
