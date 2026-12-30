@@ -29,7 +29,7 @@ export function piel(t, micro, o = {}) {
     // piel fotografiada en Unreal: ya trae su luz; aquí sólo se le suma un poco del relieve de esta escena y se funde con el cuello
     ...(o.foto ? [['uniform sampler2D tMicro;', 'uniform sampler2D tFoto; uniform vec4 uFoto; uniform vec3 uFotoTono, uCuero; uniform float uRaya; uniform sampler2D tMicro;'], ['#include <colorspace_fragment>', `#include <colorspace_fragment>
  vec3 fot = texture2D( tFoto, vMapUv ).rgb * uFotoTono; fot *= mix( 1., clamp( dot( gl_FragColor.rgb, vec3( .3, .59, .11 ) ) / uFoto.w, .55, 1.25 ), uFoto.z ); gl_FragColor.rgb = mix( gl_FragColor.rgb, fot, smoothstep( uFoto.x, uFoto.y, vCuerpo.y ) );
- float ra = abs( vCuerpo.x * uRaya - .010 - .015 * ( .02 - clamp( vCuerpo.z, -.05, .09 ) ) ), linea = smoothstep( .0026, .0006, ra ) * step( 1.66, vCuerpo.y ) * step( -.05, vCuerpo.z ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uCuero + .03 * gl_FragColor.rgb, max( smoothstep( .0, .42, vCuero ), smoothstep( 1.709, 1.714, vCuerpo.y ) ) * ( 1. - .5 * linea ) );`]] : []),
+ float ra = abs( vCuerpo.x * uRaya - .010 - .015 * ( .02 - clamp( vCuerpo.z, -.05, .09 ) ) ), linea = smoothstep( .0026, .0006, ra ) * step( 1.66, vCuerpo.y ) * step( -.05, vCuerpo.z ); gl_FragColor.rgb = mix( gl_FragColor.rgb, uCuero + .03 * gl_FragColor.rgb, max( smoothstep( .35, 1., vCuero ), smoothstep( 1.703, 1.722, vCuerpo.y ) ) * ( 1. - .5 * linea ) );`]] : []),
   ], [['#include <common>', '#include <common>\nvarying vec3 vCuerpo; varying float vCuero; attribute float cuero;'], ['#include <begin_vertex>', '#include <begin_vertex>\n vCuerpo = position; vCuero = cuero;']]);
 }
 
