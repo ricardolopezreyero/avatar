@@ -31,8 +31,15 @@ def limpia(I):
     M = np.stack([np.asarray(Image.fromarray(median_filter(a[::2, ::2, c], r)).resize((L, L), Image.BILINEAR)) for c in range(3)], 2); print('manchas quitadas %.2f %% de la textura' % (100 * (k > .5).mean())); return Image.fromarray((a * (1 - k) + M * k).clip(0, 255).astype('u1'))
 
 
+def labios(I):
+    """En piel morena un labial rosa claro se ve postizo: el labio toma un tono de su propia piel, más rojo y más hondo. En piel clara no cambia nada."""
+    a = np.asarray(I.convert('RGB'), 'f4'); L = a.shape[0]; m = np.asarray(Image.open(AQ + '/labios.png').resize((L, L), Image.BICUBIC), 'f4')[..., None] / 255; en = lambda x0, x1, y0, y1: a[int(y0 * L):int(y1 * L), int(x0 * L):int(x1 * L)].reshape(-1, 3)
+    piel = np.median(np.r_[en(.22, .32, .46, .54), en(.68, .78, .46, .54)], 0); k = float(np.clip((168 - piel.mean()) / 45, 0, 1)); boca = np.median(a[m[..., 0] > .8], 0); meta = piel * np.array([.86, .60, .60]); print('labios: piel', piel.round(), 'cambia', round(k, 2))
+    return Image.fromarray((a * (1 + (meta / boca - 1) * m * k * .85)).clip(0, 255).astype('u1'))
+
+
 def piel():
-    subprocess.run([py, AQ + '/hornea.py', PZ + '/cara.glb', U, PZ + '/cara_u.png'], check=True); a = limpia(Image.open(PZ + '/cara_u.png')); a.save(SAL + '/t/cara_u.webp', quality=90, method=4)
+    subprocess.run([py, AQ + '/hornea.py', PZ + '/cara.glb', U, PZ + '/cara_u.png'], check=True); a = labios(limpia(Image.open(PZ + '/cara_u.png'))); a.save(SAL + '/t/cara_u.webp', quality=90, method=4)
     return tono(MO, Image.open(MO + '/t/cara_u.webp'), a)
 
 

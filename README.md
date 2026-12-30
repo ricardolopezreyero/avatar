@@ -276,15 +276,24 @@ Para rehacerla: `python3 fabrica/web/tres.py PIEZAS web/cuatro/datos/una.glb` y 
 3. `fabrica/web/tres.py` arma todo: cara, cuerpo, pelo (`ondas.py`) y la ropa (`ropero.py`), cortada con código a la medida del cuerpo.
 4. `web/tres/persona.js` tiene los colores, las telas y la lista de conjuntos. Para agregar uno: la prenda en `tres.py` y su renglón en `persona.js`.
 
-## Pasar una mujer a la isla
+## Producir en serie (de la 5.7 a la 5.100)
+
+    python3 fabrica/unreal/nueva/cien.py fabrica/personas SALIDA/ 7 100      # inventa las fichas, todas distintas
+    bash fabrica/unreal/nueva/serie.sh FICHAS/ MOLDE/ orden_cien.txt         # Unreal, una tras otra (1 minuto cada una); cada una se arma sola al salir
+    bash fabrica/unreal/nueva/arma.sh FICHAS/ MOLDE/                         # rearma las que falten sin volver a Unreal
+
+`touch alto` la detiene; al volver a correr sigue donde se quedó. Avance en `serie.log`. En piel morena, los labios toman el tono de su propia piel (`labios()` en `clona.py`).
+
+## Pasar a la isla
 
 Las mujeres **se hacen aquí** y la isla (isla.capitaltorreon.com/mundo) las lee sola de `avatar.capitaltorreon.com/isla/`. No hay que tocar la isla para agregar otra.
 
-    python3 fabrica/web/isla.py 5.6 web/cinco/datos CARPETA_DEL_REPO_ISLA web/isla/
+    bash fabrica/web/isla_todas.sh DATOS CARPETA_DEL_REPO_ISLA web/isla/ LISTAS      # sólo hace las nuevas, varias a la vez
+    ISLA_GPU=1 AVATAR_DIR=web/isla node CARPETA_DEL_REPO_ISLA/herramientas/estudio/minis.cjs      # la foto de cada una para la portada
 
-Deja en `web/isla/` cinco cosas: `v56.glb` (de cerca, 2.6 MB, **82 huesos y 52 gestos**: dedos, ojos, mandíbula y torsiones), `v56.lejos.glb` (de lejos, 50 KB), `v56.json` (su ficha, huesos y clips), `gente.json` (la lista de todas) y, con `herramientas/estudio/minis.html` de la isla, `mini/v56.webp` (su foto para la portada). Luego se publica este sitio y ya.
-
+- **De la 5.1 a la 5.50 son de visita** (se eligen en la portada; misma ropa, colores que no se repiten y ninguno parecido a la piel: `ropa_de`). **De la 5.51 en adelante trabajan en la isla** y llevan siempre uniforme, con franja, bordado y placa.
+- Todas tienen el mismo cuerpo, así que va una sola vez: `cuerpo.glb`, `uniforme.glb` y `comun.json` (huesos y clips). De cada una sólo van su cabeza y su pelo: `v56.glb`, 2 MB.
+- **Dos versiones de cada una**, con los mismos 82 huesos y los mismos 52 gestos: la completa (80 mil triángulos) y la `.ligera` (22 mil, 0.65 MB). La isla usa la completa con poca gente y la ligera en el gentío. Los topes, en `TOPES`.
+- `lejos.0.glb`, `lejos.1.glb`…: las figuras de lejos, de 20 en 20. `gente.json`: la lista.
 - Los modelos nacen de MetaHuman: `web/isla/` **no va al repositorio** y sólo la página de la isla puede leerlos (`web/_headers`).
-- De la V5.1 a la V5.6 ya viven allá. Es el formato de todas las personas que sigan; quien mueve lo nuevo es `gente/fino.js`, en la isla.
-- Van con la ropa de diario (playera, pantalón y tenis; los colores de cada una, en `ROPA`). La piel lleva la mitad del rubor que la isla le pone a los demás (`VIVA`), porque en piel clara salían manchas rojas.
-- La isla usa sus propios clips de caminar y respirar; las formas de la mano y de la boca salen de `web/movimientos/`; los 50 movimientos de la V5 se quedan en esta página.
+- La isla usa sus propios clips de caminar y respirar; quien mueve dedos, ojos y boca es `gente/fino.js`, allá. Los 50 movimientos de la V5 se quedan en esta página.
