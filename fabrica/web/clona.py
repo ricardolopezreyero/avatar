@@ -33,8 +33,13 @@ def limpia(I):
 
 def piel():
     subprocess.run([py, AQ + '/hornea.py', PZ + '/cara.glb', U, PZ + '/cara_u.png'], check=True); a = limpia(Image.open(PZ + '/cara_u.png')); a.save(SAL + '/t/cara_u.webp', quality=90, method=4)
-    # el cuerpo toma el tono del cuello de ella: se compara su cuello con el de la primera
-    v = lee(MO + '/cara.glb')[1][0]; y = v['POSITION'][:, 1]; z = v['POSITION'][:, 2]; k = (y > 1.53) & (y < 1.57) & (z > .0); uv = v['TEXCOORD_0'][k]; tono = lambda q: np.median(np.asarray(q.convert('RGB').resize((1024, 1024)), float)[(uv[:, 1] * 1023).astype(int), (uv[:, 0] * 1023).astype(int)], 0); r = (tono(a) / tono(Image.open(MO + '/t/cara_u.webp'))) ** 2.2; return r.round(3).tolist()
+    return tono(MO, Image.open(MO + '/t/cara_u.webp'), a)
+
+
+def tono(MO, vieja, nueva):
+    """El cuerpo toma el tono de su cara: mejillas y frente de ella contra las de la primera. (El cuello engaña: en las fotos trae sombra.)"""
+    v = lee(MO + '/cara.glb')[1][0]; x, y, z = v['POSITION'].T; k = (z > .05) & (((y > 1.59) & (y < 1.63) & (abs(x) > .035) & (abs(x) < .055)) | ((y > 1.675) & (y < 1.69) & (abs(x) < .03))); uv = (v['TEXCOORD_0'][k] * 1023).astype(int)
+    t = lambda q: np.median(np.asarray(q.convert('RGB').resize((1024, 1024)), float)[uv[:, 1], uv[:, 0]], 0); return ((t(nueva) / t(vieja)) ** 2.2).round(3).tolist()
 
 
 def iris():

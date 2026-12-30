@@ -6,7 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
-| La página | [`web/index.html`](web/index.html) es la **V5**: mujeres con 83 huesos, 52 gestos y movimiento propio. Arriba se escoge quién: **V5.1** (el molde), **V5.2** (nació de ella, mejorada) o **V5.3** (hija de la 5.2). El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
+| La página | [`web/index.html`](web/index.html) es la **V5**: mujeres con 83 huesos, 52 gestos y movimiento propio. Arriba se escoge quién: **V5.1** (el molde), **V5.2** (nació de ella, mejorada) **V5.3** (hija de la 5.2) o **V5.4 a V5.6** (nacen de la 5.2 con otro parentesco, piel, pelo y ojos). El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
 | El cabello hecho con código | [`fabrica/pelo.py`](fabrica/pelo.py) |
@@ -236,6 +236,7 @@ una nueva no repite el trabajo de la primera y sabe hacer todo desde que nace.
 | `fabrica/personas/5.2.json` | La ficha de una mujer: de qué caras inventadas viene, cuánto se movió cada zona, piel, ojos, pelo y sus medidas |
 | `fabrica/unreal/nueva/mujeres.py` | El motor: `hijas()` parte de la última y prueba cuatro cambios chicos en las facciones y otro parentesco; `nota()` dice si superó a su madre |
 | `fabrica/unreal/nueva/casting.sh` | Hace varias hijas, las fotografía y las califica |
+| `fabrica/unreal/nueva/retrata.sh` | Prueba rápida: una foto por ficha. Para mujeres que no parezcan hermanas, las fichas salen de `distinta()` |
 | `fabrica/unreal/nueva/hazla.sh` | Hace completa a la escogida: cara, 11 fotos de piel, 52 gestos y retratos |
 | `fabrica/web/clona.py` | La pone sobre el molde y deja lista su carpeta |
 

@@ -45,6 +45,13 @@ def hijas(madre, version, n=4, semilla=1):
     return H
 
 
+def distinta(madre, version, caras, aire, semilla=1, dosis=1.6):
+    """Otra mujer, no una hermana: caras = {otra: peso} entran con peso fuerte y aire trae su piel, ojos, pelo y cejas. Conserva las mejoras y suma ideas para compensar lo que la mezcla diluye."""
+    az = random.Random(f'{version}-{semilla}'); F = copy.deepcopy(madre); F.pop('medidas', None); F.pop('nota', None); w = sum(caras.values()); F.update(aire, version=version, madre=madre['version'], nombre='V' + version, prueba={k: round(az.uniform(.6, 1.4) * dosis, 2) for k in az.sample(sorted(IDEAS), 5)})
+    for k, d in F['prueba'].items(): F['cara'] = suma(F['cara'], k, d)
+    F['mezcla'] = {**{k: round(v * (1 - w), 3) for k, v in madre['mezcla'].items()}, **caras}; return F
+
+
 def nota(m, madre, abuela):
     """Cuánto supera a su madre: positivo es mejor. La dirección buena no sale de memoria: es la que ya ganó de la abuela a la madre."""
     s = 0

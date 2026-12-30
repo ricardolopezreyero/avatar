@@ -1,6 +1,6 @@
 #!/bin/bash
-# RLR · Una mujer completa en Unreal desde su ficha: hazla.sh FICHA.json → cara, 11 fotos de piel, 52 gestos y 3 retratos — Ricardo López Reyero
-cd "$(dirname "$0")"; S=$PWD/sal; mkdir -p $S/gestos; chmod -R 777 $S; t=$SECONDS; F=$PWD/$1
+# RLR · Una mujer completa en Unreal desde su ficha: hazla.sh FICHA.json [CARPETA] → cara, 11 fotos de piel, 52 gestos y 3 retratos — Ricardo López Reyero
+cd "$(dirname "$0")"; S=$PWD/sal${2:+/$2}; mkdir -p $S/gestos; chmod -R 777 $S; t=$SECONDS; F=$PWD/$1
 corre() { { echo "import sys, json; sys.path.insert(0, '$PWD'); SAL = '$S'; $1"; cat $2; } > paso.py; ue paso.py ${3:-120} | grep -iE "error|line|hecha|cara|gestos"; }
 cat > hace.py <<P
 for m in ('taller', 'recetas', 'molde', 'mujeres'): sys.modules.pop(m, None)

@@ -1,0 +1,18 @@
+{
+ "autor": "RLR · Ricardo López Reyero",
+ "version": "5.5",
+ "madre": "5.2",
+ "nombre": "V5.5",
+ "mezcla": {"molde": 0.275, "Jelena": 0.275, "Aera": 0.45},
+ "cara": {"mandibula": [-1.064, 0.0, 0.336], "angulo": [-1.176, 0.0, 0.392], "angulo_bajo": [-1.176, 0.0, 0.392], "mandibula_frente": [-0.952, 0.084, 0.168], "mejilla_baja": [-1.008, 0.0, 0.056], "menton_lado": [-0.56, 0.14, 0.0], "menton": [0, 0.06, 0.04], "menton_bajo": [0, 0.04, 0.06], "pomulo": [0.1582, 0.2764, 0.2964], "pomulo_lado": [0.0888, 0.0394, 0.1776], "aleta": [-0.264, 0.0, 0.0708], "nariz_lado": [-0.1524, 0.0, 0.0], "nariz_punta": [0.0, -0.02, 0.2032], "nariz_base": [0.0, 0.0, 0.1116], "ojo_fuera": [0.22, 0.0, 0.288], "parpado": [0.0, 0.052, 0.324], "parpado_fuera": [0.12, 0.0, 0.288], "parpado_dentro": [0.0, 0.016, 0.188], "parpado_bajo": [0.0, 0.0, -0.136], "ceja_medio": [0.0, 0.0, 0.0747], "ceja_fuera": [0.0628, 0.0, 0.0996], "arco": [0.0383, 0.1449, 0.1349], "labio_sup": [0.0, 0.1549, 0.1066], "labio_inf": [0.0, 0.1932, -0.1449], "labio_inf_lado": [0.1066, 0.1249, -0.0283], "comisura": [0.13, -0.03, 0.22], "mejilla": [0.02, 0.05, 0.05]},
+ "piel": {"tono": 0.15, "matiz": 0.44},
+ "iris": {"u": 0.25, "v": 0.7, "viveza": 1.0, "luz": [1.0, 1.0, 1.0]},
+ "pelo": {"oscuro": 0.97, "rojizo": 0.05},
+ "cejas": {"oscuro": 0.93, "rojizo": 0.1},
+ "labios": [0.56, 0.15, 0.16],
+ "pecas": false,
+ "peinado": {"espejo": true, "onda": 0.35, "rizo": 0.15, "largo_mas": -0.01, "volumen": 0.9},
+ "web": {"iris": [62, 42, 30], "iris_centro": [46, 30, 22], "ojo": {"tinte": [1, 1, 1]}, "pelo": {"raiz": [0.003, 0.003, 0.0035], "punta": [0.012, 0.011, 0.013], "vari": 0.6}},
+ "prueba": {"cejas": 1.19, "ojos": 2.0, "labios": 1.83, "pomulos": 1.94, "nariz": 2.08},
+ "medidas": {"quijada": 0.8643, "menton": 0.2543, "boca": 0.4357, "nariz": 0.2206, "entre_ojos": 0.2357, "ojo_largo": 0.2227, "ojo_abierto": 0.0976, "rasgado": 0.0362, "labios": 0.1468, "largo": 0.9149, "disparejo_mm": 1.2679}
+}

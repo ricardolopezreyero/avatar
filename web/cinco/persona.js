@@ -6,7 +6,8 @@ import { Pelo } from './pelo.js';
 const _RLR = 'Ricardo López Reyero', TL = new THREE.TextureLoader(), guardado = {};
 const NEGRO = '#17181b', PELO = { raiz: [.0055, .0030, .0020], punta: [.066, .034, .018], vari: .8 };
 /** Las mujeres que hay. La primera es el molde; las demás sólo guardan lo que es suyo en su carpeta (la hace fabrica/web/clona.py). */
-export const PERSONAS = [{ id: '5.1', nombre: 'V5.1' }, { id: '5.2', nombre: 'V5.2', carpeta: 'v52/', inicio: true }, { id: '5.3', nombre: 'V5.3', carpeta: 'v53/' }];
+export const PERSONAS = [{ id: '5.1', nombre: 'V5.1' }, { id: '5.2', nombre: 'V5.2', carpeta: 'v52/', inicio: true }, { id: '5.3', nombre: 'V5.3', carpeta: 'v53/' },
+  { id: '5.4', nombre: 'V5.4', carpeta: 'v54/' }, { id: '5.5', nombre: 'V5.5', carpeta: 'v55/' }, { id: '5.6', nombre: 'V5.6', carpeta: 'v56/' }];
 const CUERO = [.125, .082, .060], IRIS = [1.38, .82, .56];
 export const CONJUNTOS = [
   { id: 'diario', nombre: 'Diario', escote: [1.335, 1.36] }, { id: 'gym', nombre: 'Gimnasio' }, { id: 'vestido', nombre: 'Vestido', escote: [1.335, 1.36] }, { id: 'noche', nombre: 'Noche', escote: [1.265, 1.20] }, { id: 'alberca', nombre: 'Alberca', escote: [1.275, 1.20] }, { id: 'deportivo', nombre: 'Deportivo' }];
