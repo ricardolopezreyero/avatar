@@ -66,7 +66,8 @@
    "warmth": -0.35,
    "lipTint": 0.35,
    "lipColor": "#c4524e",
-   "redness": 0.05
+   "redness": 0.05,
+   "scalp": 0.3
   },
   "face": {
    "eyeSize": 0.5,
@@ -90,16 +91,17 @@
   },
   "body": {
    "height": 0.2,
-   "weight": -0.32,
-   "muscle": 0.15,
+   "weight": -0.62,
+   "muscle": 0.25,
    "figure": -1,
-   "bust": 0.3,
-   "shoulders": -0.05,
+   "bust": 0.4,
+   "shoulders": -0.4,
    "chest": 0,
-   "waist": -0.65,
-   "hips": 0.2,
-   "arms": -0.15,
-   "legs": 0
+   "waist": -0.7,
+   "hips": 0.25,
+   "arms": -0.35,
+   "legs": 0,
+   "neckSize": -0.1
   },
   "clothes": {
    "top": "shirt",
