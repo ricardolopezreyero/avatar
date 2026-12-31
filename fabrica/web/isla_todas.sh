@@ -7,4 +7,7 @@ for k in $L/*.ok; do v=$(basename $k .ok); i=v${v/./}; [ -e $D/$i ] || ln -s $L/
 [ -f $S/comun.json ] && [ -z "$TODO" ] || $PY $W/isla.py comun $D $I $S > $S/log/comun.log 2>&1
 for v in 5.1 $(cd $D; ls -d v5* | sed 's/^v5/5./'); do i=v${v/./}; [ -f $S/$i.json ] && [ -f $S/$i.npz ] && [ -z "$TODO" ] && continue
   while [ $(jobs -rp | wc -l) -ge ${A_LA_VEZ:-24} ]; do sleep .3; done; { $PY $W/isla.py $v $D $I $S > $S/log/$i.log 2>&1 || { echo "$v NO: $(tail -1 $S/log/$i.log)"; rm -f $S/$i.json; }; } & done; wait
+# los hombres (el molde está en DATOS/hombre y los demás en DATOS/hombre/h2…)
+if [ -d $D/hombre ]; then [ -f $S/comun_h.json ] && [ -z "$TODO" ] || $PY $W/isla.py comun_h $D $I $S > $S/log/comun_h.log 2>&1
+  for i in h1 $(cd $D/hombre; ls -d h[0-9]* 2>/dev/null); do [ -f $S/$i.json ] && [ -f $S/$i.npz ] && [ -z "$TODO" ] || $PY $W/isla.py ${i^^} $D $I $S > $S/log/$i.log 2>&1 || { echo "$i NO: $(tail -1 $S/log/$i.log)"; rm -f $S/$i.json; }; done; fi
 $PY $W/isla.py junta $S $I

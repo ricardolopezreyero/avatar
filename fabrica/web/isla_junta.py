@@ -1,6 +1,6 @@
-# RLR · Junta a todas las que ya se hicieron para la isla: la lista y sus figuras de lejos, de 20 en 20 — Ricardo López Reyero
+# RLR · Junta a todos los que ya se hicieron para la isla: la lista y sus figuras de lejos, de 20 en 20 — Ricardo López Reyero
 #   lo corre: python3 isla.py junta SALIDA/ ISLA      lee vNN.json y vNN.npz; escribe gente.json y lejos.0.glb, lejos.1.glb…
-# En cada paquete van las mismas de visita que de servicio: un celular baja sólo los primeros y ya tiene de las dos.
+# En cada paquete van las mismas de visita que de servicio, y hasta diez hombres: un celular baja sólo los primeros y ya tiene de las dos.
 import json, struct, sys
 import numpy as np
 
@@ -25,7 +25,7 @@ def paquete(f, ids, SAL):
 
 
 def junta(SAL):
-    fichas = sorted((json.loads(x.read_text()) for x in SAL.glob('v5*.json')), key=lambda x: int(x['id'][2:])); van = {'staff': 0, 'huesped': 0}; P = {}
-    for x in fichas: x['lejos'] = van[x['rol']] // POR_ROL; van[x['rol']] += 1; P.setdefault(x['lejos'], []).append(x['id'])
-    for k, ids in P.items(): f = SAL / f'lejos.{k}.glb'; paquete(f, ids, SAL); print(f.name, len(ids), 'mujeres', f.stat().st_size // 1024, 'KB')
+    fichas = sorted((json.loads(x.read_text()) for g in ('v5*.json', 'h[0-9]*.json') for x in SAL.glob(g)), key=lambda x: (x['sexo'], int(x['id'][2:] if x['sexo'] == 'f' else x['id'][1:]))); van = {}; P = {}
+    for x in fichas: q = x['rol'] + ' ' + x['sexo']; x['lejos'] = van.get(q, 0) // POR_ROL; van[q] = van.get(q, 0) + 1; P.setdefault(x['lejos'], []).append(x['id'])
+    for k, ids in P.items(): f = SAL / f'lejos.{k}.glb'; paquete(f, ids, SAL); print(f.name, len(ids), 'figuras', f.stat().st_size // 1024, 'KB')
     (SAL / 'gente.json').write_text(json.dumps(dict(autor='RLR · Ricardo López Reyero', formato=2, paquetes=len(P), personas=fichas), ensure_ascii=False, separators=(',', ':'))); print('gente.json', van)

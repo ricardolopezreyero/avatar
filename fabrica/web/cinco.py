@@ -72,6 +72,16 @@ elif not CLON:
         L = [zapato(P, l, a, su, f, .010) for l in (1, -1)]; R[n] = pega(L[0][0], L[1][0]); R[n + '_suela'] = pega(L[0][1], L[1][1])
 
 
+def lejos_de_orilla(P, QV, QF, cerca=.045, margen=.05):
+    """¿Este punto de piel está bajo una prenda y lejos de sus orillas? (las axilas y la entrepierna, donde la tela hace pliegues y desde afuera no se ve si está tapado). La de tirantes no entra: su axila va abierta."""
+    r = np.zeros(len(P), bool)
+    for V, F in zip(QV, QF):
+        F = np.asarray(F).reshape(-1, 3).astype(int); _, g = np.unique(np.round(V, 5), axis=0, return_inverse=True); g = g.ravel(); e, k = np.unique(np.sort(np.vstack([g[F][:, [0, 1]], g[F][:, [1, 2]], g[F][:, [2, 0]]]), 1), axis=0, return_counts=True)
+        o = np.isin(g, e[k == 1].ravel())
+        if o.any(): r |= (cKDTree(V).query(P)[0] < cerca) & (cKDTree(V[o]).query(P)[0] > margen)
+    return r
+
+
 def suelta(p, veces=14):
     """La tela no jala punto por punto con la piel: sus amarras se reparten parejo (así no se arruga en la axila)."""
     _, g = np.unique(p['POSITION'].round(4), axis=0, return_inverse=True); g = g.ravel(); n = g.max() + 1; Y = np.zeros((n, 83)); Y[g] = p['W']; A = vecinos(g[np.asarray(p['I']).reshape(-1, 3)], n)
@@ -247,6 +257,6 @@ for c, L_ in ({} if CLON else CONJ).items():
     if L_:  # la piel tapada no se dibuja: así nunca atraviesa la tela
         QV, QF, o = [], [], 0
         for n in L_: QV.append(MA[n]['p']); QF.append(MA[n]['i'].reshape(-1, 3).astype(int) + o); o += len(MA[n]['p'])
-        for n in ('piel_cuerpo', 'piel_cara'): r = recorta(dict(POSITION=MA[n]['p'].copy(), NORMAL=MA[n]['n'].copy(), I=MA[n]['i'].astype(int).copy()), np.vstack(QV), np.vstack(QF), 3 if n == 'piel_cuerpo' else 5); k = np.setdiff1d(np.arange(0), []); tap = {tuple(t) for t in r['I'].reshape(-1, 3).tolist()}; ver = np.array([t for t in MA[n]['i'].reshape(-1, 3).tolist() if tuple(t) not in tap]); ver = ver[~bajo_falda(MA[n], c)[ver].all(1)]; q.pon('ver.' + n, ver.astype('u2').ravel())
+        for n in ('piel_cuerpo', 'piel_cara'): r = recorta(dict(POSITION=MA[n]['p'].copy(), NORMAL=MA[n]['n'].copy(), I=MA[n]['i'].astype(int).copy()), np.vstack(QV), np.vstack(QF), 3 if n == 'piel_cuerpo' else 5); k = np.setdiff1d(np.arange(0), []); tap = {tuple(t) for t in r['I'].reshape(-1, 3).tolist()}; ver = np.array([t for t in MA[n]['i'].reshape(-1, 3).tolist() if tuple(t) not in tap]); ver = ver[~bajo_falda(MA[n], c)[ver].all(1)]; ver = ver[~lejos_de_orilla(MA[n]['p'][ver].mean(1), [MA[x]['p'] for x in L_ if x != 'gym_camiseta'], [MA[x]['i'] for x in L_ if x != 'gym_camiseta'])] if HOMBRE else ver; q.pon('ver.' + n, ver.astype('u2').ravel())
     q.cierra(f'{SAL}/ropa_{c}.bin', dict(mallas=me))
 q = Paquete(); q.pon('p', PO.reshape(-1, 3).astype('f4')); q.pon('n', np.round(NO.reshape(-1, 3) * 32767).astype('i2')); q.pon('uv', UV.reshape(-1, 2).astype('f4')); q.pon('t', np.round(TA.reshape(-1, 4) * 127).astype('i1')); q.pon('g', GI.reshape(-1, 4)); q.pon('i', FP.astype('u4')); q.pon('guia', GU_.astype('f4')); q.cierra(SAL + '/pelo.bin', dict(guias=ncl, puntos=G9))

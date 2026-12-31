@@ -6,7 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
-| La página | [`web/index.html`](web/index.html) es la **V5**: mujeres con 83 huesos, 52 gestos y movimiento propio. Arriba se escoge quién: **V5.1** (el molde), **V5.2** (nació de ella, mejorada) **V5.3** (hija de la 5.2) o **V5.4 a V5.6** (nacen de la 5.2 con otro parentesco, piel, pelo y ojos). El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
+| La página | [`web/index.html`](web/index.html) es la **V5**: mujeres con 83 huesos, 52 gestos y movimiento propio. Arriba se escoge quién: **V5.1** (el molde), **V5.2** (nació de ella, mejorada) **V5.3** (hija de la 5.2) o **V5.4 a V5.6** (nacen de la 5.2 con otro parentesco, piel, pelo y ojos). **H1** es el primer hombre, con su propio molde. El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |
 | El cabello hecho con código | [`fabrica/pelo.py`](fabrica/pelo.py) |
@@ -226,6 +226,20 @@ La persona es original: no copia a nadie real. El cuerpo base siempre lleva su c
 
 Lo medido y lo que falta está en [`docs/PROYECTO.md`](docs/PROYECTO.md), sección 12. Lo que dicen abajo V3 y V4 es historia: sus archivos ya no están en la página.
 
+### El primer hombre: H1
+
+Tiene su propio molde (otra cara, otro cuerpo, otra ropa, pelo corto), pero los mismos 83 huesos, los mismos 52 gestos y la misma malla que ellas: por eso hace los mismos 50 movimientos sin copiarlos.
+
+| Paso | Con qué |
+|---|---|
+| Quién es: cara, cuerpo, piel, ojos, pelo | `fabrica/personas/H1.json` |
+| Armarlo en Unreal | `fabrica/unreal/nueva/hombre.py` y luego `cuerpo_nuevo.sh` (cuerpo entero, 27 posturas, 52 gestos) |
+| Pasarlo a la página (45 s) | `python3 fabrica/web/arma_hombre.py H1.json MOLDE_HOMBRE MOLDE_MUJER DATOS DATOS/hombre/` |
+| Su ropa | en `cinco.py`: playera, pantalón, camiseta de tirantes, short y tenis; siempre va vestido |
+
+Las medidas de la fábrica están escritas sobre el molde de mujer. `de_ella` y `a_el` (`comun.py`) y `cuerpo.alto()` (`web/cinco/cuerpo.js`) las traducen a las suyas: no hay una segunda copia de nada.
+Pendiente: en «Saludar con beso en la mejilla» se queda a 6 cm.
+
 ### Clonar y mejorar: hacer la siguiente mujer
 
 Todas comparten cuerpo, huesos, ropa, posturas y movimientos. De cada una sólo se guarda lo suyo: cara, piel, ojos, pelo y gestos. Por eso
@@ -295,5 +309,6 @@ Las mujeres **se hacen aquí** y la isla (isla.capitaltorreon.com/mundo) las lee
 - Todas tienen el mismo cuerpo, así que va una sola vez: `cuerpo.glb`, `uniforme.glb` y `comun.json` (huesos y clips). De cada una sólo van su cabeza y su pelo: `v56.glb`, 2 MB.
 - **Dos versiones de cada una**, con los mismos 82 huesos y los mismos 52 gestos: la completa (80 mil triángulos) y la `.ligera` (22 mil, 0.65 MB). La isla usa la completa con poca gente y la ligera en el gentío. Los topes, en `TOPES`.
 - `lejos.0.glb`, `lejos.1.glb`…: las figuras de lejos, de 20 en 20. `gente.json`: la lista.
+- **Los hombres** (`h1.glb`, `h2.glb`…) traen su propio cuerpo compartido (`cuerpo_h.glb`) y su `comun_h.json`: otras medidas y otro modo de andar. Se hacen con `isla.py comun_h` e `isla.py H1`. Por ahora son sólo de visita; el uniforme de hombre se corta cuando haya para el servicio.
 - Los modelos nacen de MetaHuman: `web/isla/` **no va al repositorio** y sólo la página de la isla puede leerlos (`web/_headers`).
 - La isla usa sus propios clips de caminar y respirar; quien mueve dedos, ojos y boca es `gente/fino.js`, allá. Los 50 movimientos de la V5 se quedan en esta página.
