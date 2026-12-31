@@ -5,11 +5,7 @@
  "madre": "5.26",
  "rol": "huesped",
  "peinado": {
-  "espejo": true,
-  "semilla": 501,
-  "onda": 1.5,
-  "rizo": 0.13,
-  "volumen": 1.35
+  "espejo": true
  },
  "pelo": {
   "oscuro": 0.6,
@@ -26,16 +22,16 @@
   },
   "pelo": {
    "raiz": [
-    0.007,
-    0.004,
-    0.0027
+    0.01,
+    0.0055,
+    0.0035
    ],
    "punta": [
-    0.095,
-    0.051,
-    0.027
+    0.155,
+    0.088,
+    0.046
    ],
-   "vari": 0.95
+   "vari": 1.0
   },
   "ojo_dibujo": "avellana"
  },
@@ -43,5 +39,14 @@
   "cabello": "castaño",
   "largo": "largo",
   "ojos": "verde"
- }
+ },
+ "receta": {
+  "de": "L_Straight",
+  "lado": 1,
+  "largo": 1.2,
+  "cuerpo": 0.1,
+  "onda": 0.012,
+  "paso": 0.075
+ },
+ "peinados": "/opt/prueba/serie_m"
 }

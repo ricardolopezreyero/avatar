@@ -46,7 +46,7 @@ def entorna():
         for i in range(len(C)): nueva[i] = nueva[i] + d[corta[i]:corta[i + 1]] * (i not in (3, 4))
 
 
-ALEGRE = {k: v for l in ('Left', 'Right') for k, v in (('MouthSmile' + l, .09), ('CheekSquint' + l, .06))} if 'rasgos' in FI else {}
+ALEGRE = {k: v for l in ('Left', 'Right') for k, v in (('MouthSmile' + l, .09), ('CheekSquint' + l, .06))} if 'rasgos' in FI or FI.get('alegre') else {}
 def alegra():
     """La boca del retrato, seria, se ve triste en 3D: se queda puesta una sonrisa apenas (y a ese gesto se le descuenta)."""
     for n, k in ALEGRE.items():
