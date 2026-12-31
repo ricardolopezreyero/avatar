@@ -22,11 +22,11 @@
   "hair": {
    "style": "longwavy",
    "length": 1.0,
-   "volume": 0.6,
+   "volume": 0.8,
    "frizz": 0.1,
-   "part": -0.6,
-   "hairline": 0.3,
-   "temples": 0,
+   "part": -0.4,
+   "hairline": 0,
+   "temples": 1,
    "density": 1.4,
    "melanin": 0.56,
    "redness": 0.36,
@@ -92,7 +92,8 @@
    "mouthWidth": 0.08,
    "chinForward": 0.15,
    "cheeks": -0.08,
-   "faceWidth": -0.08
+   "faceWidth": -0.08,
+   "foreheadHeight": -0.35
   },
   "body": {
    "height": 0.2,
