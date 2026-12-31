@@ -38,7 +38,7 @@ def maquilla(f, V, uv):
     ojos = [c.mean(0) for c in nueva[3:5]]; oy = np.mean([o[1] for o in ojos]); caso = lambda d, r: sv(np.clip(1 - d / r, 0, 1)); X, Y = abs(Q[..., 0]), Q[..., 1]
     rubor = caso(np.hypot((X - .047) / 1.35, (Y - oy + .036 - (X - .047) * .55) / .85), .026); hueso = caso(np.hypot(X - .046, (Y - oy + .016) * 1.6), .017); nariz = caso(np.hypot(X * 2.2, (Y - oy + .02) * .55), .018)
     otra = lambda m: np.asarray(Image.fromarray(gaussian_filter(m, 2).astype('f4')).resize(I.shape[1::-1], Image.BICUBIC))[..., None]
-    I = I * (1 - otra(rubor) * np.array([.02, .115, .095])) ; I = I * (1 + .035 * otra(np.maximum(hueso, nariz * .7)))
+    I = I * (1 - otra(rubor) * np.array([.015, .085, .07])) ; I = I * (1 + .035 * otra(np.maximum(hueso, nariz * .7)))
     m = np.asarray(Image.open(AQ + '/../web/labios.png').resize(I.shape[1::-1], Image.BICUBIC), 'f4')[..., None] / 255; I = I * (1 - m * np.array([.05, .20, .15]))
     ceja = otra(sv(np.clip(1 - np.maximum(abs(X - .032) / .030, abs(Y - oy - .020) / .013), 0, 1) * 2 ** .5 / 1.5).clip(0, 1)); g = I.mean(2, keepdims=True); osc = np.clip((np.median(g) * .86 - g) / .15, 0, 1); I = I * (1 + ceja.clip(0, 1) * osc * np.array([.16, -.06, -.22]))      # ceja del color de su pelo, no gris
     Image.fromarray((I.clip(0, 1) * 255).round().astype('u1')).save(f)
