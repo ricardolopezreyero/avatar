@@ -7,6 +7,14 @@ from scipy.sparse.csgraph import connected_components
 _RLR = "Ricardo López Reyero"
 
 
+# Todas las medidas de la fábrica están escritas sobre el molde de mujer. El de hombre es el mismo esqueleto y la misma malla con otras alturas: aquí se traducen.
+HOMBRE = bool(os.environ.get('HOMBRE'))
+_ELLA = [-1, 0, .010, .082, .508, .982, 1.115, 1.327, 1.399, 1.474, 1.585, 1.643, 1.754, 2.754]; _EL = [-1, 0, .012, .089, .531, 1.023, 1.164, 1.383, 1.461, 1.544, 1.659, 1.723, 1.841, 2.841]
+ALTURAS = [_ELLA, _EL]
+de_ella = (lambda y: np.interp(y, _EL, _ELLA)) if HOMBRE else (lambda y: y)     # su altura → la que tendría en el molde de mujer
+a_el = (lambda y: np.interp(y, _ELLA, _EL)) if HOMBRE else (lambda y: y)        # al revés
+
+
 def huesos(j, a):
     """Matrices de reposo de cada hueso (columna) y su padre."""
     s = j['skins'][0]; inv = a(s['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1); N = j['nodes']; pa = {h: i for i, n in enumerate(N) for h in n.get('children', [])}

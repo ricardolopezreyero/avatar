@@ -24,6 +24,7 @@ export class Pelo {
   calma() { this.listo = false; }
 
   mueve(dt) {
+    if (this.cuerpo.hombre) return;  // corto y peinado: va firme con la cabeza
     const M = this.cabeza.matrixWorld.elements, { base, p, v, meta, dato, G, N, largo, cap, tope } = this, n = G * N, esc = this.cuerpo.grupo.scale.x;
     for (let i = 0; i < n; i++) { const a = i * 3, x = base[a], y = base[a + 1], z = base[a + 2]; meta[a] = M[0] * x + M[4] * y + M[8] * z + M[12]; meta[a + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; meta[a + 2] = M[2] * x + M[6] * y + M[10] * z + M[14]; }
     if (!this.listo) { p.set(meta); v.fill(0); this.listo = true; }

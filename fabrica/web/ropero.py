@@ -5,6 +5,7 @@ import numpy as np
 from scipy.spatial import cKDTree, ConvexHull
 from scipy.sparse import csr_matrix, diags
 from scipy.ndimage import gaussian_filter1d
+from comun import a_el
 _RLR = "Ricardo López Reyero"
 suave = lambda a, b, t: (lambda q: q * q * (3 - 2 * q))(np.clip((np.asarray(t, float) - a) / (b - a), 0, 1))
 
@@ -85,7 +86,7 @@ def tela(piel, f, aire=.004, alisa=12, sub=1, grueso=.0022, puente=0):
     V = fuera(V + normales(V, F) * aire[:, None] * .6, aire)
     for v in range(alisa + puente * 6):
         L = A @ V - V
-        if v < puente * 6: n = normales(V, F); L = n * np.maximum((L * n).sum(1), 0)[:, None] * 1.6 * torso * suave(1.38, 1.33, V[:, 1:2]) + L * .3   # la tela se tensa: sólo rellena huecos
+        if v < puente * 6: n = normales(V, F); L = n * np.maximum((L * n).sum(1), 0)[:, None] * 1.6 * torso * suave(a_el(1.38), a_el(1.33), V[:, 1:2]) + L * .3   # la tela se tensa: sólo rellena huecos
         L[fijo] = 0; V = V + .5 * L
         if v % 3 == 2: V = fuera(V, aire)
     V = fuera(V, aire * .9); alisa_orilla(V, F, 12); V = fuera(V, aire * .8); return remata(dict(V=V, F=F, W=W), grueso)

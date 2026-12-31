@@ -1,6 +1,6 @@
 # RLR · Arma la V5: 83 huesos, músculos que se corrigen, 52 gestos, ropa que dobla y pelo que se mueve — Ricardo López Reyero
 """python3 cinco.py PIEZAS GESTOS POSTURAS PEINADO.npz SALIDA/
-Con CLON=1 no corta la ropa: una mujer nueva sobre el mismo molde usa la que ya hay.
+Con CLON=1 no corta la ropa: una persona nueva sobre el mismo molde usa la que ya hay. Con HOMBRE=1 arma el molde de hombre (sus alturas, su ropa y pelo corto de pelo_corto.py).
 Todos los huesos descansan sin giro (ejes del cuerpo). Las amarras quedan en 4 huesos por punto; lo que Unreal corrige con otros 262 huesos se guarda como 'formas' que entran según el ángulo."""
 import sys, os, json, glob, struct, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQ, AQ + '/../movimientos']
@@ -11,8 +11,8 @@ import pasa as mv
 _RLR = "Ricardo López Reyero"; CLON = bool(os.environ.get('CLON'))
 D, GES, POS, PEI, SAL = sys.argv[1:6]; os.makedirs(SAL, exist_ok=True); H, PA = mv.HUESOS, mv.PADRE; IH = mv.I; R0 = mv.desde_glb(D + '/cuerpo.glb', D + '/cara.glb').astype(float); NOM = ['piel_cara', 'dientes', 'saliva', 'ojo_i', 'ojo_d', 'sombra_ojo', 'pestanas', 'lagrimal', 'cartilago']
 jc, C, ac = lee(D + '/cara.glb'); jb, B, ab = lee(D + '/cuerpo.glb'); crudo = [c['POSITION'].astype(float).copy() for c in C]; crudo_b = B[0]['POSITION'].astype(float).copy()
-retoca([C[i] for i in (0, 5, 6, 7, 8)], [dict(espejo=True, centro=[.032, 1.643, .089], radio=[.026, .0085, .03], mueve=[0, -.0013, 0]), dict(espejo=True, centro=[.032, 1.627, .088], radio=[.024, .008, .03], mueve=[0, .0007, 0])])
-retoca(B, json.load(open(AQ + '/retoques.json'))['cuerpo'] + [dict(espejo=True, centro=[.178, 1.365, -.03], radio=[.075, .11, .10], mueve=[-.013, -.004, 0])])
+if not HOMBRE: retoca([C[i] for i in (0, 5, 6, 7, 8)], [dict(espejo=True, centro=[.032, 1.643, .089], radio=[.026, .0085, .03], mueve=[0, -.0013, 0]), dict(espejo=True, centro=[.032, 1.627, .088], radio=[.024, .008, .03], mueve=[0, .0007, 0])])
+if not HOMBRE: retoca(B, json.load(open(AQ + '/retoques.json'))['cuerpo'] + [dict(espejo=True, centro=[.178, 1.365, -.03], radio=[.075, .11, .10], mueve=[-.013, -.004, 0])])
 
 
 # ---------- amarras: 342 huesos → 83 ----------
@@ -45,14 +45,21 @@ class Entera(Piel):
         s.V, s.W, s.F, s.nombres, s.hueso = V[i], W[i], F, H, {h: R0[k] for h, k in IH.items()}; s.N = normales(s.V, F); s.kd = cKDTree(s.V); br = np.array([any(w in n for w in ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')) for n in H]); s.br = br; s.brazo = s.W[:, br].sum(1); s.S, s.E = s.hueso['upperarm_l'], s.hueso['lowerarm_l']; s.pelvis = IH['pelvis']
 
 
-P = Entera(); cad = Cadera(P); V = P.V; X, Y, Z = V.T; x = abs(X); mg = P.manga(V); frente = suave(-.055, .03, Z)
+P = Entera(); cad = Cadera(P); V = P.V; X, Y, Z = V.T; Y = de_ella(Y); x = abs(X); mg = P.manga(V); frente = suave(-.055, .03, Z)
 def escote(a, df, db, y0=1.432, potencia=2.):
     h = db + (df - db) * frente; q = np.maximum(y0 - Y, 0) / h; d = ((x / a) ** potencia + q ** potencia) ** (1 / potencia); return np.where(Y > 1.47, -.05, (d - 1) * a)
 manga = lambda largo: np.where((x > .10) & (P.brazo > .03), largo - mg, .1)
 def sisa(xa=.128, yb=1.315): return np.minimum(np.where(Y > yb, xa + .03 * suave(1.40, 1.32, Y) - x, .1), np.where(P.brazo > .45, -.02, .1))
 talle = lambda q: (lambda W: .0015 + (q - .0015) * suave(1.135, 1.17, W[:, 1])); entra = lambda q: (lambda t: .0036 + (q - .0036) * suave(0, .12, t)); todo = lambda *f: np.minimum.reduce(f); R = {}
 sin_brazo = np.where(P.brazo > .03, -.02, .1)
-if not CLON:
+if HOMBRE and not CLON:
+    tam = lambda W: de_ella(W[:, 1]); cuello = lambda a, df, db, y0=1.468: np.minimum((np.hypot(x / a, np.maximum(y0 - Y, 0) / (db + (df - db) * frente)) - 1) * a, 1.505 - Y); axila = lambda W: .35 + .65 * suave(.03, .09, np.linalg.norm(np.c_[abs(W[:, 0]) - .168, tam(W) - 1.315, W[:, 2] + .02], axis=1))
+    R['playera'] = tela(P, todo(cuello(.082, .048, .020), np.where((x > .13) & (P.brazo > .03), .185 - mg, .1), Y - .955), lambda W: (.0055 + .0095 * suave(1.12, 1.03, tam(W))) * axila(W), 40, 0, .0026, puente=8)
+    R['pantalon'] = tela(P, todo(1.030 - Y, Y - .062, sin_brazo), lambda W: .0035 + .0190 * suave(.66, .26, tam(W)) + .0085 * suave(.95, .84, tam(W)), 60, 0, .0026, puente=10)
+    R['gym_camiseta'] = tela(P, todo(cuello(.092, .085, .050), sisa(.150, 1.300), Y - .965), lambda W: (.0045 + .0105 * suave(1.12, 1.03, tam(W))) * axila(W), 36, 0, .0026, puente=8)
+    R['gym_short'] = tela(P, todo(1.030 - Y, Y - .585, sin_brazo), lambda W: .0035 + .0130 * suave(.95, .66, tam(W)), 26, 0, .0026, puente=9)
+    ten = lambda u: np.interp(u, [0, .1, .25, .42, .55, 1], [.088, .084, .080, .094, .108, .108]); L = [zapato(P, l, .006, .020, ten, .010) for l in (1, -1)]; R['tenis'] = pega(L[0][0], L[1][0]); R['tenis_suela'] = pega(L[0][1], L[1][1])
+elif not CLON:
     # playera suelta y pantalón: lo de todos los días, hecho para moverse
     R['playera'] = tela(P, todo(escote(.083, .072, .028), manga(.165), Y - .988), lambda W: .0042 + .0085 * suave(1.20, 1.02, W[:, 1]), 34, 0, .0026, puente=7)
     R['pantalon'] = tela(P, todo(1.045 - Y, Y - .075, sin_brazo), lambda W: .0032 + .0045 * suave(.62, .30, W[:, 1]), 16, 0, .0026, puente=2)
@@ -63,6 +70,17 @@ if not CLON:
     bal = lambda u: np.interp(u, [0, .12, .3, .62, .74, .85, 1], [.060, .056, .036, .027, .034, .06, .08]); ten = lambda u: np.interp(u, [0, .1, .25, .42, .55, 1], [.082, .078, .074, .088, .10, .10])
     for n, f, a, su in (('balerina', bal, .003, .006), ('tenis', ten, .006, .020)):
         L = [zapato(P, l, a, su, f, .010) for l in (1, -1)]; R[n] = pega(L[0][0], L[1][0]); R[n + '_suela'] = pega(L[0][1], L[1][1])
+
+
+def suelta(p, veces=14):
+    """La tela no jala punto por punto con la piel: sus amarras se reparten parejo (así no se arruga en la axila)."""
+    _, g = np.unique(p['POSITION'].round(4), axis=0, return_inverse=True); g = g.ravel(); n = g.max() + 1; Y = np.zeros((n, 83)); Y[g] = p['W']; A = vecinos(g[np.asarray(p['I']).reshape(-1, 3)], n)
+    for _ in range(veces): Y = .5 * Y + .5 * (A @ Y)
+    Y = np.maximum(Y - np.sort(Y, 1)[:, -5:-4], 0); p['W'] = Y[g] / Y[g].sum(1, keepdims=True)   # se queda con cuatro huesos sin brincos entre un punto y el de junto
+    # y al frente de la cadera la tela pasa derecha, sin marcar el cuerpo
+    v = p['POSITION']; y = de_ella(v[:, 1]); k = suave(.10, .055, abs(v[:, 0])) * suave(.80, .86, y) * suave(1.10, 1.02, y) * suave(.0, .04, v[:, 2]); Z = np.zeros((n, 3)); Z[g] = v; K = np.zeros(n); K[g] = k; Q = Z.copy()
+    for _ in range(140): L = A @ Q - Q; M = normales(Q, g[np.asarray(p['I']).reshape(-1, 3)]); Q += K[:, None] * .8 * M * np.maximum((L * M).sum(1, keepdims=True), 0)   # sólo se tensa hacia afuera
+    p['POSITION'] = v + (Q - Z)[g]; F = g[np.asarray(p['I']).reshape(-1, 3)]; N = normales(Q, F); m = k > .01; p['NORMAL'][m] = N[g][m] * np.sign((N[g][m] * p['NORMAL'][m]).sum(1, keepdims=True) + 1e-9)
 
 
 def pie(p):
@@ -81,8 +99,10 @@ def falda_piernas(p):
 
 for n in R:
     if n.startswith(('balerina', 'tenis')): pie(R[n])
+    elif HOMBRE: suelta(R[n])
     elif n.endswith('falda'): falda_piernas(R[n])
 CONJ = {'diario': ['playera', 'pantalon', 'tenis', 'tenis_suela'], 'gym': ['gym_top', 'gym_malla', 'tenis', 'tenis_suela'], 'vestido': ['azul_top', 'azul_falda', 'balerina', 'balerina_suela'], 'noche': ['noche_top', 'noche_falda', 'balerina', 'balerina_suela'], 'alberca': ['alberca_traje'], 'deportivo': []}
+if HOMBRE: CONJ = {'diario': ['playera', 'pantalon', 'tenis', 'tenis_suela'], 'gym': ['gym_camiseta', 'gym_short', 'tenis', 'tenis_suela']}
 
 # ---------- mallas finales ----------
 MA = {}
@@ -170,7 +190,7 @@ for n, gir in VP.items():
             e = (TD[v['kq']] * v['zq'][..., None]).sum(1)
             if np.abs(e).max() < 3e-4: continue
             E = np.zeros((v['g'].max() + 1, 3)); E[v['g']] = e
-            for _ in range(4): E = .5 * E + .5 * (v['A'] @ E)
+            for _ in range(16 if HOMBRE else 4): E = .5 * E + .5 * (v['A'] @ E)
             e = E[v['g']]; guarda(q, i, e, norm_de(v['p'] + e, v['g'], v['F']) - v['n0'], 3e-4)
 print('sin corregir, mm (máx, media):', {k: (round(a), round(b, 1)) for k, (a, b) in med.items()})
 FORMAS['piel_cara'] = [(k - 100 + 52 if k >= 100 else k, *r) for k, *r in FORMAS['piel_cara']]  # 0-51 gestos; 52+ músculos
@@ -178,19 +198,22 @@ for q in list(FORMAS):
     if q in R or q == 'piel_cuerpo': FORMAS[q] = [(k + 52, *r) for k, *r in FORMAS[q]]
 
 # ---------- pelo en tarjetas que siguen a hebras guía ----------
-z = np.load(PEI); GU = z['guias'].astype(float); FU = z['fuera'].astype(float); capa = z['capa']; suel = z['suelto']; rg = np.random.default_rng(5); ns = 22; t0 = 43 * np.linspace(0, 1, ns) ** 1.18; a0 = np.floor(t0).astype(int).clip(0, 42); fr = (t0 - a0)[None, :, None]
-L = GU[:, a0] * (1 - fr) + GU[:, a0 + 1] * fr; N = FU[:, a0] * (1 - fr) + FU[:, a0 + 1] * fr; tg = np.gradient(L, axis=1); tg /= np.linalg.norm(tg, axis=2, keepdims=True) + 1e-9; N -= tg * (N * tg).sum(2, keepdims=True); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
-for _ in range(3): N[:, 1:-1] = (N[:, :-2] + 2 * N[:, 1:-1] + N[:, 2:]); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
-S = np.cross(tg, N); COL = [(8, 230, 8, 1016), (260, 500, 8, 1020), (532, 738, 8, 1010), (800, 996, 40, 1010)]; FINA = [(1060, 1256, 14, 766), (1305, 1510, 12, 760), (1575, 1785, 14, 764), (24, 236, 1036, 2020)]; n = len(L); u = np.linspace(0, 1, ns) ** 1.18
-ancho = np.where(suel, .010, .0165) * rg.uniform(.85, 1.2, n); prof = ancho[:, None] * (1 - .25 * u[None] ** 2); gi = rg.normal(0, .16, n)[:, None, None]; SG = S * np.cos(gi) + N * np.sin(gi); PO = np.stack([L - SG * prof[..., None] / 2, L + SG * prof[..., None] / 2], 2) ; comba = N * .0012; NO = np.stack([N - S * .45, N + S * .45], 2); NO /= np.linalg.norm(NO, axis=3, keepdims=True)
-UV = np.zeros((n, ns, 2, 2))
-for i in range(n): a, b, c, d = (FINA if suel[i] or capa[i] > .86 else COL)[rg.integers(4)]; e = (a, b) if rg.random() < .5 else (b, a); UV[i, :, 0, 0], UV[i, :, 1, 0] = np.array(e) / 2048; UV[i, :, :, 1] = (c + (d - c) * u)[:, None] / 2048
-# hebras guía: pocas, repartidas; cada tarjeta copia a sus dos más cercanas
-G9 = 10; tg9 = np.linspace(0, 43, G9); a9 = np.floor(tg9).astype(int).clip(0, 42); f9 = (tg9 - a9)[None, :, None]; L9 = GU[:, a9] * (1 - f9) + GU[:, a9 + 1] * f9; ncl = 110; cz = L9[:, [1, 4, 7, 9]].reshape(n, -1); ce = [int(rg.integers(n))]
-dm = np.linalg.norm(cz - cz[ce[0]], axis=1)
-while len(ce) < ncl: ce.append(int(dm.argmax())); dm = np.minimum(dm, np.linalg.norm(cz - cz[ce[-1]], axis=1))
-dg, kg = cKDTree(cz[ce]).query(cz, 2); wg = dg[:, 1] / (dg.sum(1) + 1e-9); GI = np.zeros((n, ns, 2, 4), 'f4'); GI[..., 0] = kg[:, 0, None, None]; GI[..., 1] = kg[:, 1, None, None]; GI[..., 2] = wg[:, None, None]; GI[..., 3] = u[None, :, None]
-i0 = np.arange(n)[:, None] * ns * 2 + np.arange(ns - 1)[None] * 2; FP = np.stack([i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2], -1); orden = np.argsort(capa); FP = FP[orden].reshape(-1); TA = np.concatenate([np.repeat(SG[:, :, None], 2, 2), np.ones((n, ns, 2, 1))], -1)
+if HOMBRE: import pelo_corto; PO, NO, UV, TA, GI, FP, GU_, ncl, G9, CUERO = pelo_corto.tarjetas(PEI, MA['piel_cara'])
+else:
+    z = np.load(PEI); GU = z['guias'].astype(float); FU = z['fuera'].astype(float); capa = z['capa']; suel = z['suelto']; rg = np.random.default_rng(5); ns = 22; t0 = 43 * np.linspace(0, 1, ns) ** 1.18; a0 = np.floor(t0).astype(int).clip(0, 42); fr = (t0 - a0)[None, :, None]
+    L = GU[:, a0] * (1 - fr) + GU[:, a0 + 1] * fr; N = FU[:, a0] * (1 - fr) + FU[:, a0 + 1] * fr; tg = np.gradient(L, axis=1); tg /= np.linalg.norm(tg, axis=2, keepdims=True) + 1e-9; N -= tg * (N * tg).sum(2, keepdims=True); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
+    for _ in range(3): N[:, 1:-1] = (N[:, :-2] + 2 * N[:, 1:-1] + N[:, 2:]); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
+    S = np.cross(tg, N); COL = [(8, 230, 8, 1016), (260, 500, 8, 1020), (532, 738, 8, 1010), (800, 996, 40, 1010)]; FINA = [(1060, 1256, 14, 766), (1305, 1510, 12, 760), (1575, 1785, 14, 764), (24, 236, 1036, 2020)]; n = len(L); u = np.linspace(0, 1, ns) ** 1.18
+    ancho = np.where(suel, .010, .0165) * rg.uniform(.85, 1.2, n); prof = ancho[:, None] * (1 - .25 * u[None] ** 2); gi = rg.normal(0, .16, n)[:, None, None]; SG = S * np.cos(gi) + N * np.sin(gi); PO = np.stack([L - SG * prof[..., None] / 2, L + SG * prof[..., None] / 2], 2) ; comba = N * .0012; NO = np.stack([N - S * .45, N + S * .45], 2); NO /= np.linalg.norm(NO, axis=3, keepdims=True)
+    UV = np.zeros((n, ns, 2, 2))
+    for i in range(n): a, b, c, d = (FINA if suel[i] or capa[i] > .86 else COL)[rg.integers(4)]; e = (a, b) if rg.random() < .5 else (b, a); UV[i, :, 0, 0], UV[i, :, 1, 0] = np.array(e) / 2048; UV[i, :, :, 1] = (c + (d - c) * u)[:, None] / 2048
+    # hebras guía: pocas, repartidas; cada tarjeta copia a sus dos más cercanas
+    G9 = 10; tg9 = np.linspace(0, 43, G9); a9 = np.floor(tg9).astype(int).clip(0, 42); f9 = (tg9 - a9)[None, :, None]; L9 = GU[:, a9] * (1 - f9) + GU[:, a9 + 1] * f9; ncl = 110; cz = L9[:, [1, 4, 7, 9]].reshape(n, -1); ce = [int(rg.integers(n))]
+    dm = np.linalg.norm(cz - cz[ce[0]], axis=1)
+    while len(ce) < ncl: ce.append(int(dm.argmax())); dm = np.minimum(dm, np.linalg.norm(cz - cz[ce[-1]], axis=1))
+    dg, kg = cKDTree(cz[ce]).query(cz, 2); wg = dg[:, 1] / (dg.sum(1) + 1e-9); GI = np.zeros((n, ns, 2, 4), 'f4'); GI[..., 0] = kg[:, 0, None, None]; GI[..., 1] = kg[:, 1, None, None]; GI[..., 2] = wg[:, None, None]; GI[..., 3] = u[None, :, None]
+    i0 = np.arange(n)[:, None] * ns * 2 + np.arange(ns - 1)[None] * 2; FP = np.stack([i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2], -1); orden = np.argsort(capa); FP = FP[orden].reshape(-1); TA = np.concatenate([np.repeat(SG[:, :, None], 2, 2), np.ones((n, ns, 2, 1))], -1)
+    GU_ = L9[ce]
 
 # ---------- escribe ----------
 class Paquete:
@@ -204,7 +227,8 @@ def mete(q, n, m):
     q.pon(n + '.p', m['p'].astype('f4')); nn = m['n'] / (np.linalg.norm(m['n'], axis=1, keepdims=True) + 1e-9); q.pon(n + '.n', np.round(nn * 32767).astype('i2')); q.pon(n + '.uv', m['uv'].astype('f4')); q.pon(n + '.i', m['i'] if len(m['p']) > 65535 else m['i'].astype('u2')); q.pon(n + '.j', m['j']); q.pon(n + '.w', m['w'])
     if m['t'] is not None: q.pon(n + '.t', np.round(m['t'] * 127).astype('i1'))
     if n == 'piel_cara':  # el cuero cabelludo se pinta del tono del pelo
-        import peina; CV, _, _, CB = peina.cuero(D); q.pon(n + '.cu', np.round(255 * suave(.62, 1., CB[cKDTree(CV).query(m['p'])[1]])).astype('u1'))
+        if HOMBRE: q.pon(n + '.cu', np.round(255 * CUERO).astype('u1'))
+        else: import peina; CV, _, _, CB = peina.cuero(D); q.pon(n + '.cu', np.round(255 * suave(.62, 1., CB[cKDTree(CV).query(m['p'])[1]])).astype('u1'))
     F = FORMAS.get(n, []); L = []
     if F:
         for k, ix, dp, dn in F: e = float(np.abs(dp).max()) or 1.; L.append([k, len(ix), e]); 
@@ -217,7 +241,7 @@ def bajo_falda(m, c):
     y = m['p'][:, 1]; pierna = m['W'][:, [i for i, h in enumerate(H) if h.startswith(('thigh', 'calf', 'pelvis', 'spine_01'))]].sum(1) > .5; borde = {'vestido': .575, 'noche': .20}.get(c); return pierna & (y > borde) & (y < 1.13) if borde else np.zeros(len(y), bool)
 
 
-meta = dict(autor='RLR · Ricardo López Reyero', huesos=H, padre=PA, reposo=np.round(R0, 5).tolist(), gestos=ORDEN, musculos=[{k: c[k] for k in ('k', 'tipo', 'hueso', 'dato')} for c in CORR]); q = Paquete(); meta['mallas'] = {n: mete(q, n, m) for n, m in MA.items() if n not in R}; q.cierra(SAL + '/ella.bin', meta)
+meta = dict(autor='RLR · Ricardo López Reyero', huesos=H, padre=PA, reposo=np.round(R0, 5).tolist(), gestos=ORDEN, musculos=[{k: c[k] for k in ('k', 'tipo', 'hueso', 'dato')} for c in CORR], **(dict(alturas=ALTURAS) if HOMBRE else {})); q = Paquete(); meta['mallas'] = {n: mete(q, n, m) for n, m in MA.items() if n not in R}; q.cierra(SAL + '/ella.bin', meta)
 for c, L_ in ({} if CLON else CONJ).items():
     q = Paquete(); me = {n: mete(q, n, MA[n]) for n in L_}
     if L_:  # la piel tapada no se dibuja: así nunca atraviesa la tela
@@ -225,4 +249,4 @@ for c, L_ in ({} if CLON else CONJ).items():
         for n in L_: QV.append(MA[n]['p']); QF.append(MA[n]['i'].reshape(-1, 3).astype(int) + o); o += len(MA[n]['p'])
         for n in ('piel_cuerpo', 'piel_cara'): r = recorta(dict(POSITION=MA[n]['p'].copy(), NORMAL=MA[n]['n'].copy(), I=MA[n]['i'].astype(int).copy()), np.vstack(QV), np.vstack(QF), 3 if n == 'piel_cuerpo' else 5); k = np.setdiff1d(np.arange(0), []); tap = {tuple(t) for t in r['I'].reshape(-1, 3).tolist()}; ver = np.array([t for t in MA[n]['i'].reshape(-1, 3).tolist() if tuple(t) not in tap]); ver = ver[~bajo_falda(MA[n], c)[ver].all(1)]; q.pon('ver.' + n, ver.astype('u2').ravel())
     q.cierra(f'{SAL}/ropa_{c}.bin', dict(mallas=me))
-q = Paquete(); q.pon('p', PO.reshape(-1, 3).astype('f4')); q.pon('n', np.round(NO.reshape(-1, 3) * 32767).astype('i2')); q.pon('uv', UV.reshape(-1, 2).astype('f4')); q.pon('t', np.round(TA.reshape(-1, 4) * 127).astype('i1')); q.pon('g', GI.reshape(-1, 4)); q.pon('i', FP.astype('u4')); q.pon('guia', L9[ce].astype('f4')); q.cierra(SAL + '/pelo.bin', dict(guias=ncl, puntos=G9))
+q = Paquete(); q.pon('p', PO.reshape(-1, 3).astype('f4')); q.pon('n', np.round(NO.reshape(-1, 3) * 32767).astype('i2')); q.pon('uv', UV.reshape(-1, 2).astype('f4')); q.pon('t', np.round(TA.reshape(-1, 4) * 127).astype('i1')); q.pon('g', GI.reshape(-1, 4)); q.pon('i', FP.astype('u4')); q.pon('guia', GU_.astype('f4')); q.cierra(SAL + '/pelo.bin', dict(guias=ncl, puntos=G9))

@@ -22,7 +22,7 @@ class Actor {
     if (a === 'frente_lejos') return o.set(0, 1.5, 6).applyMatrix4(this.sitio.matrixWorld);
     if (q.includes(':')) { const [n, p] = q.split(':'), ob = this.obra.cosas[n]; ob.g.updateWorldMatrix(true, false); return o.copy(ob.puntos[p] || o.set(0, 0, 0)).applyMatrix4(ob.g.matrixWorld); }
     if (this.obra.cosas[q]) return o.setFromMatrixPosition(this.obra.cosas[q].g.matrixWorld); if (!CUERPO[q]) throw new Error('No conozco el punto ' + q);
-    const [h, x, y, z] = CUERPO[q], i = m.I[h]; return o.set(x, y, z).sub(m.R[i]).applyMatrix4(m.B[i].matrixWorld);
+    const [h, x, y, z] = CUERPO[q], i = m.I[h], k = m.cuerpo.hombre ? 1.07 : 1; return o.set(x * k, m.cuerpo.alto(y), z * k).sub(m.R[i]).applyMatrix4(m.B[i].matrixWorld);
   }
   /** Giro del marco: el del lugar, o el del cuerpo (sólo hacia dónde mira). */
   marco(n) { if (n === 'cabeza') return new K().setFromRotationMatrix(M4.extractRotation(this.m.B[this.m.I.head].matrixWorld)); if (n === 'tronco') return new K().setFromRotationMatrix(M4.extractRotation(this.m.B[this.m.I.spine_05].matrixWorld)); if (n === 'cuerpo') { const z = new V(0, 0, 1).applyMatrix4(M4.extractRotation(this.m.B[this.m.I.spine_05].matrixWorld)); return new K().setFromAxisAngle(Y, Math.atan2(z.x, z.z)); } return this.sitio.getWorldQuaternion(new K()); }

@@ -26,7 +26,7 @@ class Pista {
     this.t += dt * this.v; const m = this.m, D = this.c.dura;
     if (this.c.bucle) while (this.t >= D) { this.t -= D; v1.set(this.c.paso[0], 0, this.c.paso[2]).applyAxisAngle(Y, this.rumbo); this.lugar.add(v1); }
     else if (this.t >= D) { this.t = D; this.fin = true; }
-    m.bib.lee(this.n, this.t, this.Q, this.C); this.mundo = v1.set(this.C.x, 0, this.C.z).applyAxisAngle(Y, this.rumbo).add(this.lugar).clone(); this.mundo.y = this.C.y;
+    m.bib.lee(this.n, this.t, this.Q, this.C); this.C.multiplyScalar(m.cuerpo.paso); this.mundo = v1.set(this.C.x, 0, this.C.z).applyAxisAngle(Y, this.rumbo).add(this.lugar).clone(); this.mundo.y = this.C.y;
   }
 }
 const Y = new V(0, 1, 0);
@@ -49,7 +49,7 @@ export class Motor {
   /** Cambia de movimiento con una mezcla; sigue desde donde está parada. */
   base(n, o = {}) {
     if (!this.bib.clips[n]) throw new Error('No existe el movimiento ' + n); const p = new Pista(this, n, o), a = this.pistas.at(-1); p.funde = o.funde ?? .35; p.rumbo = o.rumbo ?? (a ? this.rumboDe(a) : 0); p.lugar = new V();
-    this.bib.lee(n, p.t, p.Q, p.C); const c = v2.set(p.C.x, 0, p.C.z).applyAxisAngle(Y, p.rumbo); if (o.lugar) p.lugar.copy(o.lugar); else if (a) p.lugar.set(a.mundo.x, 0, a.mundo.z).sub(c); p.mundo = new V(); p.w = a ? 0 : 1; this.pistas.push(p); return p;
+    this.bib.lee(n, p.t, p.Q, p.C); p.C.multiplyScalar(this.cuerpo.paso); const c = v2.set(p.C.x, 0, p.C.z).applyAxisAngle(Y, p.rumbo); if (o.lugar) p.lugar.copy(o.lugar); else if (a) p.lugar.set(a.mundo.x, 0, a.mundo.z).sub(c); p.mundo = new V(); p.w = a ? 0 : 1; this.pistas.push(p); return p;
   }
   rumboDe(p) { const q = p.Q[0]; v3.set(0, 0, 1).applyQuaternion(q); const y = Math.abs(v3.y) > .75 ? 0 : Math.atan2(v3.x, v3.z); return p.rumbo + y; }
 

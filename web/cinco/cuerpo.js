@@ -15,6 +15,8 @@ const V = THREE.Vector3, K = THREE.Quaternion, sube = (a, b, x) => { const t = M
 export class Cuerpo {
   constructor(meta, partes) {
     Object.assign(this, { meta, grupo: new THREE.Group(), mallas: {}, ropa: {}, I: Object.fromEntries(meta.huesos.map((h, i) => [h, i])) });
+    /** Las medidas de recetas y vistas están en el molde de mujer; `alto` las lleva a este cuerpo (el de hombre trae su tabla). */
+    const [A, B] = meta.alturas || []; this.hombre = !!A; this.alto = y => { if (!A) return y; let i = 0; while (i < A.length - 2 && A[i + 1] < y) i++; return B[i] + (y - A[i]) / (A[i + 1] - A[i]) * (B[i + 1] - B[i]); }; this.paso = A ? meta.reposo[1][1] / 1.019 : 1;
     this.grupo.name = 'persona'; this.reposo = meta.reposo.map(p => new V(...p));
     this.huesos = meta.huesos.map((n, i) => { const b = new THREE.Bone(); b.name = n; b.position.copy(this.reposo[i]); if (meta.padre[i] >= 0) b.position.sub(this.reposo[meta.padre[i]]); return b; });
     meta.padre.forEach((p, i) => p >= 0 ? this.huesos[p].add(this.huesos[i]) : this.grupo.add(this.huesos[i]));
