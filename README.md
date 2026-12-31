@@ -238,6 +238,8 @@ Tiene su propio molde (otra cara, otro cuerpo, otra ropa, pelo corto), pero los 
 | Su ropa | en `cinco.py`: playera, pantalón, camiseta de tirantes, short y tenis; siempre va vestido |
 
 Las medidas de la fábrica están escritas sobre el molde de mujer. `de_ella` y `a_el` (`comun.py`) y `cuerpo.alto()` (`web/cinco/cuerpo.js`) las traducen a las suyas: no hay una segunda copia de nada.
+El torso se corrige en `torso_de_hombre()` (`cinco.py`): costillas y cintura anchas, abdomen plano, pecho sin pliegue abajo. La playera y la camiseta **cuelgan** del pecho (`cuelga()`), no van pegadas. Se revisa de frente, a 45° y de lado, y con el brazo arriba.
+
 Pendiente: en «Saludar con beso en la mejilla» se queda a 6 cm.
 
 ### Clonar y mejorar: hacer la siguiente mujer
