@@ -25,7 +25,7 @@ def paquete(f, ids, SAL):
 
 
 def junta(SAL):
-    fichas = sorted((json.loads(x.read_text()) for g in ('v5*.json', 'h[0-9]*.json') for x in SAL.glob(g)), key=lambda x: (x['sexo'], int(x['id'][2:] if x['sexo'] == 'f' else x['id'][1:]))); van = {}; P = {}
+    fichas = sorted((json.loads(x.read_text()) for g in ('v[56]*.json', 'h[0-9]*.json') for x in SAL.glob(g)), key=lambda x: (x['sexo'], x['id'][:2] != 'v6', int(x['id'][2:] if x['sexo'] == 'f' else x['id'][1:]))); van = {}; P = {}
     for x in fichas: q = x['rol'] + ' ' + x['sexo']; x['lejos'] = van.get(q, 0) // POR_ROL; van[q] = van.get(q, 0) + 1; P.setdefault(x['lejos'], []).append(x['id'])
     for k, ids in P.items(): f = SAL / f'lejos.{k}.glb'; paquete(f, ids, SAL); print(f.name, len(ids), 'figuras', f.stat().st_size // 1024, 'KB')
     (SAL / 'gente.json').write_text(json.dumps(dict(autor='RLR · Ricardo López Reyero', formato=2, paquetes=len(P), personas=fichas), ensure_ascii=False, separators=(',', ':'))); print('gente.json', van)

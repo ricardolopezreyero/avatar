@@ -18,6 +18,7 @@ _RLR = "Ricardo López Reyero"
 if sys.argv[1] == 'junta': sys.path.insert(0, sys.argv[3] + '/herramientas/estudio'); import isla_junta; isla_junta.junta(Path(sys.argv[2])); sys.exit()
 COMUN = sys.argv[1][:5] == 'comun'; HOMBRE = sys.argv[1][0] == 'H' or sys.argv[1] == 'comun_h'; VER, DATOS, ISLA, SAL = ('H1' if HOMBRE else '5.1') if COMUN else sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
 if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = NUM > 50       # los hombres: h1 a h50 de visita; de h51 en adelante trabajan aquí y llevan uniforme
+elif VER[0] == 'M': NUM = int(VER[1:]); ID = f'v6{NUM}'; EQUIPO = False      # las hechas desde un retrato (M1, M2…): v61, v62…; son para escoger
 else: ID = 'v' + VER.replace('.', ''); NUM = int(VER.split('.')[1]); EQUIPO = NUM > 50
 _H = '_h' if HOMBRE else ''; SAL.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ISLA / 'herramientas/estudio')); import glb; import multitud as mul
@@ -320,7 +321,7 @@ def ropa_de(n):
     return par
 
 
-CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_de(NUM); VIVO = '#a8834a'
+CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_de(100 + NUM if VER[0] == 'M' else NUM); VIVO = '#a8834a'
 MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), cara_lig=('cabeza', 'cara_lig', 'cara_n_lig', 'cara_o_lig', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df'), vivo=('vivo', 'blanca', None, None, VIVO), bordado=('bordado', 'bordado', None, None, VIVO), placa=('placa', 'blanca', None, None, None))
 TODA = hace('plena', not COMUN, 'uniforme' if EQUIPO else 'cuerpo')                        # completa: da las medidas y la figura de lejos
 piso = min(a['p'][:, 1].min() for m, a, _ in TODA); baja = np.array([0, piso, 0])
