@@ -7,7 +7,7 @@ const _RLR = 'Ricardo López Reyero', $ = s => document.querySelector(s), Q = ne
 const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 
 // lente de 85 mm (12 / tan(fov/2) ≈ 85 → 16°); de cerca se cierra el lente, no se acerca la cámara: así la cara no se deforma
-const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .82, 0], yaw: 20, pitch: 1, dist: 6, fov: 21 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
+const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .74, 0], yaw: 20, pitch: 1, dist: 6, fov: 23.5 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
 const L = (on, yaw, pitch, power, size, warm) => ({ on, yaw, pitch, power, size, warm });
 const LUCES = { estudio: { envIntensity: .25, key: L(true, 48, 36, 2.4, 14, 0), rim: L(true, 205, 25, 1.6, 8, -.1) }, pareja: { envIntensity: 1, key: L(false, 48, 36, 2.4, 14, 0), rim: L(false, 205, 25, 1.6, 8, -.1) }, dura: { envIntensity: .12, key: L(true, -75, 20, 2.6, 5, .3), rim: L(true, 140, 20, 1.6, 6, -.4) } };
 const ROPA = { playera: ['tee', '#1d1f24', 'jeans'], camisa: ['shirt', '#e9e6df', 'chinos'], sudadera: ['hoodie', '#5b6168', 'jeans'], camiseta: ['singlet', '#f1efe9', 'shorts'], sincamisa: ['none', '#f1efe9', 'shorts', 'none', '#23262b'] }; // sin camisa: siempre con short; el cuerpo trae además un bóxer liso
@@ -38,8 +38,8 @@ lienzo.addEventListener('keydown', e => { const k = { ArrowLeft: [-8, 0], ArrowR
 const luz = n => { const v = LUCES[n]; E.params.envIntensity = v.envIntensity; Object.assign(E.params.key, v.key); Object.assign(E.params.rim, v.rim); };
 const capas = { ...E.params.layers }, gris = si => Object.assign(E.params.layers, capas, si ? { skin: 9, eyes: 9, hair: 0 } : {});
 const viste = n => { const [top, topColor, bottom, shoes = 'sneakers', bottomColor = bottom === 'jeans' ? '#1b2233' : '#23262b'] = ROPA[n]; Object.assign(E.params.clothes, { top, topColor, bottom, shoes, bottomColor }); };
-// Pies: se quita los tenis; Sin camisa: short puesto, siempre
-const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === 'sincamisa') TEMAS.Ropa.hoy = 'sincamisa'; viste(TEMAS.Ropa.hoy); if (n === 'pies') E.params.clothes.shoes = 'none'; if (/manos|pies/.test(n)) E.skin.cerca().catch(() => {}); };
+// Pies: se quita los tenis; Espalda y Sin camisa: con short, siempre
+const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === 'sincamisa') TEMAS.Ropa.hoy = 'sincamisa'; viste(n === 'espalda' ? 'sincamisa' : TEMAS.Ropa.hoy); if (n === 'pies') E.params.clothes.shoes = 'none'; if (/manos|pies/.test(n)) E.skin.cerca().catch(() => {}); };
 const TEMAS = {
   Vista: { hoy: 'cara', op: { cara: 'Cara', ojos: 'Ojos', perfil: 'Perfil', medio: 'Medio', cuerpo: 'Cuerpo', espalda: 'Espalda', manos: 'Manos', pies: 'Pies', sincamisa: 'Sin camisa' }, pon: n => mira(n) },
   Luz: { hoy: 'estudio', op: { estudio: 'Estudio', pareja: 'Pareja', dura: 'De lado' }, pon: luz },
