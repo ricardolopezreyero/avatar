@@ -33,7 +33,7 @@ def viste(x):
 
 def junta(SAL):
     """En los primeros paquetes, el equipo con algunas visitas (5 y 5 de cada rol); en los demás, sólo visitas: 10 mujeres y 10 hombres. Las visitas van revueltas, para que en cada paquete haya de todas las series."""
-    fichas = [json.loads(x.read_text()) for g in ('v[56]*.json', 'h[0-9]*.json') for x in SAL.glob(g)]; se = SAL / 'senas.json'; se = json.loads(se.read_text()) if se.exists() else {}      # señas de las que se hicieron antes de que hubiera filtros
+    fichas = [json.loads(x.read_text()) for g in ('v[567]*.json', 'h[0-9]*.json') for x in SAL.glob(g)]; se = SAL / 'senas.json'; se = json.loads(se.read_text()) if se.exists() else {}      # señas de las que se hicieron antes de que hubiera filtros
     for x in fichas: x.update({k: v for k, v in se.get(x['id'], {}).items() if k not in x})
     for x in fichas: viste(x)
     az = lambda x: hashlib.md5(x['id'].encode()).hexdigest(); P = {}; cola = {(r, s): sorted((x for x in fichas if x['rol'] == r and x['sexo'] == s), key=az) for r in ('staff', 'huesped') for s in 'fm'}; k = 0

@@ -6,11 +6,10 @@
  "rol": "huesped",
  "peinado": {
   "espejo": true,
-  "onda": 0.6,
-  "rizo": 0.15,
-  "largo_mas": 0.02,
-  "volumen": 1.0,
-  "semilla": 501
+  "semilla": 501,
+  "onda": 1.5,
+  "rizo": 0.13,
+  "volumen": 1.35
  },
  "pelo": {
   "oscuro": 0.6,
@@ -18,35 +17,31 @@
   "nombre": "castaño"
  },
  "web": {
-  "iris": [
-   88,
-   87,
-   52
-  ],
-  "iris_centro": [
-   122,
-   84,
-   42
-  ],
   "ojo": {
    "tinte": [
-    1,
-    1,
-    1
+    0.62,
+    0.64,
+    0.7
    ]
   },
   "pelo": {
    "raiz": [
-    0.0105,
-    0.0058,
-    0.0036
+    0.007,
+    0.004,
+    0.0027
    ],
    "punta": [
-    0.19,
-    0.105,
-    0.052
+    0.095,
+    0.051,
+    0.027
    ],
-   "vari": 0.85
-  }
+   "vari": 0.95
+  },
+  "ojo_dibujo": "avellana"
+ },
+ "senas": {
+  "cabello": "castaño",
+  "largo": "largo",
+  "ojos": "verde"
  }
 }
