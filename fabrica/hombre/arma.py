@@ -45,11 +45,13 @@ G = os.path.join(M, 'assets/people', ID); os.makedirs(G); yo = json.load(open(os
 b = np.fromfile(os.path.join(YO, 'base.f32'), np.float32); k = float(np.abs(b).max() / 32767); q = np.round(b / k).astype(np.int16).tobytes(); q += b'\0' * (-len(q) % 4)
 open(G + '/mesh.bin', 'wb').write(q + np.concatenate([yo['joints'], *yo['eyes']]).astype(np.float32).tobytes())
 L = []
-for i, n in ((ID, 2048), (ID + '_movil', 1024)):
+for i, n in ((ID, el.get('piel', 2048)), (ID + '_movil', 1024)):   # la V7 trae la piel a 4096
     t = {}
     for de, a in (('limpia2', 'color'), ('relieve', 'relieve')):
         t[a] = f'{ID}/{a}_{n}.jpg'; im = Image.open(os.path.join(YO, de + '.jpg')).convert('RGB'); im.resize((n, n), Image.LANCZOS).save(os.path.join(M, 'assets/people', t[a]), quality=93, subsampling=0)
     L.append(dict(id=i, name=NOMBRE, age=el.get('edad', 35), retrato=True, far=yo['far'], pitch=yo['pitch'], scale=k, mesh=ID + '/mesh.bin', albedo=t['color'], relief=t['relieve'], params={**yo['params'], **el['params']}))
 json.dump(L, open(os.path.join(M, 'assets/people/index.json'), 'w'), separators=(',', ':'))
 if CU: parches(M, CU)   # el cuerpo propio de H1
+if el.get('version') == 7:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mujer', 'siete')); from parches7 import parches7; parches7(M)
 print(len(vistos), 'archivos de código', '·', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, F in os.walk(M) for f in F) / 1e6, 1), 'MB')
