@@ -55,7 +55,16 @@ for (const [n, q] of [['Vista', 'vista'], ['Luz', 'luz'], ['Cara', 'cara'], ['Ro
 pinta();
 
 // ---- el ciclo: la nitidez sube o baja sola según lo que aguante el aparato, y se guarda aparte para cerca y lejos
-const nitidez = new Quality(E, 0); nitidez.set('auto'); let mide = true, antes = 0, n = 0, dicho = 0, corre = true;
+// Medido en una MacBook Air M5 a 1440×810 con pantalla retina: la cara pesa tres veces más que el cuerpo entero.
+const nitidez = new Quality(E, 0), TOPE = { face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { face: 1, chest: 1, body: 2 } : { ...TOPE }, LENTO = { face: 30, chest: 21, body: 21 }, bajo = {}; let prueba = null; nitidez.set('auto');
+nitidez.at = (v, mueve) => { nitidez.moving = mueve; if (v !== nitidez.view) { nitidez.view = v; prueba = null; nitidez.apply(Math.min(NIVEL[v], nitidez.top)); } };
+nitidez.choose = (ahora, f) => { // f: milisegundos por cuadro
+  const v = nitidez.view, l = nitidez.level, pasa = n => { NIVEL[v] = n; nitidez.apply(n); }; nitidez.d.length = 0;
+  if (prueba && f > prueba.f * .92 && l) { const vuelve = prueba.l; prueba = null; bajo[v] = ahora; LENTO[v] = Math.max(LENTO[v], f * 1.2); return pasa(vuelve); } // bajar no ayudó: el freno es otro (ahorro de batería), se regresa
+  if (f > LENTO[v] && l) { prueba = { f, l }; bajo[v] = ahora; return pasa(l - 1); }
+  prueba = null; if (f < 18.5 && l < Math.min(TOPE[v] - (MOVIL ? 2 : 0), nitidez.top) && ahora - (bajo[v] ?? -1e9) > 30000) { bajo[v] = ahora - 25000; pasa(l + 1); }
+}; 
+let mide = true, antes = 0, n = 0, dicho = 0, corre = true;
 new ResizeObserver(() => { mide = true; }).observe(lienzo);
 const talla = () => { mide = false; const w = lienzo.clientWidth, h = lienzo.clientHeight, d = nitidez.fit(w, h), a = Math.max(16, Math.round(w * d)), b = Math.max(16, Math.round(h * d)); angosto = Math.max(1, .8 / (w / h)); if (lienzo.width !== a) lienzo.width = a; if (lienzo.height !== b) lienzo.height = b; };
 const lista = E.hair?.ready?.(), tope = new Promise(r => setTimeout(r, 15000)); let peinado = false; Promise.race([lista, tope]).then(() => { peinado = true; }); document.addEventListener('visibilitychange', () => { antes = 0; nitidez.gap(); });

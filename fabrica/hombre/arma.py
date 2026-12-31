@@ -1,7 +1,7 @@
 """RLR · Arma la página del hombre (web/hombre) con las piezas de photohuman que de verdad usa — Ricardo López Reyero
 Copia del motor (github.com/super3/photohuman, MIT) sólo lo que se importa al abrir, la ropa de hombre y la luz de estudio, y pone a nuestra persona.
     python3 fabrica/hombre/arma.py CARPETA_PHOTOHUMAN CARPETA_PERSONA elegido.json
-CARPETA_PERSONA trae lo que saca persona.cjs: base.f32, yo.json, limpia.jpg (color) y relieve.jpg; elegido.json trae sus ajustes."""
+CARPETA_PERSONA trae lo que saca persona.cjs: base.f32, yo.json, limpia2.jpg (color sin lunares grandes ni manchas de luz) y relieve.jpg; elegido.json trae sus ajustes."""
 import json, os, re, shutil, sys
 import numpy as np
 from PIL import Image
@@ -41,7 +41,7 @@ open(G + '/mesh.bin', 'wb').write(q + np.concatenate([yo['joints'], *yo['eyes']]
 L = []
 for i, n in (('h1', 2048), ('h1_movil', 1024)):
     t = {}
-    for de, a in (('limpia', 'color'), ('relieve', 'relieve')):
+    for de, a in (('limpia2', 'color'), ('relieve', 'relieve')):
         t[a] = f'h1/{a}_{n}.jpg'; im = Image.open(os.path.join(YO, de + '.jpg')).convert('RGB'); im.resize((n, n), Image.LANCZOS).save(os.path.join(M, 'assets/people', t[a]), quality=93, subsampling=0)
     L.append(dict(id=i, name='H1', age=35, retrato=True, far=yo['far'], pitch=yo['pitch'], scale=k, mesh='h1/mesh.bin', albedo=t['color'], relief=t['relieve'], params={**yo['params'], **el['params']}))
 json.dump(L, open(os.path.join(M, 'assets/people/index.json'), 'w'), separators=(',', ':'))
