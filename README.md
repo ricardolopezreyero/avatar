@@ -244,6 +244,20 @@ Sin `forma.npz`, el torso se corrige en `torso_de_hombre()` (`cinco.py`): costil
 
 Pendiente: en «Saludar con beso en la mejilla» se queda a 6 cm.
 
+### M1, la mujer hecha desde un retrato
+
+Nace como H1: un retrato inventado (ninguna persona real) → cara en 3D → piel limpia. Tiene página de cerca en `/mujer/` y también camina, gesticula y entra a la isla (`v61`, la primera de la lista para escoger).
+
+| Paso | Con qué |
+| --- | --- |
+| Quién es: cara, cuerpo, ropa y pelo de la página de cerca | `fabrica/mujer/elegido.json` · su cara y su piel, en `fabrica/mujer/persona/` |
+| Limpiar la piel del retrato | `fabrica/mujer/limpia.py` |
+| Armar `/mujer/` y revisarla | `python3 fabrica/hombre/arma.py PHOTOHUMAN fabrica/mujer/persona fabrica/mujer/elegido.json` · `fabrica/mujer/revisa.cjs` |
+| Pasar su cara al molde que se mueve (con sus 52 gestos) | `python3 fabrica/mujer/mueve.py BASE fabrica/mujer/persona fabrica/mujer/elegido.json BARBA.png SALIDA` |
+| Peinado, ojos y pelo de la que se mueve; armarla | `fabrica/mujer/ficha.json` · `python3 fabrica/web/clona.py fabrica/mujer/ficha.json SALIDA MOLDE DATOS/m1` |
+| Pasarla a la isla | `python3 fabrica/web/isla.py M1 DATOS ISLA web/isla/2/` (busca `DATOS/v61`: una liga a `DATOS/m1`) y luego `isla.py junta` |
+| Revisarla: fotos y las 50 acciones | `fabrica/web/mira.cjs` · `fabrica/web/acciones_todas.cjs` |
+
 ### La serie de hombres: H2 a H100
 
 Con H1 son cien: de H1 a H50 para escoger y de H51 a H100 los que trabajan en la isla. Todos comparten su cuerpo, sus gestos y su ropa; de cada quien son la cara, la piel, los ojos, la barba y el peinado. Los retratos de los que salen son inventados: ninguno es nadie.
