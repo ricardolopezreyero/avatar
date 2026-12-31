@@ -45,7 +45,7 @@ const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === '
 const TEMAS = {
   Vista: { hoy: 'cara', op: { cara: 'Cara', ojos: 'Ojos', perfil: 'Perfil', medio: 'Medio', cuerpo: 'Cuerpo', espalda: 'Espalda', manos: 'Manos', ...YO.vistas }, pon: n => mira(n) },
   Luz: { hoy: 'estudio', op: { estudio: 'Estudio', pareja: 'Pareja', dura: 'De lado' }, pon: luz },
-  Cara: { hoy: 'Neutral', op: { Neutral: YO.tranquilo, Smile: 'Sonríe', Laugh: 'Se ríe', Surprise: 'Sorpresa', Doubt: 'Duda', Sad: 'Triste', Angry: 'Enojo' }, pon: n => { E.params.acting.feeling = n; E.params.acting.strength = n === 'Smile' ? .7 : .85; } },
+  Cara: { hoy: 'Neutral', op: { Neutral: YO.tranquilo, Smile: 'Sonríe', Laugh: 'Se ríe', Surprise: 'Sorpresa', Doubt: 'Duda', Sad: 'Triste', Angry: 'Enojo' }, pon: n => { const suave = n === 'Neutral' && YO.animo; /* tranquila, con una sonrisa apenas */ E.params.acting.feeling = suave ? 'Smile' : n; E.params.acting.strength = suave || (n === 'Smile' ? .7 : .85); } },
   Ropa: { hoy: Object.keys(ROPA)[0], op: nombres(YO.ropa), pon: viste },
   ...YO.pelo && { Pelo: { hoy: Object.keys(YO.pelo)[0], op: nombres(YO.pelo), pon: n => { Object.assign(E.params.hair, YO.pelo[n][1]); } } },
   Forma: { hoy: 'piel', op: { piel: 'Con piel', gris: 'Sólo la forma, en gris' }, pon: n => gris(n === 'gris') },

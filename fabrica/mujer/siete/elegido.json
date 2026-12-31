@@ -22,18 +22,18 @@
   "hair": {
    "style": "longwavy",
    "length": 1.0,
-   "volume": 0.36,
+   "volume": 0.6,
    "frizz": 0.1,
-   "part": 0.5,
-   "hairline": 0.12,
-   "temples": 0.3,
+   "part": -0.6,
+   "hairline": 0.3,
+   "temples": 0,
    "density": 1.4,
-   "melanin": 0.62,
+   "melanin": 0.56,
    "redness": 0.36,
    "shine": 0.6,
    "roughness": 0.36,
    "ears": 0,
-   "variation": 0.8
+   "variation": 0.35
   },
   "beard": {
    "style": "none"
@@ -55,17 +55,17 @@
    "lower": 0.6
   },
   "eyes": {
-   "color": "#6f7a4e",
+   "color": "#62613f",
    "wetness": 0.8,
    "redness": 0.03,
    "catchlight": 0.75
   },
   "skin": {
    "shine": 0.62,
-   "pores": 0.9,
+   "pores": 0.75,
    "relief": 0.75,
    "warmth": -0.15,
-   "lipTint": 0.3,
+   "lipTint": 0.22,
    "lipColor": "#c25a58",
    "lipGloss": 0.35,
    "blush": 0.22,
@@ -73,21 +73,25 @@
    "scalp": 0.12
   },
   "face": {
-   "eyeSize": 0.45,
+   "eyeSize": 0.58,
    "eyeTilt": 0.15,
    "noseLength": -0.35,
    "noseTip": -0.45,
    "noseTurn": 0.2,
    "noseWidth": -0.25,
-   "upperLip": 0.35,
-   "lowerLip": 0.3,
-   "jawWidth": -0.3,
+   "upperLip": 0.1,
+   "lowerLip": 0.12,
+   "jawWidth": -0.42,
    "chinWidth": -0.15,
    "cheekbones": 0.25,
    "masculine": -0.3,
    "browRidge": -0.35,
    "earSize": -0.45,
-   "earAngle": -0.6
+   "earAngle": -0.6,
+   "mouthWidth": 0.08,
+   "chinForward": 0.15,
+   "cheeks": -0.08,
+   "faceWidth": -0.08
   },
   "body": {
    "height": 0.2,
