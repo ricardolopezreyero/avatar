@@ -7,7 +7,7 @@ const _RLR = 'Ricardo López Reyero', $ = s => document.querySelector(s), Q = ne
 const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 
 // lente de 85 mm (12 / tan(fov/2) ≈ 85 → 16°); de cerca se cierra el lente, no se acerca la cámara: así la cara no se deforma
-const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.688, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 5 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .82, 0], yaw: 20, pitch: 1, dist: 6, fov: 21 } };
+const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .82, 0], yaw: 20, pitch: 1, dist: 6, fov: 21 } };
 const L = (on, yaw, pitch, power, size, warm) => ({ on, yaw, pitch, power, size, warm });
 const LUCES = { estudio: { envIntensity: .25, key: L(true, 48, 36, 2.4, 14, 0), rim: L(true, 205, 25, 1.6, 8, -.1) }, pareja: { envIntensity: 1, key: L(false, 48, 36, 2.4, 14, 0), rim: L(false, 205, 25, 1.6, 8, -.1) }, dura: { envIntensity: .12, key: L(true, -75, 20, 2.6, 5, .3), rim: L(true, 140, 20, 1.6, 6, -.4) } };
 const ROPA = { playera: ['tee', '#1d1f24', 'jeans'], camisa: ['shirt', '#e9e6df', 'chinos'], sudadera: ['hoodie', '#5b6168', 'jeans'], camiseta: ['singlet', '#f1efe9', 'shorts'] };
@@ -56,14 +56,14 @@ pinta();
 
 // ---- el ciclo: la nitidez sube o baja sola según lo que aguante el aparato, y se guarda aparte para cerca y lejos
 // Medido en una MacBook Air M5 a 1440×810 con pantalla retina: la cara pesa tres veces más que el cuerpo entero.
-const nitidez = new Quality(E, 0), TOPE = { ojos: 3, face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { ojos: 0, face: 1, chest: 1, body: 2 } : { ...TOPE, ojos: 2, face: 3 }, LENTO = { ojos: 31, face: 28, chest: 21, body: 21 }, bajo = {}; let abierto = Infinity, prueba = null; nitidez.set('auto');
+const nitidez = new Quality(E, 0), TOPE = { ojos: 3, face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { ojos: 0, face: 1, chest: 1, body: 2 } : { ...TOPE, ojos: 2, face: 3 }, LENTO = { ojos: 32, face: 30, chest: 21, body: 21 }, bajo = {}; let abierto = Infinity, prueba = null, malas = 0; nitidez.set('auto');
 const aplica = nitidez.apply.bind(nitidez); nitidez.apply = n => { aplica(n); if (nitidez.view === 'ojos' || nitidez.view === 'face') E.params.hairSamples = 2; }; // de cerca, cuatro muestras de pelo cuestan un tercio del cuadro y no se notan
 nitidez.at = (v, mueve) => { nitidez.moving = mueve; if (v !== nitidez.view) { nitidez.view = v; prueba = null; nitidez.apply(Math.min(NIVEL[v], nitidez.top)); } };
 nitidez.choose = (ahora, f) => { // f: milisegundos por cuadro
   const v = nitidez.view, l = nitidez.level, pasa = n => { NIVEL[v] = n; nitidez.apply(n); }; nitidez.d.length = 0;
   if (prueba && f > prueba.f * .92 && l) { const vuelve = prueba.l; prueba = null; bajo[v] = ahora; LENTO[v] = Math.max(LENTO[v], f * 1.2); return pasa(vuelve); } // bajar no ayudó: el freno es otro (ahorro de batería), se regresa
-  if (f > LENTO[v] && l && ahora - abierto > 4000) { prueba = { f, l }; bajo[v] = ahora; return pasa(l - 1); }
-  prueba = null; if (f < 18.5 && l < Math.min(TOPE[v] - (MOVIL ? 2 : 0), nitidez.top) && ahora - (bajo[v] ?? -1e9) > 9000) { bajo[v] = ahora - 4000; pasa(l + 1); }
+  malas = f > LENTO[v] ? malas + 1 : 0; if (malas > 1 && l && ahora - abierto > 5000) { malas = 0; prueba = { f, l }; bajo[v] = ahora; return pasa(l - 1); }
+  prueba = null; if (f < (v === 'ojos' ? 21 : 18.5) && l < Math.min(TOPE[v] - (MOVIL ? 2 : 0), nitidez.top) && ahora - (bajo[v] ?? -1e9) > 9000) { bajo[v] = ahora - 4000; pasa(l + 1); }
 }; 
 let mide = true, antes = 0, n = 0, dicho = 0, corre = true;
 new ResizeObserver(() => { mide = true; }).observe(lienzo);
