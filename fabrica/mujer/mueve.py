@@ -27,8 +27,8 @@ for p, c, v, w in zip(P, C, crudo, nueva):
         acc = j['accessors'][p['attributes'][q]]; e = j['bufferViews'][acc['bufferView']]; np.ndarray((acc['count'], 3), '<f4', b, o + e.get('byteOffset', 0) + acc.get('byteOffset', 0), (e.get('byteStride') or 12, 4))[:] = x
         if 'min' in acc: acc['min'], acc['max'] = x.min(0).tolist(), x.max(0).tolist()
 s = json.dumps(j, separators=(',', ':')).encode(); s = s + b' ' * (m - len(s)) if len(s) <= m else bytes(b[20:20 + m]); b[20:20 + m] = s; open(SAL + '/cara.glb', 'wb').write(b)
-# los 52 gestos: cada punto se mueve lo mismo que antes, desde su lugar nuevo
-L = sorted(glob.glob(BA + '/gestos/*.bin')); base = np.fromfile([x for x in L if x.endswith('Default.bin')][0], '<f4').reshape(-1, 3); d, k = cKDTree(np.vstack(crudo)).query(base[:, [0, 2, 1]] / 100.); print('gestos: punto más lejano (mm)', d.max() * 1e3)
-mueve = ((np.vstack(nueva) - np.vstack(crudo))[k] * 100.)[:, [0, 2, 1]]
-for x in L: (np.fromfile(x, '<f4').reshape(-1, 3) + mueve).astype('<f4').tofile(SAL + '/gestos/' + os.path.basename(x))
+# los 52 gestos: cada punto de la cara se mueve lo mismo que antes, desde su lugar nuevo
+L = sorted(glob.glob(BA + '/gestos/*.bin')); en = lambda x: np.fromfile(x, '<f4').reshape(-1, 3); base = en([x for x in L if x.endswith('Default.bin')][0]); d, k = cKDTree(base[:, [0, 2, 1]] / 100.).query(np.vstack(crudo)); print('gestos: punto más lejano (mm)', d.max() * 1e3)
+N0 = (np.vstack(nueva) * 100.)[:, [0, 2, 1]]
+for x in L: (N0 + (en(x) - base)[k]).astype('<f4').tofile(SAL + '/gestos/' + os.path.basename(x))
 print('lista', len(L), 'gestos; la cara se movió hasta', round(np.linalg.norm(nueva[0] - crudo[0], axis=1).max() * 1e3, 1), 'mm')
