@@ -43,7 +43,7 @@ def torso_de_hombre(V, W):
     t = 1 - np.clip(W[:, [any(q in h for q in ('upperarm', 'lowerarm', 'hand')) for h in H]].sum(1) * 2.5, 0, 1); x, y, z = V.T.copy(); a = abs(x); g = lambda q, c, r: np.exp(-((q - c) / r) ** 2); al_frente = suave(.0, .07, z)
     V[:, 0] = x * (1 + t * (.13 * np.where(y > 1.205, g(y, 1.205, .10), g(y, 1.205, .075)) - .045 * g(y, 1.00, .07) - .07 * g(y, 1.325, .045)))
     barriga = np.where(y > 1.26, g(y, 1.26, .062), np.where(y < 1.10, g(y, 1.10, .055), 1)) * suave(.155, .06, a); pecho = g(y, 1.425, .058) * np.where(a > .085, g(a, .085, .055), 1)
-    V[:, 2] = z + t * al_frente * (.013 * pecho - .026 * barriga - .010 * g(y, 1.115, .045) * suave(.12, .04, a) + .012 * g(a, .135, .035) * g(y, 1.29, .06)) + t * suave(.0, -.05, z) * -.008 * g(y, 1.20, .08)
+    V[:, 2] = z + t * al_frente * (.003 * pecho - .008 * g(y, 1.375, .045) * suave(.17, .12, a) - .026 * barriga - .010 * g(y, 1.115, .045) * suave(.12, .04, a) + .012 * g(a, .135, .035) * g(y, 1.29, .06)) + t * suave(.0, -.05, z) * -.008 * g(y, 1.20, .08)
     _, k = np.unique(crudo_b.round(5), axis=0, return_inverse=True); k = k.ravel(); A = vecinos(k[B[0]['I'].reshape(-1, 3)], k.max() + 1); Q = np.zeros((k.max() + 1, 3)); Q[k] = V; K = np.zeros((len(Q), 1)); K[k, 0] = suave(1.26, 1.31, y) * suave(1.43, 1.38, y) * suave(.19, .15, a) * suave(.02, .05, z)
     for _ in range(45): Q += K * .5 * (A @ Q - Q)      # sin pliegue abajo del pecho
     V[:] = Q[k]
