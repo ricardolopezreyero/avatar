@@ -38,8 +38,10 @@ lienzo.addEventListener('keydown', e => { const k = { ArrowLeft: [-8, 0], ArrowR
 const luz = n => { const v = LUCES[n]; E.params.envIntensity = v.envIntensity; Object.assign(E.params.key, v.key); Object.assign(E.params.rim, v.rim); };
 const capas = { ...E.params.layers }, gris = si => Object.assign(E.params.layers, capas, si ? { skin: 9, eyes: 9, hair: 0 } : {});
 const viste = n => { const [top, topColor, bottom, shoes = 'sneakers', bottomColor = bottom === 'jeans' ? '#1b2233' : '#23262b'] = ROPA[n]; Object.assign(E.params.clothes, { top, topColor, bottom, shoes, bottomColor }); };
+// la piel fina del cuerpo (6 MB) sólo se baja al acercarse a él, y no en celular
+const fino = () => { if (!MOVIL && !globalThis.PAUSA) E.skin.cerca().catch(() => {}); };
 // Pies: se quita los tenis; Espalda y Sin camisa: con short, siempre
-const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === 'sincamisa') TEMAS.Ropa.hoy = 'sincamisa'; viste(n === 'espalda' ? 'sincamisa' : TEMAS.Ropa.hoy); if (n === 'pies') E.params.clothes.shoes = 'none'; if (/manos|pies/.test(n)) E.skin.cerca().catch(() => {}); };
+const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === 'sincamisa') TEMAS.Ropa.hoy = 'sincamisa'; viste(n === 'espalda' ? 'sincamisa' : TEMAS.Ropa.hoy); if (n === 'pies') E.params.clothes.shoes = 'none'; if (/manos|pies/.test(n)) fino(); };
 const TEMAS = {
   Vista: { hoy: 'cara', op: { cara: 'Cara', ojos: 'Ojos', perfil: 'Perfil', medio: 'Medio', cuerpo: 'Cuerpo', espalda: 'Espalda', manos: 'Manos', pies: 'Pies', sincamisa: 'Sin camisa' }, pon: n => mira(n) },
   Luz: { hoy: 'estudio', op: { estudio: 'Estudio', pareja: 'Pareja', dura: 'De lado' }, pon: luz },
@@ -76,7 +78,7 @@ const cuadros = Q.has('cuadros') && $('#cuadros'); if (cuadros) cuadros.hidden =
 let malos = 0;
 const ciclo = ahora => {
   if (!corre) return; requestAnimationFrame(ciclo); if (document.hidden || globalThis.PAUSA) { antes = 0; nitidez.gap(); return; }
-  const dt = antes ? Math.min(.1, (ahora - antes) / 1000) : 1 / 60; antes = ahora; camara(dt); const cerca = va.fov * va.dist; if (cerca < 24 && va.t[1] < 1.4 && !globalThis.PAUSA) E.skin.cerca().catch(() => {});
+  const dt = antes ? Math.min(.1, (ahora - antes) / 1000) : 1 / 60; antes = ahora; camara(dt); const cerca = va.fov * va.dist; if (cerca < 24 && va.t[1] < 1.4) fino();
   try { nitidez.at(cerca > 60 ? 'body' : cerca > 28 ? 'chest' : cerca > 10 ? 'face' : 'ojos', Math.abs(meta.fov - va.fov) > .3 || Math.abs(meta.dist - va.dist) > .05); if (mide || nitidez.density() !== nitidez.dens) talla(); nitidez.begin(); E.render(dt); nitidez.end(); malos = 0; } catch (e) { nitidez.end(); if (!malos++) console.warn(e); if (malos > 3 && nitidez.less()) malos = 0; if (malos > 20) { corre = false; falla('Este aparato no pudo dibujar a H1.'); } return; }
   nitidez.tick(ahora); if (++n > 8 && peinado && !globalThis.LISTO) { globalThis.LISTO = true; abierto = ahora; avanza(1); $('#carga').classList.add('ya'); }
   if (cuadros && ahora - dicho > 500) { dicho = ahora; cuadros.textContent = `${Math.round(nitidez.fps)} cuadros · ${lienzo.width}×${lienzo.height} · nivel ${nitidez.level}`; }
