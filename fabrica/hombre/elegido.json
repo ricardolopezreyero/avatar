@@ -32,13 +32,14 @@
    "shine": 0.75,
    "lipTint": 0.05,
    "redness": 0.16,
-   "stubble": 0.25
+   "stubble": 0.25,
+   "scalp": 0.8
   },
   "hair": {
    "style": "quiff",
    "length": 0.7,
    "volume": 0.3,
-   "hairline": 0.18,
+   "hairline": 0.06,
    "temples": 0.8,
    "density": 1.1,
    "frizz": 0.35,
@@ -46,7 +47,9 @@
    "redness": 0.25,
    "shine": 0.35,
    "fade": 1.45,
-   "variation": 0.6
+   "variation": 0.6,
+   "corners": 0.6,
+   "blend": 1
   },
   "body": {
    "height": 0.25,

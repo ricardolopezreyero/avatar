@@ -56,13 +56,14 @@ pinta();
 
 // ---- el ciclo: la nitidez sube o baja sola según lo que aguante el aparato, y se guarda aparte para cerca y lejos
 // Medido en una MacBook Air M5 a 1440×810 con pantalla retina: la cara pesa tres veces más que el cuerpo entero.
-const nitidez = new Quality(E, 0), TOPE = { face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { face: 1, chest: 1, body: 2 } : { ...TOPE }, LENTO = { face: 30, chest: 21, body: 21 }, bajo = {}; let prueba = null; nitidez.set('auto');
+const nitidez = new Quality(E, 0), TOPE = { ojos: 3, face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { ojos: 0, face: 1, chest: 1, body: 2 } : { ...TOPE, ojos: 2, face: 3 }, LENTO = { ojos: 31, face: 28, chest: 21, body: 21 }, bajo = {}; let abierto = Infinity, prueba = null; nitidez.set('auto');
+const aplica = nitidez.apply.bind(nitidez); nitidez.apply = n => { aplica(n); if (nitidez.view === 'ojos' || nitidez.view === 'face') E.params.hairSamples = 2; }; // de cerca, cuatro muestras de pelo cuestan un tercio del cuadro y no se notan
 nitidez.at = (v, mueve) => { nitidez.moving = mueve; if (v !== nitidez.view) { nitidez.view = v; prueba = null; nitidez.apply(Math.min(NIVEL[v], nitidez.top)); } };
 nitidez.choose = (ahora, f) => { // f: milisegundos por cuadro
   const v = nitidez.view, l = nitidez.level, pasa = n => { NIVEL[v] = n; nitidez.apply(n); }; nitidez.d.length = 0;
   if (prueba && f > prueba.f * .92 && l) { const vuelve = prueba.l; prueba = null; bajo[v] = ahora; LENTO[v] = Math.max(LENTO[v], f * 1.2); return pasa(vuelve); } // bajar no ayudó: el freno es otro (ahorro de batería), se regresa
-  if (f > LENTO[v] && l) { prueba = { f, l }; bajo[v] = ahora; return pasa(l - 1); }
-  prueba = null; if (f < 18.5 && l < Math.min(TOPE[v] - (MOVIL ? 2 : 0), nitidez.top) && ahora - (bajo[v] ?? -1e9) > 30000) { bajo[v] = ahora - 25000; pasa(l + 1); }
+  if (f > LENTO[v] && l && ahora - abierto > 4000) { prueba = { f, l }; bajo[v] = ahora; return pasa(l - 1); }
+  prueba = null; if (f < 18.5 && l < Math.min(TOPE[v] - (MOVIL ? 2 : 0), nitidez.top) && ahora - (bajo[v] ?? -1e9) > 9000) { bajo[v] = ahora - 4000; pasa(l + 1); }
 }; 
 let mide = true, antes = 0, n = 0, dicho = 0, corre = true;
 new ResizeObserver(() => { mide = true; }).observe(lienzo);
@@ -73,8 +74,8 @@ let malos = 0;
 const ciclo = ahora => {
   if (!corre) return; requestAnimationFrame(ciclo); if (document.hidden || globalThis.PAUSA) { antes = 0; nitidez.gap(); return; }
   const dt = antes ? Math.min(.1, (ahora - antes) / 1000) : 1 / 60; antes = ahora; camara(dt); const cerca = va.fov * va.dist;
-  try { nitidez.at(cerca > 60 ? 'body' : cerca > 28 ? 'chest' : 'face', Math.abs(meta.fov - va.fov) > .3 || Math.abs(meta.dist - va.dist) > .05); if (mide || nitidez.density() !== nitidez.dens) talla(); nitidez.begin(); E.render(dt); nitidez.end(); malos = 0; } catch (e) { nitidez.end(); if (!malos++) console.warn(e); if (malos > 3 && nitidez.less()) malos = 0; if (malos > 20) { corre = false; falla('Este aparato no pudo dibujar a H1.'); } return; }
-  nitidez.tick(ahora); if (++n > 8 && peinado && !globalThis.LISTO) { globalThis.LISTO = true; avanza(1); $('#carga').classList.add('ya'); }
+  try { nitidez.at(cerca > 60 ? 'body' : cerca > 28 ? 'chest' : cerca > 10 ? 'face' : 'ojos', Math.abs(meta.fov - va.fov) > .3 || Math.abs(meta.dist - va.dist) > .05); if (mide || nitidez.density() !== nitidez.dens) talla(); nitidez.begin(); E.render(dt); nitidez.end(); malos = 0; } catch (e) { nitidez.end(); if (!malos++) console.warn(e); if (malos > 3 && nitidez.less()) malos = 0; if (malos > 20) { corre = false; falla('Este aparato no pudo dibujar a H1.'); } return; }
+  nitidez.tick(ahora); if (++n > 8 && peinado && !globalThis.LISTO) { globalThis.LISTO = true; abierto = ahora; avanza(1); $('#carga').classList.add('ya'); }
   if (cuadros && ahora - dicho > 500) { dicho = ahora; cuadros.textContent = `${Math.round(nitidez.fps)} cuadros · ${lienzo.width}×${lienzo.height} · nivel ${nitidez.level}`; }
 };
 Object.assign(globalThis, { H1: { E, nitidez, pon, luz, gris, viste, TEMAS, meta, va } }); requestAnimationFrame(ciclo);
