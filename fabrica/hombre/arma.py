@@ -26,7 +26,7 @@ f = os.path.join(M, 'src/people.js'); s = open(f, encoding='utf8').read(); viejo
 open(f, 'w', encoding='utf8').write(s.replace(viejo, '...e, local: !!e.retrato, base: b, joints: f.slice(0, 48)'))
 if el.get('vestidos'):   # es inventada, no de una foto de alguien: el motor le presta también los vestidos
     s = open(f, encoding='utf8').read(); v = 'const clothed = () => !!self.current?.local'; assert v in s; open(f, 'w', encoding='utf8').write(s.replace(v, 'const clothed = () => false'))
-    g = os.path.join(M, 'src/clothes.js'); s = open(g, encoding='utf8').read(); v = 'local = p?.local === true;'; assert v in s; open(g, 'w', encoding='utf8').write(s.replace(v, 'local = false;'))
+    g = os.path.join(M, 'src/clothes.js'); s = open(g, encoding='utf8').read(); v = '!!GARMENTS[id]?.cast && dressed()'; assert v in s; open(g, 'w', encoding='utf8').write(s.replace(v, 'false'))
 copia('LICENSE'); copia('docs/CREDITS.md', 'CREDITS.md'); copia('docs/licenses/GNM.txt', 'licencias/GNM.txt')
 for f in ['human.bin', 'human.json', 'fingers.bin']: copia('assets/' + f)
 for d in ['tex', 'cloth']:

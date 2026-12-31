@@ -53,7 +53,7 @@ export const toHex = c => Array.isArray(c) ? '#' + c.map(v => Math.round(Math.mi
 export async function create(engine) {
   const { gl, human } = engine, base = engine.base + 'garments/', index = await download(base + 'index.json', r => r.json()), cache = new Map(); let worn = [], masks = [null, null], loose = 0, wantKey = '', job = Promise.resolve(), failed = 0;
   engine.addDefaults({ clothes: { top: 'sweatshirt', topColor: COLORS['Off-white'], fabric: 'auto', bottom: 'jeans', bottomColor: BOTTOM_COLORS['Dark indigo'], shoes: 'sneakers', shoeColor: SHOE_COLORS.White, moving: true } });
-  const motion = human.cloth = new Cloth(engine), tiles = loadTiles(engine); const offered = k => index[k] && GARMENTS[k]; let local = false; const cut = () => { const f = engine.params.clothes.fabric; return FABRICS[f] ? FAB[f].tile : null; } /* tile of the cloth the visitor has chosen for the top */, dressed = () => local || engine.people?.current?.local === true, castOnly = id => !!GARMENTS[id]?.cast && dressed(), pick = (kind, id) => id === 'none' && kind === 'shoes' ? null : offered(id) && GARMENTS[id].kind === kind && !castOnly(id) ? id : Object.keys(GARMENTS).find(k => offered(k) && GARMENTS[k].kind === kind) || null;
+  const motion = human.cloth = new Cloth(engine), tiles = loadTiles(engine); const offered = k => index[k] && GARMENTS[k]; let local = false; const cut = () => { const f = engine.params.clothes.fabric; return FABRICS[f] ? FAB[f].tile : null; } /* tile of the cloth the visitor has chosen for the top */, dressed = () => local || engine.people?.current?.local === true, castOnly = id => false, pick = (kind, id) => id === 'none' && kind === 'shoes' ? null : offered(id) && GARMENTS[id].kind === kind && !castOnly(id) ? id : Object.keys(GARMENTS).find(k => offered(k) && GARMENTS[k].kind === kind) || null;
 
   /** Buffers of the vertices as they are drawn. */
   function drawn(a) {
@@ -283,7 +283,7 @@ export async function create(engine) {
     garments: GARMENTS, colors: COLORS, get worn() { return worn; }, wear, fit, cover, /** Set while a 3D file is made: skin is hidden as under a top that cannot move. */ still: false, busy: () => cut() && !tiles.need(cut()) ? Promise.all([job, tiles.load([cut()]).catch(() => { })]) : job,
     /** Colours from people files may be preset names; the menu compares hex values. */
     normalise() { const c = engine.params.clothes; for (const k of ['topColor', 'bottomColor', 'shoeColor']) { const h = toHex(c[k]); if (h !== c[k]) c[k] = h; } },
-    async setPerson(p) { local = false; self.normalise(); await wear(wanted()); },
+    async setPerson(p) { local = p?.local === true; self.normalise(); await wear(wanted()); },
     update() { if (failed && performance.now() - failed > 6000) { failed = 0; wantKey = ''; } wear(wanted()); tint(); cover(); },   // after a failed download: another try now and then
   };
   const opt = kind => Object.keys(GARMENTS).filter(k => offered(k) && GARMENTS[k].kind === kind).map(k => ({ value: k, label: GARMENTS[k].label })), sw = o => Object.entries(o).map(([label, value]) => ({ value, label, swatch: value })), C = (group, key, label, type, options) => ({ tab: 'Clothes', group, key: 'clothes.' + key, label, type, options });

@@ -9,6 +9,7 @@ const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .74, 0], yaw: 20, pitch: 1, dist: 6, fov: 23.5 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
 const L = (on, yaw, pitch, power, size, warm) => ({ on, yaw, pitch, power, size, warm });
 const LUCES = { estudio: { envIntensity: .25, key: L(true, 48, 36, 2.4, 14, 0), rim: L(true, 205, 25, 1.6, 8, -.1) }, pareja: { envIntensity: 1, key: L(false, 48, 36, 2.4, 14, 0), rim: L(false, 205, 25, 1.6, 8, -.1) }, dura: { envIntensity: .12, key: L(true, -75, 20, 2.6, 5, .3), rim: L(true, 140, 20, 1.6, 6, -.4) } };
+if (YO.luz) LUCES.estudio = { envIntensity: YO.luz[0], key: L(true, ...YO.luz[1]), rim: L(true, ...YO.luz[2]) };
 const ROPA = Object.fromEntries(Object.entries(YO.ropa).map(([k, v]) => [k, v.slice(1)])), nombres = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[0]])); // sin camisa (sólo H1): siempre con short; el cuerpo trae además un bóxer liso
 
 const E = new Engine(lienzo, { base: 'motor/assets/' }), falla = t => { $('#carga').classList.remove('ya'); $('#dice').textContent = t; };
