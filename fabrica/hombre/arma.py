@@ -1,0 +1,48 @@
+"""RLR · Arma la página del hombre (web/hombre) con las piezas de photohuman que de verdad usa — Ricardo López Reyero
+Copia del motor (github.com/super3/photohuman, MIT) sólo lo que se importa al abrir, la ropa de hombre y la luz de estudio, y pone a nuestra persona.
+    python3 fabrica/hombre/arma.py CARPETA_PHOTOHUMAN CARPETA_PERSONA elegido.json
+CARPETA_PERSONA trae lo que saca persona.cjs: base.f32, yo.json, limpia.jpg (color) y relieve.jpg; elegido.json trae sus ajustes."""
+import json, os, re, shutil, sys
+import numpy as np
+from PIL import Image
+_RLR = "Ricardo López Reyero"
+PH, YO, EL = sys.argv[1:4]; AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'hombre'); M = os.path.join(AQUI, 'motor')
+ROPA = ['tee', 'shirt', 'hoodie', 'singlet', 'jeans', 'chinos', 'shorts', 'sneakers']; LUZ = ['softbox']
+if os.path.isdir(M): shutil.rmtree(M)
+def copia(f, a=None):
+    d = os.path.join(M, a or f); os.makedirs(os.path.dirname(d), exist_ok=True); shutil.copyfile(os.path.join(PH, f), d)
+vistos = set()
+def sigue(f):
+    f = os.path.normpath(f)
+    if f in vistos: return
+    vistos.add(f); copia(f); s = open(os.path.join(PH, f), encoding='utf8').read()
+    for m in re.finditer(r"""(?:^|[;\s}])(?:from|import)\s*['"](\.{1,2}/[^'"]+\.js)['"]|(?:import|new URL)\(\s*['"](\./(?:groom|groom\.worker|nedo)\.js)['"]""", s): sigue(os.path.join(os.path.dirname(f), m[1] or m[2]))
+for f in ['src/assemble.js', 'src/ui/quality.js', 'src/people.js', 'src/materials/skin.js', 'src/materials/eyes.js', 'src/hair/hair.js', 'src/clothes.js', 'src/acting/acting.js']: sigue(f)
+# único cambio al motor: la gente que hicimos desde un retrato y viene en el sitio usa el mismo relieve fino que la hecha en el aparato
+f = os.path.join(M, 'src/people.js'); s = open(f, encoding='utf8').read(); viejo = '...e, base: b, joints: f.slice(0, 48)'; assert viejo in s
+open(f, 'w', encoding='utf8').write(s.replace(viejo, '...e, local: !!e.retrato, base: b, joints: f.slice(0, 48)'))
+copia('LICENSE'); copia('docs/CREDITS.md', 'CREDITS.md'); copia('docs/licenses/GNM.txt', 'licencias/GNM.txt')
+for f in ['human.bin', 'human.json', 'fingers.bin']: copia('assets/' + f)
+for d in ['tex', 'cloth']:
+    for f in os.listdir(os.path.join(PH, 'assets', d)): copia(f'assets/{d}/{f}')
+g = json.load(open(os.path.join(PH, 'assets/garments/index.json')))
+for k in ROPA:
+    for f in os.listdir(os.path.join(PH, 'assets/garments')):
+        if re.fullmatch(k + r'(_sim)?\.(bin|jpg)', f): copia('assets/garments/' + f)
+json.dump({k: v for k, v in g.items() if k in ROPA}, open(os.path.join(M, 'assets/garments/index.json'), 'w'), separators=(',', ':'))
+e = json.load(open(os.path.join(PH, 'assets/env/index.json'))); e['envs'] = [x for x in e['envs'] if x['id'] in LUZ]
+for f in os.listdir(os.path.join(PH, 'assets/env')):
+    if re.match('|'.join(LUZ), f): copia('assets/env/' + f)
+json.dump(e, open(os.path.join(M, 'assets/env/index.json'), 'w'), separators=(',', ':'))
+# --- la persona
+G = os.path.join(M, 'assets/people/h1'); os.makedirs(G); yo = json.load(open(os.path.join(YO, 'yo.json'))); el = json.load(open(EL))
+b = np.fromfile(os.path.join(YO, 'base.f32'), np.float32); k = float(np.abs(b).max() / 32767); q = np.round(b / k).astype(np.int16).tobytes(); q += b'\0' * (-len(q) % 4)
+open(G + '/mesh.bin', 'wb').write(q + np.concatenate([yo['joints'], *yo['eyes']]).astype(np.float32).tobytes())
+L = []
+for i, n in (('h1', 2048), ('h1_movil', 1024)):
+    t = {}
+    for de, a in (('limpia', 'color'), ('relieve', 'relieve')):
+        t[a] = f'h1/{a}_{n}.jpg'; im = Image.open(os.path.join(YO, de + '.jpg')).convert('RGB'); im.resize((n, n), Image.LANCZOS).save(os.path.join(M, 'assets/people', t[a]), quality=93, subsampling=0)
+    L.append(dict(id=i, name='H1', age=35, retrato=True, far=yo['far'], pitch=yo['pitch'], scale=k, mesh='h1/mesh.bin', albedo=t['color'], relief=t['relieve'], params={**yo['params'], **el['params']}))
+json.dump(L, open(os.path.join(M, 'assets/people/index.json'), 'w'), separators=(',', ':'))
+print(len(vistos), 'archivos de código', '·', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, F in os.walk(M) for f in F) / 1e6, 1), 'MB')

@@ -7,3 +7,5 @@
 /isla/*
   Cache-Control: public, max-age=600
   Access-Control-Allow-Origin: https://isla.capitaltorreon.com
+/hombre/motor/assets/*
+  Cache-Control: public, max-age=86400

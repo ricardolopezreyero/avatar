@@ -21,6 +21,20 @@ cuerpo base, los gestos y la página.
 
 Ningún avatar parte de fotos ni de una persona real.
 
+## H1 de cerca (`web/hombre/`)
+
+Este hombre no existe: su retrato lo inventó una máquina y no se parte de la foto de nadie. Todo lo de esta carpeta **sí puede ir en un repositorio público**; no trae nada de MetaHuman.
+
+| Qué | De dónde | Licencia |
+|---|---|---|
+| El motor que lo dibuja (piel, ojos, pelo, tela, vida), ropa y texturas de piel, ojos y tela | [photohuman](https://github.com/super3/photohuman) de Shawn Wilkinson, copia ad94dd9; sólo lo que se usa, con una línea cambiada en `src/people.js` | MIT (`web/hombre/motor/LICENSE`) |
+| La malla de cabeza y cuerpo y sus gestos | [Google GNM v4](https://github.com/google/GNM); la lengua, de Salvador Medina | Apache 2.0 (`web/hombre/motor/licencias/GNM.txt`) y MIT |
+| La tela que se mueve | [three-drape](https://github.com/serdarozturk/three-drape) y [NeDO](https://github.com/zhojyu/nedo) | Apache 2.0 |
+| La luz de estudio | [Poly Haven](https://polyhaven.com) | CC0 |
+| El retrato inventado del que salió la cara | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Apache 2.0 |
+
+Los avisos completos de cada pieza vienen en `web/hombre/motor/CREDITS.md` y deben acompañar a las copias.
+
 ## Texto de la licencia MIT de Rocketbox (debe acompañar a las copias)
 
 ```
