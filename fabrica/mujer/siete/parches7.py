@@ -10,6 +10,7 @@ CAMBIOS = {
  'src/clothes.js': [   # telas de verdad: la camiseta de algodón acanalado y los vestidos de crepé mate (salían como plástico)
   ("label: 'Singlet', slots: ['sport']", "label: 'Singlet', slots: ['finerib']"),
   ("satin: { tile: 'jersey', relief: .3, rough: .66, sheen: .08", "satin: { tile: 'jersey', relief: .45, rough: .84, sheen: .14")],
+ 'src/cloth/cloth.js': [("const FABRIC = { sport:", "const FABRIC = { finerib: [.19, 1.3e-3], sport:")],   # cómo cae el algodón acanalado
 }
 def parches7(M):
     for f, L in CAMBIOS.items():
