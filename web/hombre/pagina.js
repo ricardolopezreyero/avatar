@@ -20,9 +20,9 @@ await assemble(E, { person: MOVIL ? 'h1_movil' : 'h1', only: orden.slice(0, 6), 
 Object.assign(E.params, { env: 'softbox', backdrop: 'color', backdropColor: [.05, .055, .065], bloom: 0, grain: .02, vignette: .12, aperture: 5.6 }); await E.env.set('softbox');
 
 // ---- cámara: arrastrar gira, rueda o dos dedos acercan; todo llega con suavidad
-const meta = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }, va = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }; let vista = '', angosto = 1;
+const meta = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }, va = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }; let vista = '', forma = 1;
 const pon = (n, ya) => { const v = VISTAS[n]; vista = n; Object.assign(meta, v, { t: v.t.slice() }); if (ya) Object.assign(va, v, { t: v.t.slice() }); };
-const camara = dt => { const k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) va.t[i] += (meta.t[i] - va.t[i]) * k; for (const c of ['yaw', 'pitch', 'dist', 'fov']) va[c] += (meta[c] - va[c]) * k; const C = E.camera; for (let i = 0; i < 3; i++) C.target[i] = va.t[i]; C.yaw = va.yaw; C.pitch = va.pitch; C.dist = va.dist; C.fov = Math.min(40, 2 * Math.atan(Math.tan(va.fov * rad / 2) * angosto) / rad); };
+const camara = dt => { const k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) va.t[i] += (meta.t[i] - va.t[i]) * k; for (const c of ['yaw', 'pitch', 'dist', 'fov']) va[c] += (meta[c] - va[c]) * k; const C = E.camera; for (let i = 0; i < 3; i++) C.target[i] = va.t[i]; C.yaw = va.yaw; C.pitch = va.pitch; C.dist = va.dist; C.fov = Math.min(40, 2 * Math.atan(Math.tan(va.fov * rad / 2) * Math.max(1, (va.fov * va.dist > 60 ? .44 : .62) / forma)) / rad); };
 const acerca = f => { meta.fov = Math.max(4, Math.min(24, meta.fov * f)); const cuerpo = Math.max(0, Math.min(1, (meta.fov * meta.dist - 20) / 90)); if (vista !== 'cuerpo') { meta.t[1] = 1.67 - cuerpo * .5; } };
 const dedos = new Map(); let abre = 0;
 lienzo.addEventListener('pointerdown', e => { lienzo.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); abre = 0; });
@@ -56,7 +56,7 @@ pinta();
 
 // ---- el ciclo: la nitidez sube o baja sola según lo que aguante el aparato, y se guarda aparte para cerca y lejos
 // Medido en una MacBook Air M5 a 1440×810 con pantalla retina: la cara pesa tres veces más que el cuerpo entero.
-const nitidez = new Quality(E, 0), TOPE = { ojos: 3, face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { ojos: 0, face: 1, chest: 1, body: 2 } : { ...TOPE, ojos: 2, face: 3 }, LENTO = { ojos: 32, face: 30, chest: 21, body: 21 }, bajo = {}; let abierto = Infinity, prueba = null, malas = 0; nitidez.set('auto');
+const nitidez = new Quality(E, 0), TOPE = { ojos: 2, face: 4, chest: 5, body: 6 }, NIVEL = MOVIL ? { ojos: 0, face: 1, chest: 1, body: 2 } : { ...TOPE, ojos: 1, face: 3 }, LENTO = { ojos: 32, face: 30, chest: 21, body: 21 }, bajo = {}; let abierto = Infinity, prueba = null, malas = 0; nitidez.set('auto');
 const aplica = nitidez.apply.bind(nitidez); nitidez.apply = n => { aplica(n); if (nitidez.view === 'ojos' || nitidez.view === 'face') E.params.hairSamples = 2; }; // de cerca, cuatro muestras de pelo cuestan un tercio del cuadro y no se notan
 nitidez.at = (v, mueve) => { nitidez.moving = mueve; if (v !== nitidez.view) { nitidez.view = v; prueba = null; nitidez.apply(Math.min(NIVEL[v], nitidez.top)); } };
 nitidez.choose = (ahora, f) => { // f: milisegundos por cuadro
@@ -67,7 +67,7 @@ nitidez.choose = (ahora, f) => { // f: milisegundos por cuadro
 }; 
 let mide = true, antes = 0, n = 0, dicho = 0, corre = true;
 new ResizeObserver(() => { mide = true; }).observe(lienzo);
-const talla = () => { mide = false; const w = lienzo.clientWidth, h = lienzo.clientHeight, d = nitidez.fit(w, h), a = Math.max(16, Math.round(w * d)), b = Math.max(16, Math.round(h * d)); angosto = Math.max(1, .8 / (w / h)); if (lienzo.width !== a) lienzo.width = a; if (lienzo.height !== b) lienzo.height = b; };
+const talla = () => { mide = false; const w = lienzo.clientWidth, h = lienzo.clientHeight, d = nitidez.fit(w, h), a = Math.max(16, Math.round(w * d)), b = Math.max(16, Math.round(h * d)); forma = w / h; if (lienzo.width !== a) lienzo.width = a; if (lienzo.height !== b) lienzo.height = b; };
 const lista = E.hair?.ready?.(), tope = new Promise(r => setTimeout(r, 15000)); let peinado = false; Promise.race([lista, tope]).then(() => { peinado = true; }); document.addEventListener('visibilitychange', () => { antes = 0; nitidez.gap(); });
 const cuadros = Q.has('cuadros') && $('#cuadros'); if (cuadros) cuadros.hidden = false;
 let malos = 0;
