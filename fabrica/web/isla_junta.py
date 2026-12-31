@@ -25,10 +25,17 @@ def paquete(f, ids, SAL):
     f.write_bytes(struct.pack('<4sIIII', b'glTF', 2, 28 + len(js) + len(B), len(js), 0x4E4F534A) + js + struct.pack('<II', len(B), 0x004E4942) + B); glb.comprime(f)
 
 
+def viste(x):
+    """Ningún pantalón del tono de la piel de quien lo trae (beige en las claras, café en las morenas): de lejos parecía que no traía. Se cambia por el primero que contraste con su blusa."""
+    t, claro = x['tintables'], lambda h: (np.dot([(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)], [.21, .72, .07])) ** (1 / 2.2); luz = float(np.dot(x['piel'], [.21, .72, .07]))
+    if not x['uniforme'] and t['pantalon'] in (('#cfc6b4', '#b9b4a8') if luz > .75 else ('#5b4636',)): t['pantalon'] = next(p for p in ('#4d6f8f', '#dfe1e0', '#26262b') if abs(claro(p) - claro(t['camisa'])) > .16)
+
+
 def junta(SAL):
     """En los primeros paquetes, el equipo con algunas visitas (5 y 5 de cada rol); en los demás, sólo visitas: 10 mujeres y 10 hombres. Las visitas van revueltas, para que en cada paquete haya de todas las series."""
     fichas = [json.loads(x.read_text()) for g in ('v[56]*.json', 'h[0-9]*.json') for x in SAL.glob(g)]; se = SAL / 'senas.json'; se = json.loads(se.read_text()) if se.exists() else {}      # señas de las que se hicieron antes de que hubiera filtros
     for x in fichas: x.update({k: v for k, v in se.get(x['id'], {}).items() if k not in x})
+    for x in fichas: viste(x)
     az = lambda x: hashlib.md5(x['id'].encode()).hexdigest(); P = {}; cola = {(r, s): sorted((x for x in fichas if x['rol'] == r and x['sexo'] == s), key=az) for r in ('staff', 'huesped') for s in 'fm'}; k = 0
     while any(cola.values()):
         con = bool(cola['staff', 'f'] or cola['staff', 'm'])
