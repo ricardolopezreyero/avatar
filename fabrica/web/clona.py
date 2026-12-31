@@ -17,7 +17,8 @@ def misma_malla():
     """Escribe la cara nueva con el mismo orden de puntos del molde, para que ropa y costuras casen sin volver a cortar nada."""
     b = bytearray(open(MO + '/cara.glb', 'rb').read()); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n; N = lee(U + '/cara.glb')[1]; V = lee(MO + '/cara.glb')[1]; peor = 0; P = [p for m in j['meshes'] for p in m['primitives']]; assert len(P) == len(V) == len(N)
     for p, v, w in zip(P, V, N):
-        cl = lambda q: np.c_[q['TEXCOORD_0'], q['NORMAL'][:, :3] * 1e-5]; d, k = cKDTree(cl(w)).query(cl(v)); peor = max(peor, d.max())
+        cl = lambda q: np.c_[q['TEXCOORD_0'], q['NORMAL'][:, :3] * 1e-5, np.clip(q['POSITION'][:, 0] / .01, -1, 1) * 2e-4]  # el lado también cuenta: los dos ojos comparten el mismo dibujo y sin eso se cruzaban
+        d, k = cKDTree(cl(w)).query(cl(v)); peor = max(peor, d.max())
         for q in ('POSITION', 'NORMAL', 'TANGENT'):
             a = j['accessors'][p['attributes'][q]]; assert a['componentType'] == 5126; f = j['bufferViews'][a['bufferView']]; c = w[q].shape[1]; i = o + f.get('byteOffset', 0) + a.get('byteOffset', 0); s = f.get('byteStride') or 4 * c
             np.ndarray((a['count'], c), '<f4', b, i, (s, 4))[:] = w[q][k]
