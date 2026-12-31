@@ -4,9 +4,12 @@ import os
 _RLR = "Ricardo López Reyero"
 CAMBIOS = {
  'src/hair/styles.js': [   # más hebras y más delgadas; menos mechón pegado sobre la frente
-  ("frizz: .09, vol: .021, bend: .03, fall: .95, per: 100, K: 32, w: 78", "frizz: .09, vol: .021, bend: .03, fall: .95, per: 128, K: 32, w: 62"),
+  ("frizz: .09, vol: .021, bend: .03, fall: .95, per: 100, K: 32, w: 78", "frizz: .05, vol: .021, bend: .03, fall: 1, per: 128, K: 32, w: 62"),
   ("frizz: .07, vol: .013, bend: .028, fall: 1, per: 105, K: 24, w: 78", "frizz: .07, vol: .013, bend: .028, fall: 1, per: 132, K: 24, w: 62")],
- 'src/hair/hair.glsl.js': [("-sun*.55)", "-sun*1.15)")],   # el sol aclara las puntas
+ 'src/hair/hair.glsl.js': [("-sun*.55)", "-sun*.95)")],   # el sol aclara las puntas
+ 'src/clothes.js': [   # telas de verdad: la camiseta de algodón acanalado y los vestidos de crepé mate (salían como plástico)
+  ("label: 'Singlet', slots: ['sport']", "label: 'Singlet', slots: ['finerib']"),
+  ("satin: { tile: 'jersey', relief: .3, rough: .66, sheen: .08", "satin: { tile: 'jersey', relief: .45, rough: .84, sheen: .14")],
 }
 def parches7(M):
     for f, L in CAMBIOS.items():

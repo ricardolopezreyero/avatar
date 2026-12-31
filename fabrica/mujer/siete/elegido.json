@@ -63,14 +63,15 @@
   "skin": {
    "shine": 0.62,
    "pores": 0.75,
-   "relief": 0.75,
+   "relief": 0.6,
    "warmth": -0.15,
    "lipTint": 0.22,
    "lipColor": "#c25a58",
    "lipGloss": 0.35,
    "blush": 0.22,
    "redness": 0.03,
-   "scalp": 0.12
+   "scalp": 0.12,
+   "wrinkles": 0.3
   },
   "face": {
    "eyeSize": 0.58,
@@ -95,23 +96,24 @@
   },
   "body": {
    "height": 0.2,
-   "weight": -0.62,
-   "muscle": 0.25,
+   "weight": -0.7,
+   "muscle": 0.35,
    "figure": -1,
    "bust": 0.4,
-   "shoulders": -0.4,
-   "chest": 0,
+   "shoulders": -0.85,
+   "chest": -0.3,
    "waist": -0.7,
    "hips": 0.25,
-   "arms": -0.35,
+   "arms": -0.9,
    "legs": 0,
-   "neckSize": -0.1
+   "neckSize": -0.3
   },
   "clothes": {
    "top": "singlet",
    "topColor": "#191a1d",
    "bottom": "jeans",
-   "shoes": "pumps"
+   "shoes": "pumps",
+   "shoeColor": "#c39a80"
   }
  },
  "version": 7,

@@ -13,7 +13,7 @@ const SHOE_COLORS = { White: '#eeeeea', Black: '#1d1d1f', Grey: '#8d9092', Navy:
 /** Fabric: tile, relief strength, roughness, sheen, parallax depth (m), yarn variation, garment wash, second-colour amount. */
 const FAB = {
   heavy: { tile: 'jersey', relief: .8, rough: .82, sheen: .16, depth: 0, yarn: .14, wash: .06 }, rib: { tile: 'rib', relief: 1.6, rough: .82, sheen: .16, depth: .0015, yarn: .10, wash: .06, scale: .85 },
-  satin: { tile: 'jersey', relief: .3, rough: .66, sheen: .08, depth: 0, yarn: .02, wash: .01, scale: 2.2 },
+  satin: { tile: 'jersey', relief: .45, rough: .84, sheen: .14, depth: 0, yarn: .02, wash: .01, scale: 2.2 },
   jersey: { tile: 'jersey', relief: .6, rough: .78, sheen: .09, depth: 0, yarn: .11, wash: .05, scale: 1.35 }, finerib: { tile: 'rib', relief: .7, rough: .78, sheen: .09, depth: .0005, yarn: .08, wash: .05, scale: 1.6 },
   wool: { tile: 'wool', relief: .85, rough: .88, sheen: .30, depth: .0004, yarn: .22, wash: .05 }, woolrib: { tile: 'rib', relief: .95, rough: .88, sheen: .30, depth: .0009, yarn: .18, wash: .05, scale: .85 },
   sport: { tile: 'jersey', relief: .35, rough: .6, sheen: .05, depth: 0, yarn: .04, wash: .02, scale: 1.9 }, shell: { tile: 'poplin', relief: .3, rough: .52, sheen: .03, depth: 0, yarn: .03, wash: .03, scale: 1.3 },
@@ -32,7 +32,7 @@ export const GARMENTS = {
   turtleneck: { kind: 'top', label: 'Turtleneck', slots: ['wool', 'woolrib'], stitch: 0, fuzz: .0016, cling: 1 },
   shirt: { kind: 'top', label: 'Shirt', slots: ['poplin', 'poplin', 'collar', { fab: 'button', color: '#e8e4da' }], stitch: .8 },
   tee: { kind: 'top', label: 'T-shirt', slots: ['jersey', 'finerib'], stitch: .5, fuzz: .0005 },
-  singlet: { kind: 'top', label: 'Singlet', slots: ['sport'], stitch: .4, sleeveless: true },
+  singlet: { kind: 'top', label: 'Singlet', slots: ['finerib'], stitch: .4, sleeveless: true },
   // a dress is a top without trousers under it; `tight`: follows the skin instead of hanging from the bust; `cast`: only for the invented people, not for those from photos
   minidress: { kind: 'top', label: 'Mini dress', slots: ['satin'], stitch: 0, dress: true, tight: true, sleeveless: true, cast: true },
   gown: { kind: 'top', label: 'Gown', slots: ['satin'], stitch: 0, dress: true, tight: true, sleeveless: true, cast: true },
