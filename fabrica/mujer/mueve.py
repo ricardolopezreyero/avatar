@@ -16,6 +16,18 @@ for k, nom in enumerate(mj['faceSliders']):
 G.astype('f4').tofile(W + '/forma.f32'); np.savez(W + '/am.npz', cara=crudo[0])
 u = W + '/ue'; os.path.exists(u) or os.symlink(os.path.abspath(BA), u); corre = lambda *x: subprocess.run([sys.executable, *x], check=True)
 corre(H + '/amolda_cara.py', u, W + '/am.npz', W + '/forma.f32', W + '/cara.npz'); z = np.load(W + '/cara.npz'); nueva = [z[f'c{i}'].astype(float) for i in range(len(C))]
+def parpados(m=.0165, M=.026):
+    """Los párpados tienen que abrazar la bola del ojo: guardan la distancia que tenían en el molde, y de la cara nueva toman lugar, tamaño e inclinación. Se funde con lo demás entre `m` y `M` metros del centro."""
+    for e in (3, 4):
+        c = crudo[e].mean(0) * [1, 1, 0] + [0, 0, (crudo[e][:, 2].max() + crudo[e][:, 2].min()) / 2]; q = crudo[0] - c; d = np.linalg.norm(q, axis=1); k = (d > .0125) & (d < .022) & (q[:, 2] > .001); X = np.c_[q[k], np.ones(k.sum())]; w = np.ones(k.sum())
+        for _ in range(8): A = np.linalg.lstsq(X * w[:, None], (nueva[0][k] - c) * w[:, None], rcond=None)[0]; r = np.linalg.norm(X @ A - (nueva[0][k] - c), axis=1); w = 1 / np.sqrt(1 + (r / (np.median(r) + 1e-6)) ** 2)      # lo que quedó torcido casi no cuenta
+        t = A[3]; L = A[:3]; print('ojo', e, 'se mueve mm', (t * 1e3).round(2), 'tamaño', np.linalg.svd(L)[1].round(3), 'error mm', round(np.median(r) * 1e3, 2)); nueva[e] = crudo[e] + t
+        for i in range(len(C)):
+            if i in (3, 4): continue
+            v = crudo[i] - c; d = np.linalg.norm(v, axis=1); k = d < M; u = v[k] @ L; u *= (d[k] / (np.linalg.norm(u, axis=1) + 1e-9))[:, None]; x = np.clip((M - d[k]) / (M - m), 0, 1); x = (x * x * (3 - 2 * x))[:, None]; nueva[i][k] = nueva[i][k] * (1 - x) + (c + t + u) * x
+
+
+parpados(); np.savez(W + '/cara.npz', **{**{k: z[k] for k in z.files}, **{f'c{i}': v for i, v in enumerate(nueva)}})
 corre(H + '/amolda_piel.py', u, W + '/cara.npz', W + '/forma.f32', PE + '/limpia2.jpg', BAR, SAL + '/cara_piel.png', '0')
 
 
@@ -28,6 +40,7 @@ def maquilla(f, V, uv):
     otra = lambda m: np.asarray(Image.fromarray(gaussian_filter(m, 2).astype('f4')).resize(I.shape[1::-1], Image.BICUBIC))[..., None]
     I = I * (1 - otra(rubor) * np.array([.02, .115, .095])) ; I = I * (1 + .035 * otra(np.maximum(hueso, nariz * .7)))
     m = np.asarray(Image.open(AQ + '/../web/labios.png').resize(I.shape[1::-1], Image.BICUBIC), 'f4')[..., None] / 255; I = I * (1 - m * np.array([.05, .20, .15]))
+    ceja = otra(sv(np.clip(1 - np.maximum(abs(X - .032) / .030, abs(Y - oy - .020) / .013), 0, 1) * 2 ** .5 / 1.5).clip(0, 1)); g = I.mean(2, keepdims=True); osc = np.clip((np.median(g) * .86 - g) / .15, 0, 1); I = I * (1 + ceja.clip(0, 1) * osc * np.array([.16, -.06, -.22]))      # ceja del color de su pelo, no gris
     Image.fromarray((I.clip(0, 1) * 255).round().astype('u1')).save(f)
 
 
