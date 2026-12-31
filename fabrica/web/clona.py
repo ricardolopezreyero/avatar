@@ -39,6 +39,7 @@ def labios(I):
 
 
 def piel():
+    if os.path.exists(U + '/cara_piel.png'): a = Image.open(U + '/cara_piel.png').convert('RGB'); a.save(SAL + '/t/cara_u.webp', quality=92, method=4); return tono(MO, Image.open(MO + '/t/cara_u.webp'), a)      # ya viene limpia, de su retrato (mujer/mueve.py)
     subprocess.run([py, AQ + '/hornea.py', PZ + '/cara.glb', U, PZ + '/cara_u.png'], check=True); a = labios(limpia(Image.open(PZ + '/cara_u.png'))); a.save(SAL + '/t/cara_u.webp', quality=90, method=4)
     return tono(MO, Image.open(MO + '/t/cara_u.webp'), a)
 

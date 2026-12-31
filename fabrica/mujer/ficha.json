@@ -1,0 +1,52 @@
+{
+ "autor": "RLR · Ricardo López Reyero",
+ "version": "M1",
+ "nombre": "M1",
+ "madre": "5.26",
+ "rol": "huesped",
+ "peinado": {
+  "espejo": false,
+  "onda": 1.15,
+  "rizo": 0.14,
+  "largo_mas": 0.06,
+  "volumen": 1.12,
+  "semilla": 501
+ },
+ "pelo": {
+  "oscuro": 0.7,
+  "rojizo": 0.34,
+  "nombre": "castaño"
+ },
+ "web": {
+  "iris": [
+   104,
+   116,
+   84
+  ],
+  "iris_centro": [
+   118,
+   96,
+   52
+  ],
+  "ojo": {
+   "tinte": [
+    1,
+    1,
+    1
+   ]
+  },
+  "pelo": {
+   "raiz": [
+    0.0085,
+    0.0046,
+    0.003
+   ],
+   "punta": [
+    0.098,
+    0.052,
+    0.028
+   ],
+   "vari": 0.85
+  }
+ }
+}
