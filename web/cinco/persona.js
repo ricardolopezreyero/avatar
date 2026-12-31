@@ -12,7 +12,7 @@ export const PERSONAS = [{ id: '5.1', nombre: 'V5.1' }, { id: '5.2', nombre: 'V5
 const TELAS = { playera: '#d9d6cf', pantalon: '#2a3446', gym_camiseta: '#3a4149', gym_short: '#1d2026', tenis: '#e4e1da', tenis_suela: '#f2f0ea' };
 const CUERO = [.125, .082, .060], IRIS = [1.38, .82, .56];
 export const CONJUNTOS = [
-  { id: 'diario', nombre: 'Diario', escote: [1.335, 1.36] }, { id: 'gym', nombre: 'Gimnasio' }, { id: 'vestido', nombre: 'Vestido', escote: [1.335, 1.36] }, { id: 'noche', nombre: 'Noche', escote: [1.265, 1.20] }, { id: 'alberca', nombre: 'Alberca', escote: [1.275, 1.20] }, { id: 'deportivo', nombre: 'Deportivo' }];
+  { id: 'diario', nombre: 'Diario', escote: [1.335, 1.36] }, { id: 'gym', nombre: 'Gimnasio' }, { id: 'vestido', nombre: 'Vestido', escote: [1.335, 1.36] }, { id: 'noche', nombre: 'Noche', escote: [1.265, 1.20] }, { id: 'alberca', nombre: 'Alberca', escote: [1.275, 1.20] }, { id: 'deportivo', nombre: 'Deportivo' }, { id: 'sol', nombre: 'Sin camisa', hombre: true }];
 
 const comparte = {}, SUYAS = ['cara_u', 'iris'];
 /** Baja a una mujer: lo suyo de su carpeta y lo de todas una sola vez. */
@@ -29,7 +29,7 @@ export async function persona(base, R, avance = () => { }, quien = PERSONAS[0]) 
   for (const n of 'playera pantalon gym_camiseta gym_short gym_top gym_malla azul_top azul_falda noche_top noche_falda alberca_traje balerina balerina_suela tenis tenis_suela'.split(' ')) mats[n] = M.tejido(t.tela_n, { color: C.hombre && TELAS[n] || NEGRO, arruga: /falda|top|playera|pantalon|camiseta|short/.test(n) ? .3 : .06, aspero: .7, trama: .15, costura: .2, brillo: .08, ...(C.hombre && { aspero: .95, brillo: 0, costura: .5 }) });
   for (const [n, m] of Object.entries(C.mallas)) { m.material = mats[n]; m.castShadow = !/ojo|lagri|pest|dient|cartil/.test(n); m.receiveShadow = !/sombra|lagri/.test(n); if (n === 'pestanas') m.renderOrder = 3; if (n === 'lagrimal' || n === 'sombra_ojo') m.renderOrder = 2; }
   const pelo = new Pelo(...D.pelo, C, [{ m: M.pelo(t.pelo, PE), sombra: M.sombraPelo(t.pelo) }, { m: M.pelo(t.pelo, { ...PE, orilla: true, k: 'o' }), orden: 5 }]);
-  const viste = async id => { if (C.hombre) id = /gym|alberca|deportivo/.test(id) ? 'gym' : 'diario'; const q = CONJUNTOS.find(c => c.id === id) || CONJUNTOS[0]; await C.viste(`${base}${quien.molde || ''}ropa_${q.id}.bin`, mats); escote.set(...(!C.hombre && q.escote || [9, 9])); return q; };
+  const viste = async id => { if (C.hombre) id = id === 'sol' ? id : /gym|alberca|deportivo/.test(id) ? 'gym' : 'diario'; const q = CONJUNTOS.find(c => c.id === id) || CONJUNTOS[0]; await C.viste(`${base}${quien.molde || ''}ropa_${q.id}.bin`, mats); escote.set(...(!C.hombre && q.escote || [9, 9])); return q; };
   const luzBoca = () => { const g = C.gesto, W = C.pesos, a = Math.min(1, W[g.JawOpen] * 1.5 + W[g.MouthUpperUpLeft] * .7 + W[g.MouthSmileLeft] * .5 + W[g.MouthLowerDownLeft] * .4); mats.dientes.color.setRGB(.30 + .56 * a, .30 + .57 * a, .31 + .60 * a); };  // la boca casi cerrada queda a oscuras
   return { C, pelo, mats, viste, luzBoca };
 }

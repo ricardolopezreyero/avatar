@@ -1,7 +1,7 @@
 # RLR · De Avatar a la isla: saca a una persona con el esqueleto, los gestos y los materiales que usa Isla La Encantada — Ricardo López Reyero
 #   python3 isla.py comun DATOS ISLA SALIDA/    lo que comparten todas (una vez): cuerpo.glb y uniforme.glb, cada uno con su versión ligera, y comun.json (huesos y clips)
 #   python3 isla.py 5.6   DATOS ISLA SALIDA/    lo de cada una: v56.glb (cabeza y pelo, de cerca) · v56.ligera.glb (lo mismo, con la quinta parte) · v56.json y v56.npz (ficha y figura de lejos)
-#   python3 isla.py comun_h …  ·  isla.py H1 …     lo mismo para los hombres: comun_h.json, cuerpo_h.glb y h1.glb (su molde está en DATOS/hombre)
+#   python3 isla.py comun_h …  ·  isla.py H1 …     lo mismo para los hombres: comun_h.json, cuerpo_h.glb, uniforme_h.glb y h1.glb (su molde está en DATOS/hombre; de H51 en adelante, uniforme)
 #   python3 isla.py junta SALIDA/ ISLA          gente.json (la lista) y lejos.0.glb, lejos.1.glb… (las figuras de lejos, de 20 en 20)
 #     DATOS   la carpeta web/cinco/datos (lo de todas en la raíz, lo suyo en v56/)      ISLA   la carpeta del repositorio de la isla
 # Todas tienen el mismo cuerpo, así que se baja y se guarda una sola vez; cada una trae sólo su cabeza y el tono de su piel. 5.1 a 5.50 son para
@@ -17,7 +17,7 @@ from PIL import Image
 _RLR = "Ricardo López Reyero"
 if sys.argv[1] == 'junta': sys.path.insert(0, sys.argv[3] + '/herramientas/estudio'); import isla_junta; isla_junta.junta(Path(sys.argv[2])); sys.exit()
 COMUN = sys.argv[1][:5] == 'comun'; HOMBRE = sys.argv[1][0] == 'H' or sys.argv[1] == 'comun_h'; VER, DATOS, ISLA, SAL = ('H1' if HOMBRE else '5.1') if COMUN else sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
-if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = False       # los hombres: h1, h2… (por ahora, todos de visita)
+if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = NUM > 50       # los hombres: h1 a h50 de visita; de h51 en adelante trabajan aquí y llevan uniforme
 else: ID = 'v' + VER.replace('.', ''); NUM = int(VER.split('.')[1]); EQUIPO = NUM > 50
 _H = '_h' if HOMBRE else ''; SAL.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ISLA / 'herramientas/estudio')); import glb; import multitud as mul
@@ -199,7 +199,7 @@ def orillas():
     """Los puntos de las cuatro orillas de la playera (cuello, mangas y ruedo), con el ancho de su franja."""
     p = R['playera.p'].reshape(-1, 3).astype(float); t = R['playera.i'].reshape(-1, 3).astype(int); _, u, inv = np.unique(np.round(p * 1e5).astype(int), axis=0, return_index=True, return_inverse=True); t = inv.ravel()[t]
     e, c = np.unique(np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1), axis=0, return_counts=True); a, b = p[u][e[c == 1][:, 0]], p[u][e[c == 1][:, 1]]; q = np.concatenate([a * (1 - k) + b * k for k in (0, .5)])
-    return q, np.where(q[:, 1] > 1.33, .017, np.where(np.abs(q[:, 0]) > .19, .017, .024))
+    y = de_ella(q[:, 1]); return q, np.where(y > 1.33, .017, np.where(np.abs(q[:, 0]) > (.23 if HOMBRE else .19), .017, .024))
 
 
 def franja(p, n):
@@ -212,7 +212,7 @@ def parche(mat, cx, cy, ancho, alto_p, nx, ny, sube, plano=False):
     """Un rectángulo pegado al frente de la playera: el bordado sigue la tela; la placa del nombre es plana."""
     from scipy.interpolate import LinearNDInterpolator
     from scipy.spatial import cKDTree
-    p, n = R['playera.p'].reshape(-1, 3).astype(float), R['playera.n'].reshape(-1, 3) / 32767.; k = (n[:, 2] > .15) & (p[:, 1] > 1.1); fz = LinearNDInterpolator(p[k][:, :2], p[k][:, 2]); u, v = [q.ravel() for q in np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny))]
+    p, n = R['playera.p'].reshape(-1, 3).astype(float), R['playera.n'].reshape(-1, 3) / 32767.; k = (n[:, 2] > .15) & (de_ella(p[:, 1]) > 1.1); fz = LinearNDInterpolator(p[k][:, :2], p[k][:, 2]); u, v = [q.ravel() for q in np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny))]
     x, y = cx + (u - .5) * ancho, cy + (.5 - v) * alto_p; h = .004; nn = np.stack([-(fz(x + h, y) - fz(x - h, y)) / (2 * h), -(fz(x, y + h) - fz(x, y - h)) / (2 * h), 0 * x + 1], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True)
     if plano:
         N = nn.mean(0); N /= np.linalg.norm(N); X_ = np.cross([0, 1, 0], N); X_ /= np.linalg.norm(X_); Y_ = np.cross(N, X_); c = np.array([cx, cy, 0]); q = X_ * ((u - .5) * ancho)[:, None] + Y_ * ((.5 - v) * alto_p)[:, None]; z0 = max(fz(cx + a[0], cy + a[1]) - a[2] for a in q); q = q + [cx, cy, z0] + N * sube; nn = np.tile(N, (len(q), 1))
@@ -227,7 +227,7 @@ def cabeza():
 
 def vestida(uniforme):
     pieza('cuerpo', P, Mj, 'piel_cuerpo', ver=R['ver.piel_cuerpo']); pieza('camisa', R, Mr, 'playera', zona=franja if uniforme else (0, 0, 1), uv=cil, franja=uniforme); pieza('pantalon', R, Mr, 'pantalon', zona=(0, 0, 1), uv=cil); pieza('tenis', R, Mr, 'tenis', zona=(0, 0, 1), uv=cil); pieza('tenis', R, Mr, 'tenis_suela', zona=(0, 0, 1), uv=cil)
-    if uniforme: parche('bordado', .066, 1.318, .084, .052, 9, 6, .0016); parche('placa', -.066, 1.322, .058, .0182, 3, 2, .0022, True)
+    if uniforme: parche('bordado', .080 if HOMBRE else .066, a_el(1.318), .084, .052, 9, 6, .0016); parche('placa', -.080 if HOMBRE else -.066, a_el(1.322), .058, .0182, 3, 2, .0022, True)
 
 
 def cuelga(p):
@@ -308,7 +308,7 @@ def tex(n, ligera=False):
 rgb = lambda h: [float(v) for v in lin(np.array([int(h[k:k + 2], 16) for k in (1, 3, 5)]) / 255.)] + [1.]
 DE_ARRIBA = '#f3f0e8 #cf6f86 #2f5f6c #dfc7d2 #26262b #9fb59b #b03a48 #a9c6de #7a2f3a #d6a94a #2b3a55 #b8a9d4 #eeeae0 #5fb6b0 #8c3b4a #7c8450 #bcd3c3 #44607e #c9698c #efe3b8 #4d6b57 #6d7fb3 #87a7c7 #a88bb0 #e6d36c'.split()
 DE_ABAJO = '#26262b #eeeae0 #34465c #dfe1e0 #413a45 #6f7f8a #f3f0e8 #4a5a4c #50576b #2b3a55'.split()
-FIJA = {1: ('#e2d9c8', '#34465c'), 2: ('#9dbbae', '#26262b'), 3: ('#cf6f86', '#efe9dd'), 4: ('#2a2b30', '#dfe1e0'), 5: ('#93b6cc', '#ece6da'), 6: ('#f3f0e8', '#26262b')}
+FIJA = {1: ('#f3f0e8', '#2b3a55')} if HOMBRE else {1: ('#e2d9c8', '#34465c'), 2: ('#9dbbae', '#26262b'), 3: ('#cf6f86', '#efe9dd'), 4: ('#2a2b30', '#dfe1e0'), 5: ('#93b6cc', '#ece6da'), 6: ('#f3f0e8', '#26262b')}
 
 
 def ropa_de(n):
@@ -320,8 +320,7 @@ def ropa_de(n):
     return par
 
 
-FIJA_H = [('#f3f0e8', '#2b3a55')]
-CAMISA, PANT = FIJA_H[(NUM - 1) % len(FIJA_H)] if HOMBRE else ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_de(NUM); VIVO = '#a8834a'
+CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_de(NUM); VIVO = '#a8834a'
 MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), cara_lig=('cabeza', 'cara_lig', 'cara_n_lig', 'cara_o_lig', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df'), vivo=('vivo', 'blanca', None, None, VIVO), bordado=('bordado', 'bordado', None, None, VIVO), placa=('placa', 'blanca', None, None, None))
 TODA = hace('plena', not COMUN, 'uniforme' if EQUIPO else 'cuerpo')                        # completa: da las medidas y la figura de lejos
 piso = min(a['p'][:, 1].min() for m, a, _ in TODA); baja = np.array([0, piso, 0])
@@ -428,7 +427,7 @@ def guarda(n, piezas, ligera=False):
 
 f22 = SAL / (ID + '.22.glb')
 if not COMUN: tri = guarda(ID, hace('plena', True, None)), guarda(ID + '.ligera', hace('ligera', True, None), True)
-else: tri = {n: [guarda(n + _H, hace('plena', False, n)), guarda(n + _H + '.ligera', hace('ligera', False, n), True)] for n in (('cuerpo',) if HOMBRE else ('cuerpo', 'uniforme'))}
+else: tri = {n: [guarda(n + _H, hace('plena', False, n)), guarda(n + _H + '.ligera', hace('ligera', False, n), True)] for n in ('cuerpo', 'uniforme')}
 escribe(f22, False, list(franja_aparte(TODA)))
 ip, ik = nom.index('muslo_i'), nom.index('pierna_i'); pan = next(a for m, a, _ in TODA if m == 'pantalon'); me = PM[ip] * .42 + PM[ik] * .58; s_ = np.abs(pan['p'] - baja - me) < [.05, .03, .3]; apoyo = float((pan['p'] - baja - me)[s_.all(1), 2].max()) + .028; alto_ = float(max(a['p'][:, 1].max() for m, a, _ in TODA) - piso)
 

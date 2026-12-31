@@ -11,8 +11,10 @@ def islas(p):
     I = p['I'].reshape(-1, 3).astype(int); n = len(p['POSITION']); return connected_components(csr_matrix((np.ones(2 * len(I)), (np.r_[I[:, 0], I[:, 1]], np.r_[I[:, 1], I[:, 2]])), (n, n)), directed=False)
 
 
-def tarjetas(f, cara, G9=10, ncl=110):
+def tarjetas(f, cara, antes=None, G9=10, ncl=110):
     p = lee(f)[1][0]; V, N, T, uv, I = p['POSITION'].astype(float), p['NORMAL'][:, :3].astype(float), p['TANGENT'].astype(float), p['TEXCOORD_0'].astype(float), p['I'].reshape(-1, 3); n, l = islas(p)
+    if antes is not None and len(antes) == len(cara['p']):      # si la cabeza cambió de forma, el peinado se va con ella
+        d, q = cKDTree(antes).query(V, 24); w = 1 / (d + .004) ** 2; w /= w.sum(1, keepdims=True); V = V + ((cara['p'] - antes)[q] * w[..., None]).sum(1)
     v0, v1 = np.full(n, 9.), np.full(n, -9.); np.minimum.at(v0, l, uv[:, 1]); np.maximum.at(v1, l, uv[:, 1]); u = (uv[:, 1] - v0[l]) / np.maximum(v1 - v0, 1e-6)[l]
     # la hebra guía de cada mechón: su línea de en medio, en diez puntos
     H = np.zeros((n, G9, 3)); o = np.argsort(l, kind='stable'); c = np.r_[0, np.cumsum(np.bincount(l))]

@@ -49,7 +49,19 @@ def torso_de_hombre(V, W):
     V[:] = Q[k]
 
 
-if HOMBRE: B[0]['POSITION'] = B[0]['POSITION'].astype(float); torso_de_hombre(B[0]['POSITION'], WB); C[0]['POSITION'][costura[0]] = B[0]['POSITION'][costura[1]]
+def forma_nueva(f):
+    """La forma del cuerpo y la cara que se cuida de cerca (/hombre/), pasada a este molde por amolda.py: mismos puntos, mismas amarras; sólo cambia de lugar la piel."""
+    z = np.load(f); B[0]['POSITION'] = z['cuerpo'].astype(float); s, q = costura
+    for i in range(len(C)): C[i]['POSITION'] = z[f'c{i}'].astype(float)
+    C[0]['POSITION'][s] = B[0]['POSITION'][q]
+    for i in (3, 4): v = C[i]['POSITION']; R0[IH['eye_l' if v[:, 0].mean() > 0 else 'eye_r']] += (v - crudo[i]).mean(0)
+    for p, c in ((B[0], crudo_b), (C[0], crudo[0])):      # las normales giran lo mismo que giró la superficie (y se conserva el alisado de las costuras)
+        _, g = np.unique(c.round(6), axis=0, return_inverse=True); g = g.ravel(); F = g[p['I'].reshape(-1, 3)]; a, b = np.zeros((g.max() + 1, 3)), np.zeros((g.max() + 1, 3)); a[g], b[g] = c, p['POSITION']; n = p['NORMAL'][:, :3].astype(float) + normales(b, F)[g] - normales(a, F)[g]; p['NORMAL'] = (n / np.linalg.norm(n, axis=1, keepdims=True)).astype('f4')
+    n = B[0]['NORMAL'][q] + C[0]['NORMAL'][s]; n /= np.linalg.norm(n, axis=1, keepdims=True); B[0]['NORMAL'][q] = n; C[0]['NORMAL'][s] = n
+
+
+if HOMBRE and os.path.exists(D + '/forma.npz'): forma_nueva(D + '/forma.npz')
+elif HOMBRE: B[0]['POSITION'] = B[0]['POSITION'].astype(float); torso_de_hombre(B[0]['POSITION'], WB); C[0]['POSITION'][costura[0]] = B[0]['POSITION'][costura[1]]
 
 # ---------- la piel como una sola superficie, para cortar la ropa ----------
 class Entera(Piel):
@@ -107,6 +119,25 @@ def cuelga(p, aire=.006, caida=.10, desde=1.375):
     v = Z[g]; N = normales(Z, F)[g]; s_ = np.where(np.linalg.norm(p['NORMAL'], axis=1, keepdims=True) > .5, 1, np.sign((N * p['NORMAL']).sum(1, keepdims=True) + 1e-9)); m = np.linalg.norm(v - p['POSITION'], axis=1) > 1e-4; p['NORMAL'][m] = (N * s_)[m]; p['POSITION'] = v
 
 
+def recta(p, caida=.075, adentro=.17, desde=.80, orla=.004):
+    """El pantalón cae: sigue el muslo y de ahí baja casi derecho, sin pegarse a la rodilla ni a la pantorrilla. Sólo empuja hacia afuera."""
+    v = p['POSITION'].astype(float); n = 72; T = np.arange(n) / n * 2 * np.pi; yy = np.arange(0, 1.0, .005); y0, y1 = a_el(desde), a_el(desde - .14)
+    for l, sg in (('l', 1), ('r', -1)):
+        k = (v[:, 0] * sg > 0) & (v[:, 1] < y0 + .06); hs = np.array([R0[IH[h + '_' + l]] for h in ('foot', 'calf', 'thigh')]); c = np.c_[np.interp(v[:, 1], hs[:, 1], hs[:, 0]), np.interp(v[:, 1], hs[:, 1], hs[:, 2] + [.012, .0, .0])]; d = v[:, [0, 2]] - c; an = np.arctan2(d[:, 0], d[:, 1]) % (2 * np.pi); r0 = np.hypot(*d.T); Q = np.zeros((len(yy), n))
+        for i, h in enumerate(yy):
+            m = k & (abs(v[:, 1] - h) < .008)
+            if m.sum() < 24: continue
+            o = np.argsort(an[m]); Q[i] = np.interp(T, an[m][o], r0[m][o], period=2 * np.pi)
+        hay = np.where(Q.max(1) > 0)[0]; cae = adentro + (caida - adentro) * suave(-.55, .15, np.sin(T) * sg)      # por dentro entra más: las dos piernas no se estorban
+        for i in range(hay.max() - 1, hay.min() - 1, -1): Q[i] = np.maximum(Q[i], Q[i + 1] - cae * .005)
+        Q[:hay.min()] = Q[hay.min()]; Q[hay.max() + 1:] = Q[hay.max()]; Q = gaussian_filter1d(gaussian_filter1d(Q, 5, axis=0, mode='nearest'), 3, axis=1, mode='wrap'); j = np.clip(v[:, 1] / .005, 0, len(yy) - 1.001); i = j.astype(int); f = j - i; q = an / (2 * np.pi) * n; a = q.astype(int) % n; b = (a + 1) % n; h = q - q.astype(int); R1 = (Q[i, a] * (1 - h) + Q[i, b] * h) * (1 - f) + (Q[i + 1, a] * (1 - h) + Q[i + 1, b] * h) * f
+        rod = np.exp(-((v[:, 1] - hs[1, 1] + .03) / .10) ** 2) * suave(.2, -.6, np.cos(an)); baja_ = suave(a_el(.26), a_el(.10), v[:, 1]); R1 += .0030 * rod * np.sin(v[:, 1] * 105 + 1.4 * np.sin(an * 2)) + .0036 * baja_ * np.sin(v[:, 1] * 88 + 2.2 * np.cos(an + .6)) * (.6 + .4 * np.cos(an * 2 + 1)) + .0022 * suave(.80, .55, v[:, 1]) * np.cos(an * 5 + 5 * v[:, 1])      # arrugas atrás de la rodilla y donde la tela descansa en el zapato
+        w = k * suave(y0, y1, v[:, 1]); q = np.maximum(R1 - r0, 0) * w; v[:, 0] += np.sin(an) * q; v[:, 2] += np.cos(an) * q
+    _, g = np.unique(p['POSITION'].round(4), axis=0, return_inverse=True); g = g.ravel(); F = g[np.asarray(p['I']).reshape(-1, 3)]; Z = np.zeros((g.max() + 1, 3)); Z[g] = v; A = vecinos(F, len(Z))
+    for _ in range(3): Z += .4 * suave(y0, y1, Z[:, 1])[:, None] * (A @ Z - Z)
+    v = Z[g]; N = normales(Z, F)[g]; m = np.linalg.norm(v - p['POSITION'], axis=1) > 1e-4; s_ = np.sign((N * p['NORMAL']).sum(1, keepdims=True) + 1e-9); p['NORMAL'][m] = (N * s_)[m]; p['POSITION'] = v
+
+
 def lejos_de_orilla(P, QV, QF, cerca=.045, margen=.05):
     """¿Este punto de piel está bajo una prenda y lejos de sus orillas? (las axilas y la entrepierna, donde la tela hace pliegues y desde afuera no se ve si está tapado). La de tirantes no entra: su axila va abierta."""
     r = np.zeros(len(P), bool)
@@ -146,11 +177,12 @@ for n in R:
     if n.startswith(('balerina', 'tenis')): pie(R[n])
     elif HOMBRE:
         if n in ('playera', 'gym_camiseta'): cuelga(R[n], .005 if n == 'playera' else .0035, .15 if n == 'playera' else .20)
+        if HOMBRE and n == 'pantalon': recta(R[n])
         if n == 'gym_camiseta': R[n]['W'] = R[n]['W'] * np.where(P.br, suave(1.325, 1.375, de_ella(R[n]['POSITION'][:, 1]))[:, None], 1) + 1e-6 * (np.arange(83) == IH['spine_04']); R[n]['W'] /= R[n]['W'].sum(1, keepdims=True)      # abajo de la axila, la de tirantes sigue al pecho y no al brazo: no se jala al levantarlo
         suelta(R[n], 45 if n == 'playera' else 14)
     elif n.endswith('falda'): falda_piernas(R[n])
 CONJ = {'diario': ['playera', 'pantalon', 'tenis', 'tenis_suela'], 'gym': ['gym_top', 'gym_malla', 'tenis', 'tenis_suela'], 'vestido': ['azul_top', 'azul_falda', 'balerina', 'balerina_suela'], 'noche': ['noche_top', 'noche_falda', 'balerina', 'balerina_suela'], 'alberca': ['alberca_traje'], 'deportivo': []}
-if HOMBRE: CONJ = {'diario': ['playera', 'pantalon', 'tenis', 'tenis_suela'], 'gym': ['gym_camiseta', 'gym_short', 'tenis', 'tenis_suela']}
+if HOMBRE: CONJ = {'diario': ['playera', 'pantalon', 'tenis', 'tenis_suela'], 'gym': ['gym_camiseta', 'gym_short', 'tenis', 'tenis_suela'], 'sol': ['gym_short']}
 
 # ---------- mallas finales ----------
 MA = {}
@@ -246,7 +278,7 @@ for q in list(FORMAS):
     if q in R or q == 'piel_cuerpo': FORMAS[q] = [(k + 52, *r) for k, *r in FORMAS[q]]
 
 # ---------- pelo en tarjetas que siguen a hebras guía ----------
-if HOMBRE: import pelo_corto; PO, NO, UV, TA, GI, FP, GU_, ncl, G9, CUERO = pelo_corto.tarjetas(PEI, MA['piel_cara'])
+if HOMBRE: import pelo_corto; PO, NO, UV, TA, GI, FP, GU_, ncl, G9, CUERO = pelo_corto.tarjetas(PEI, MA['piel_cara'], crudo[0])
 else:
     z = np.load(PEI); GU = z['guias'].astype(float); FU = z['fuera'].astype(float); capa = z['capa']; suel = z['suelto']; rg = np.random.default_rng(5); ns = 22; t0 = 43 * np.linspace(0, 1, ns) ** 1.18; a0 = np.floor(t0).astype(int).clip(0, 42); fr = (t0 - a0)[None, :, None]
     L = GU[:, a0] * (1 - fr) + GU[:, a0 + 1] * fr; N = FU[:, a0] * (1 - fr) + FU[:, a0 + 1] * fr; tg = np.gradient(L, axis=1); tg /= np.linalg.norm(tg, axis=2, keepdims=True) + 1e-9; N -= tg * (N * tg).sum(2, keepdims=True); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
