@@ -259,6 +259,8 @@ La misma receta de M1 con lo aprendido en las 800. De cerca está en `/siete/`; 
 Para probar un ajuste sin rearmarla: `node fabrica/mujer/siete/prueba.cjs web SALIDA siete 'vista=cara' '{"hair":{"part":0.2}}'`.
 Para rehacer la que se mueve: `mueve.py` con `siete/persona` y `siete/elegido.json`, luego `clona.py` con `siete/ficha.json` e `isla.py 7.1`.
 
+Para verla dentro de Unreal, con su misma cara: `fabrica/unreal/siete/`, en este orden: `meta.py`, `amolda.py`, `mezcla_piel.py`, `viste.py` (sus ajustes van en `viste.json`), `luz.py`. Si la vista se queda en un cuadro viejo: `despierta.py` y `redibuja.sh`. `arma.py` junta las tres fotos (Unreal, página de cerca, isla) con su peso. Los archivos de Epic no van en el repositorio.
+
 ### M1, la mujer hecha desde un retrato
 
 Nace como H1: un retrato inventado (ninguna persona real) → cara en 3D → piel limpia. Tiene página de cerca en `/mujer/` y también camina, gesticula y entra a la isla (`v61`, la primera de la lista para escoger).
