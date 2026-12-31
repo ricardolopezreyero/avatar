@@ -62,7 +62,7 @@ HOMBRE = variantes([(n, (N, E, C(.72, .6), C(1.2, .7, .010), C(1., .45, .018, la
     ('BrushCut', (N, E, C(.6, .6), C(1.5, .6, .006))), ('CurlyFade', (N, E, C(.75, .7), C(1.3, .7, .008), C(1.15, .5, .014, lado=1), C(1.45, 1., .004, .05))), ('Coil', (N, C(.7), C(1.4), C(1.9, 1.2), C(1.6, .6, .008))), ('AfroFade', (N, C(.7, .7), C(1.35, .7), C(1.7, 1.1), C(1.2, .5, .012, lado=1))),
     ('FauxMohawk', (N, C(.7), C(1.25, .8, .008), C(1., .5, .014, lado=1))), ('Mohawk', (N, C(.65))),
     ('M_Layered', (N, E, C(largo=.8), C(largo=1.2, cuerpo=.05, lado=1))), ('M_SideSweptFringe', (N, E, C(largo=.75), C(largo=1.2, cuerpo=.06, lado=1))), ('M_BobSlick', (N, E, C(largo=1.3))), ('M_BobMessy', (N, E, C(largo=.75, cuerpo=.05), C(largo=1.25, cuerpo=.06, onda=.006, paso=.08, lado=1))),
-    ('S_Pixie', (N, E, C(.8, .7, .006), C(1.15, 1., .008, .05, 1))), ('S_BobLayered', (E, C(largo=.7, cuerpo=.04), C(largo=1.15, onda=.006, paso=.08))), ('S_Updo', (N, E)), ('S_LowPonytail', (N, C(largo=.7, lado=1))), ('M_TwistedBraids', (N, E, C(largo=.7), C(largo=1.3, lado=1))), ('L_AfroCurly', (C(.7), C(.85, lado=1)))]); assert len(HOMBRE) == 100, len(HOMBRE)
+    ('Messy', (C(1.15, .5, .022),)), ('Casual', (C(.6, .5),)), ('Clean', (C(1.5, .8, .012, .08),)), ('SlickBack', (C(1.15, .4, .010, .04),)), ('S_BobLayered', (E, C(largo=.7, cuerpo=.04), C(largo=1.15, onda=.006, paso=.08))), ('SweptUp', (C(1.45, .4, .016),)), ('Messy', (C(1.45, .4, .012, .05, 1),)), ('CurlyFade', (C(.6, .45, .006),)), ('AfroFade', (C(1.5, .45, .010),)), ('BrushCut', (C(.8, .35, .004),)), ('Casual', (C(1.5, .5, .014, .06),)), ('S_LowPonytail', (N, C(largo=.7, lado=1))), ('L_AfroCurly', (C(.7), C(.85, lado=1)))]); assert len(HOMBRE) == 100, len(HOMBRE)
 CIEN = dict(M=MUJER, H=HOMBRE)
 
 
