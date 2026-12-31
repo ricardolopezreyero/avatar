@@ -5,11 +5,11 @@
  "madre": "5.26",
  "rol": "huesped",
  "peinado": {
-  "espejo": false,
-  "onda": 1.15,
-  "rizo": 0.14,
-  "largo_mas": 0.06,
-  "volumen": 1.12,
+  "espejo": true,
+  "onda": 0.6,
+  "rizo": 0.15,
+  "largo_mas": 0.02,
+  "volumen": 1.0,
   "semilla": 501
  },
  "pelo": {
@@ -19,9 +19,9 @@
  },
  "web": {
   "iris": [
+   92,
    104,
-   116,
-   84
+   78
   ],
   "iris_centro": [
    118,

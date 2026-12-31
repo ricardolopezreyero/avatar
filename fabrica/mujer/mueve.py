@@ -17,6 +17,21 @@ G.astype('f4').tofile(W + '/forma.f32'); np.savez(W + '/am.npz', cara=crudo[0])
 u = W + '/ue'; os.path.exists(u) or os.symlink(os.path.abspath(BA), u); corre = lambda *x: subprocess.run([sys.executable, *x], check=True)
 corre(H + '/amolda_cara.py', u, W + '/am.npz', W + '/forma.f32', W + '/cara.npz'); z = np.load(W + '/cara.npz'); nueva = [z[f'c{i}'].astype(float) for i in range(len(C))]
 corre(H + '/amolda_piel.py', u, W + '/cara.npz', W + '/forma.f32', PE + '/limpia2.jpg', BAR, SAL + '/cara_piel.png', '0')
+
+
+def maquilla(f, V, uv):
+    """La piel viene de un retrato con luz pareja: un poco de rubor, labio con más color y la línea de las pestañas, para que de lejos la cara no se vea plana. Todo se mide en metros sobre la cara."""
+    from PIL import Image; from scipy.interpolate import LinearNDInterpolator as Li; from scipy.ndimage import gaussian_filter
+    I = np.asarray(Image.open(f).convert('RGB'), 'f4') / 255; L = 512; yy, xx = np.mgrid[0:L, 0:L] / (L - 1.); k = V[:, 2] > .02; Q = Li(uv[k], V[k])(xx, yy); Q = np.nan_to_num(Q, nan=9.); sv = lambda x: x * x * (3 - 2 * x)
+    ojos = [c.mean(0) for c in nueva[3:5]]; oy = np.mean([o[1] for o in ojos]); caso = lambda d, r: sv(np.clip(1 - d / r, 0, 1)); X, Y = abs(Q[..., 0]), Q[..., 1]
+    rubor = caso(np.hypot((X - .047) / 1.35, (Y - oy + .036 - (X - .047) * .55) / .85), .026); hueso = caso(np.hypot(X - .046, (Y - oy + .016) * 1.6), .017); nariz = caso(np.hypot(X * 2.2, (Y - oy + .02) * .55), .018)
+    otra = lambda m: np.asarray(Image.fromarray(gaussian_filter(m, 2).astype('f4')).resize(I.shape[1::-1], Image.BICUBIC))[..., None]
+    I = I * (1 - otra(rubor) * np.array([.02, .115, .095])) ; I = I * (1 + .035 * otra(np.maximum(hueso, nariz * .7)))
+    m = np.asarray(Image.open(AQ + '/../web/labios.png').resize(I.shape[1::-1], Image.BICUBIC), 'f4')[..., None] / 255; I = I * (1 - m * np.array([.05, .20, .15]))
+    Image.fromarray((I.clip(0, 1) * 255).round().astype('u1')).save(f)
+
+
+maquilla(SAL + '/cara_piel.png', nueva[0], C[0]['TEXCOORD_0'])
 def normales(P, F):
     N = np.zeros_like(P); q = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); [np.add.at(N, F[:, k], q) for k in range(3)]; return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)
 b = bytearray(open(BA + '/cara.glb', 'rb').read()); m = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + m]); o = 28 + m; P = [p for q in j['meshes'] for p in q['primitives']]
