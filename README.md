@@ -244,6 +244,21 @@ Sin `forma.npz`, el torso se corrige en `torso_de_hombre()` (`cinco.py`): costil
 
 Pendiente: en «Saludar con beso en la mejilla» se queda a 6 cm.
 
+### 7.1, la versión 7 de mujer (31 de diciembre de 2026)
+
+La misma receta de M1 con lo aprendido en las 800. De cerca está en `/siete/`; se mueve en la página principal (`?quien=7.1`) y en la isla es `v71`.
+
+| Qué cambió | Dónde |
+|---|---|
+| Rostro inventado, escogido de unos 70 retratos | `fabrica/mujer/siete/retratos7.py`, `retoque7.py` |
+| Piel a 4096: cejas a su color, sin pestañas pintadas dobles ni manchas grises, con su poro | `fabrica/mujer/siete/limpia7.py` |
+| Pelo más fino y con puntas aclaradas, algodón y crepé mate en vez de tela brillosa | `fabrica/mujer/siete/parches7.py` (lo usa `arma.py` si `elegido.json` dice `"version": 7`; M1 y H1 no cambian) |
+| Luz de belleza, seis peinados, ocho conjuntos, gesto amable | `web/siete/index.html`, bloque `quien` |
+| Rasgos, cuerpo y maquillaje · pelo y ojos de la que se mueve | `fabrica/mujer/siete/elegido.json` · `ficha.json` |
+
+Para probar un ajuste sin rearmarla: `node fabrica/mujer/siete/prueba.cjs web SALIDA siete 'vista=cara' '{"hair":{"part":0.2}}'`.
+Para rehacer la que se mueve: `mueve.py` con `siete/persona` y `siete/elegido.json`, luego `clona.py` con `siete/ficha.json` e `isla.py 7.1`.
+
 ### M1, la mujer hecha desde un retrato
 
 Nace como H1: un retrato inventado (ninguna persona real) → cara en 3D → piel limpia. Tiene página de cerca en `/mujer/` y también camina, gesticula y entra a la isla (`v61`, la primera de la lista para escoger).
