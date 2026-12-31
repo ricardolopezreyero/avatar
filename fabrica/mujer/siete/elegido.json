@@ -126,7 +126,7 @@
    0.38,
    0.37
   ],
-  "fuerza": 0.42,
+  "fuerza": 0.36,
   "hondo": 1.04,
   "sombra": 0.12,
   "tono": [
@@ -135,5 +135,5 @@
    0.42
   ]
  },
- "alegre": true
+ "alegre": false
 }
