@@ -31,7 +31,9 @@ Este hombre no existe: su retrato lo inventó una máquina y no se parte de la f
 | La malla de cabeza y cuerpo y sus gestos | [Google GNM v4](https://github.com/google/GNM); la lengua, de Salvador Medina | Apache 2.0 (`web/hombre/motor/licencias/GNM.txt`) y MIT |
 | La tela que se mueve | [three-drape](https://github.com/serdarozturk/three-drape) y [NeDO](https://github.com/zhojyu/nedo) | Apache 2.0 |
 | La luz de estudio | [Poly Haven](https://polyhaven.com) | CC0 |
-| El retrato inventado del que salió la cara | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Apache 2.0 |
+| La forma del cuerpo de H1 (torso, brazos, piernas, manos y pies) | [MakeHuman](https://github.com/makehumancommunity/makehuman) | CC0 |
+| El relieve fino de la piel, leído de fotos inventadas | [Marigold Normals](https://huggingface.co/prs-eth/marigold-normals-v1-1) | OpenRAIL++ |
+| El retrato inventado del que salió la cara, y las fotos inventadas de la piel del cuerpo | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Apache 2.0 |
 
 Los avisos completos de cada pieza vienen en `web/hombre/motor/CREDITS.md` y deben acompañar a las copias.
 

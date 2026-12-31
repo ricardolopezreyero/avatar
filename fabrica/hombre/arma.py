@@ -1,12 +1,13 @@
 """RLR · Arma la página del hombre (web/hombre) con las piezas de photohuman que de verdad usa — Ricardo López Reyero
 Copia del motor (github.com/super3/photohuman, MIT) sólo lo que se importa al abrir, la ropa de hombre y la luz de estudio, y pone a nuestra persona.
-    python3 fabrica/hombre/arma.py CARPETA_PHOTOHUMAN CARPETA_PERSONA elegido.json
+    python3 fabrica/hombre/arma.py CARPETA_PHOTOHUMAN CARPETA_PERSONA elegido.json CARPETA_CUERPO
 CARPETA_PERSONA trae lo que saca persona.cjs: base.f32, yo.json, limpia2.jpg (color sin lunares grandes ni manchas de luz) y relieve.jpg; elegido.json trae sus ajustes."""
 import json, os, re, shutil, sys
 import numpy as np
 from PIL import Image
 _RLR = "Ricardo López Reyero"
-PH, YO, EL = sys.argv[1:4]; AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'hombre'); M = os.path.join(AQUI, 'motor')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from parches import parches
+PH, YO, EL, CU = sys.argv[1:5]; AQUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'hombre'); M = os.path.join(AQUI, 'motor')
 ROPA = ['tee', 'shirt', 'hoodie', 'singlet', 'jeans', 'chinos', 'shorts', 'sneakers']; LUZ = ['softbox']
 if os.path.isdir(M): shutil.rmtree(M)
 def copia(f, a=None):
@@ -45,4 +46,5 @@ for i, n in (('h1', 2048), ('h1_movil', 1024)):
         t[a] = f'h1/{a}_{n}.jpg'; im = Image.open(os.path.join(YO, de + '.jpg')).convert('RGB'); im.resize((n, n), Image.LANCZOS).save(os.path.join(M, 'assets/people', t[a]), quality=93, subsampling=0)
     L.append(dict(id=i, name='H1', age=35, retrato=True, far=yo['far'], pitch=yo['pitch'], scale=k, mesh='h1/mesh.bin', albedo=t['color'], relief=t['relieve'], params={**yo['params'], **el['params']}))
 json.dump(L, open(os.path.join(M, 'assets/people/index.json'), 'w'), separators=(',', ':'))
+parches(M, CU)   # el cuerpo propio de H1
 print(len(vistos), 'archivos de código', '·', round(sum(os.path.getsize(os.path.join(d, f)) for d, _, F in os.walk(M) for f in F) / 1e6, 1), 'MB')

@@ -9,7 +9,7 @@ const NEAREST = 5e-3, BESIDE = .012, PUSH = .004;         // cloth keeps the dis
 const COMMON = `uniform sampler2D tX,tPos,tPosP,tSkin,tGap;uniform usampler2D tRing;uniform float uF;
 ivec2 at(uint i){return ivec2(int(i&511u),int(i>>9));}
 vec3 body(uint i,float f){return mix(texelFetch(tPosP,at(i),0).xyz,texelFetch(tPos,at(i),0).xyz,f);}
-uint near(uint i,int k){uint r=texelFetch(tRing,at(i),0)[k>>1];return (k&1)==0?r&65535u:r>>16;}`;
+uint near(uint i,int k){uint r=texelFetch(tRing,at(i),0)[k>>1];return uint(int(i)+((k&1)==0?int(r<<16)>>16:int(r)>>16));}`;
 /** Two steps along the skin towards the sheet vertex, for its own part of the body (x) and the other one (y). Not where the vertex lies deep and straight behind the skin it covers: then an arm has just run
  *  into it, and looking for a nearer place would lead round to the far side of the arm. It stays with its place instead and is pushed back out where it came from. */
 const FS_TRACK = COMMON + `uniform sampler2D tNear,tNrm;out vec4 o;

@@ -55,10 +55,11 @@ const FS_PROBE = `out vec4 o;uniform sampler2D tIn;void main(){int i=int(gl_Frag
  vec2 p=i<4?vec2(i%2==0?.485:.515,i<2?.4815:.4635):i<8?vec2(i%2==0?.415:.585,i<6?.535:.72):vec2(.08+float(i-8)*.12,.052);
  o=vec4(textureLod(tIn,vec2(p.x,1.-p.y),i<4?3.:6.).rgb,1);}`;
 
+const FILAS = 95; // renglones por capa en skin_verts.png
 const VS = `layout(location=0) in uint aGeo;layout(location=1) in vec2 aUV;flat out uint vGeo;out vec3 vRest;out vec4 vA,vB,vW;out float vLift;uniform sampler2D tVerts;uniform vec2 uLift;uniform float uTall; /* template height over this person's height */
 void geometry(out vec3 P,out vec3 N,out vec3 Q,out vec2 uv){P=geoPos(aGeo);N=geoNrm(aGeo);Q=geoPrev(aGeo);uv=aUV;vGeo=aGeo;vRest=vec3(0);vLift=0.;vA=vB=vW=vec4(0);
 #ifdef SHADE
- vRest=geoRest(aGeo);ivec2 g=gt(aGeo);vA=texelFetch(tVerts,g,0);vA.xy=vA.xy*2.-1.;vB=texelFetch(tVerts,g+ivec2(0,74),0);vW=texelFetch(tVerts,g+ivec2(0,148),0)*4.-2.;
+ vRest=geoRest(aGeo);ivec2 g=gt(aGeo);vA=texelFetch(tVerts,g,0);vA.xy=vA.xy*2.-1.;vB=texelFetch(tVerts,g+ivec2(0,${FILAS}),0);vW=texelFetch(tVerts,g+ivec2(0,${2 * FILAS}),0)*4.-2.;
  mat3 h=mat3(uHeadM);vW.xyz=mix(vW.xyz,h*vW.xyz,smoothstep(1.40,1.50,vRest.y)); /* open directions turn with the head */
  vLift=(vRest.x>0.?uLift.x:uLift.y)*smoothstep(.09,.125,abs(vRest.x))*smoothstep(.9,1.,vRest.y*uTall)*smoothstep(1.44,1.36,vRest.y*uTall);vW=mix(vW,vec4(0,0,0,1),vLift); /* the shade between arm and side was worked out with the arms down: a raised arm leaves it */
 #endif
@@ -68,7 +69,7 @@ const FS = `in vec3 vRest;in vec4 vA,vB,vW;in float vLift; /* vW: how open the d
 uniform int uPart;uniform sampler2D tAlb,tDet,tM1,tM2,tLips,tWrk,tBody,tUnder;uniform sampler2DArray tFine;
 uniform vec4 uS0,uS1,uS2,uS3; /* tone redness freckles shine | pores relief wrinkles lipTint | stubble blush untextured melanin | warmth fuzz lipGloss - */
 uniform vec3 uLipC,uMean,uLipM;uniform vec4 uStub;uniform float uUnder;
-uniform sampler2D tInk;uniform float uInk;uniform vec4 uInkBox; /* tattoos, src/tattoo.js */
+uniform sampler2D tPiel;uniform float uPiel;uniform sampler2D tInk;uniform float uInk;uniform vec4 uInkBox; /* tattoos, src/tattoo.js */
 ${CLAY}${LIPS}
 const vec4 WIN=vec4(.2,.6,.36,.6); /* wrinkle window: u0, du, v0, dv */
 /* melanin works on absorbance, so it stays plausible from very pale to very dark */
@@ -118,13 +119,14 @@ void surface(inout Out o){
  float lips=M1.r,sock=vA.w,socket=vB.x,inner=max(vB.z*lips,sock),wetLid=M2.r,lid=M2.g;
  float oil=M1.g,skinny=(1.-lips)*(1.-sock)*(1.-socket),nail=0.,nailBy=0.,nailR=9.,nailW=0.;vec2 nq=vec2(0);int nk=-1;
  if(!head&&abs(vRest.x)>.18&&vRest.y<.9){vec2 q=vec2(.75+abs(vUV.x-.75),vUV.y);for(int k=0;k<5;k++)if(length(q-vec2(PLACE[k*14],PLACE[k*14+1]))<.0125)nk=k;if(nk>=0){nq=placeAt(nk,q);nailR=nailRim(nq);nailW=.5*length(vec2(length(ux),length(uy)))*240.;nail=smoothstep(1.02+nailW*.5,.97-nailW*.5,nailR);nailBy=smoothstep(1.7,1.4,nailR);}}
+ bool placa=!head&&vUV.x<.13&&vUV.y>.484&&vUV.y<.5;if(placa){B=vec4(.5,0.,0.,1.);nk=int(clamp(vUV.x/.0122-.328,0.,9.)+.5);nq=(vUV-vec2(.004+.0122*(float(nk)+.5),.492))/(.0042*.97);nailR=nailRim(vec2(min(nq.x,1.),nq.y));nailW=.02;nail=1.;nailBy=1.;}
  float palm=smoothstep(.04,.40,B.g)*(1.-nailBy),fold=0.,joint=0.,mmW=.5*length(vec2(length(ux),length(uy)))*1e3;int jk=-1;vec2 jq=vec2(0);
  if(!head&&abs(vRest.x)>.18&&vRest.y<.9){float n=.014;vec2 q=vec2(.75+abs(vUV.x-.75),vUV.y);for(int k=5;k<15;k++){float d=length(q-vec2(PLACE[k*14],PLACE[k*14+1]));if(d<n){n=d;jk=k;}}if(jk>=0){jq=placeAt(jk,q);joint=exp(-sq(jq.x*2.))*smoothstep(1.1,.4,abs(jq.y))*(1.-nailBy);}}
  float pit=head?smoothstep(.72,.42,M1.a)*step(abs(vUV.x-.5),.045)*step(abs(vUV.y-.5286),.024):0.; /* inside the nostrils */
  /* ---- relief ---- */
  float reach=head?smoothstep(.0,.03,rimD):0.;vec2 hs=D.xy*uS1.y*reach;float cav=D.z*uS1.y*reach,var=max(D.a-dot(D.xy,D.xy),0.)*uS1.y*uS1.y*lu*lv*reach; /* cav in mm */
- if(!head){vec2 t=1./vec2(textureSize(tBody,0));float l=max(0.,.5*log2(max(dot(ux,ux),dot(uy,uy)))+11.),e=exp2(l);vec2 u=TUV(vUV);float a=textureLod(tBody,u-vec2(t.x*e,0),l).r,b=textureLod(tBody,u+vec2(t.x*e,0),l).r,c=textureLod(tBody,u+vec2(0,t.y*e),l).r,d=textureLod(tBody,u-vec2(0,t.y*e),l).r;float k=smoothstep(.0,.04,rimD)*uS1.y;hs=vec2(b-a,d-c)*.5*.002/(t*e)*k;cav=(B.r-.5)*2.*k;
-  if(nailBy>0.){vec2 q=vec2(.75+abs(vUV.x-.75),vUV.y);const float s=1e-4;float h0=nailRise(nq,nailW);vec2 g=vec2(nailRise(placeAt(nk,q+vec2(s,0)),nailW),nailRise(placeAt(nk,q+vec2(0,s)),nailW))-h0;if(vUV.x<.75)g.x=-g.x;hs=mix(hs,g*1e-3/s*uS1.y,nailBy);cav=mix(cav,min(h0,.02)*uS1.y,nailBy);}}
+ if(!head){vec2 t=1./vec2(textureSize(tBody,0));float l=max(0.,.5*log2(max(dot(ux,ux),dot(uy,uy)))-log2(t.x)),e=exp2(l);vec2 u=TUV(vUV);float a=textureLod(tBody,u-vec2(t.x*e,0),l).r,b=textureLod(tBody,u+vec2(t.x*e,0),l).r,c=textureLod(tBody,u+vec2(0,t.y*e),l).r,d=textureLod(tBody,u-vec2(0,t.y*e),l).r;float k=smoothstep(.0,.04,rimD)*uS1.y;hs=vec2(b-a,d-c)*.5*.002/(t*e)*k;cav=(B.r-.5)*2.*k;
+  if(placa){hs=vec2(0);cav=0.;}else if(nailBy>0.){vec2 q=vec2(.75+abs(vUV.x-.75),vUV.y);const float s=1e-4;float h0=nailRise(nq,nailW);vec2 g=vec2(nailRise(placeAt(nk,q+vec2(s,0)),nailW),nailRise(placeAt(nk,q+vec2(0,s)),nailW))-h0;if(vUV.x<.75)g.x=-g.x;hs=mix(hs,g*1e-3/s*uS1.y,nailBy);cav=mix(cav,min(h0,.02)*uS1.y,nailBy);}}
 #ifdef PICTURE
  if(!head){float back=smoothstep(.18,.21,abs(vRest.x))*smoothstep(.745,.765,vRest.y)*smoothstep(.87,.84,vRest.y)*(1.-palm);hs*=1.-.4*back;cav*=1.-.4*back;} /* a flat hand is held up in a 3D file, so its tendons stand out less than in one that hangs */
 #endif
@@ -175,6 +177,7 @@ void surface(inout Out o){
  float smile=vUV.x>.5?uExprB.x:uExprB.y,flush=vB.y*smile*.16+clamp(uExprB.z,0.,1.)*vB.y*.10-bump*.5;
  alb=melanin(alb,uS0.x*.9*(1.-.15*lips)+ml*.6+(uS0.x>0.?-B.b*uS0.x*.25:0.));if(palm>.01)alb=melanin(alb,-1.35*uS2.w*palm*mix(1.,smoothstep(-.24,-.04,cav),.5)); /* palms and soles carry little pigment, their creases more */
  alb=blood(alb,(hb+flush+palm*.14)*mask+uS0.y*.16*skinny);alb*=vec3(1.+.07*uS3.x,1.,1.-.16*uS3.x);
+ if(!head&&!placa&&uPiel>0.)alb*=exp((texture(tPiel,TUV(vUV)).rgb-.5)*2.*uPiel*mix(1.,.8,smoothstep(.14,.2,vRest.y))*smoothstep(.0,.06,rimD)*(1.-nail));
  if(uS0.z>0.){float zone=head?skinny*mix(.30,clamp(.25+vB.y*1.1+oil*.35,0.,1.),reach)*(1.-lid*.6):mix(.30,.45*smoothstep(-.2,.6,Ng.z+.5*Ng.y),smoothstep(.0,.1,rimD)),k=uS0.z*zone;vec2 q=hq*vec2(210.,200.);float fw=length(vec2(length(hx),length(hy)))*205.,f=0.;
   if(bw<1.)f=spots(q,.55*k*(.5+n3),fw)+.7*spots(q*.47+31.,.30*k*(.4+n1),fw*.47);if(bw>0.){vec2 b=vUV*vec2(748.,712.);float w=length(vec2(length(ux),length(uy)))*730.;f=mix(f,spots(b,.55*k*(.5+n3),w)+.7*spots(b*.47+31.,.30*k*(.4+n1),w*.47),bw);}alb=melanin(alb,min(f,1.)*.42);}
  if(uInk>.5){vec2 t=((head?vUV*.5+vec2(0,.5):vUV)-uInkBox.xy)*uInkBox.zw,e=min(t,1.-t);vec4 k=texture(tInk,t)*step(0.,min(e.x,e.y))*skinny*(1.-nail)*(1.-wetLid)*(1.-pit); /* not on lips, nails, wet lids and nostrils */
@@ -189,9 +192,10 @@ void surface(inout Out o){
   vec3 bed=mix(vec3(.80,.385,.315),vec3(.42,.20,.145),uS2.w);bed=mix(bed*lit,alb*1.1,.38);bed*=1.-.10*b2;bed=mix(bed,mix(bed,vec3(.82,.56,.48)*lit,.4),moon);bed=mix(bed,mix(vec3(.84,.68,.56),vec3(.62,.46,.35),uS2.w)*lit,tip*.75);
   float line=exp(-sq((nailR-1.06)/max(.06,w)))*.06/max(.06,w);alb=mix(alb,blood(alb,.35)*.72,line*.8);alb=mix(alb,blood(alb,.12),smoothstep(1.5,1.1,nailR)*(1.-nail));alb=mix(alb,bed,nail);}}
  vec4 root=head&&uUnder>0.?texture(tUnder,TUV(vUV))*vec4(1,1,1,uUnder):vec4(0);if(root.a>.004){alb=mix(alb,luma(alb)*vec3(.98,1.,.98),2.4*root.a*(1.-root.a)*smoothstep(.03,.008,luma(root.rgb)));alb=mix(alb,root.rgb,root.a);} /* half-covered skin is greyed: dark roots lie in it as well as over it */ /* short hair, its roots and their shadow */
+ float boxer=0.;if(!head&&!placa&&vUV.y<.484){float w=fwidth(vRest.y)+.0004;boxer=smoothstep(.700,.700+w,vRest.y)*(1.-smoothstep(.945,.945+w,vRest.y));if(boxer>0.){float cinta=smoothstep(.915,.915+w,vRest.y),t=.5+.5*sin(vUV.x*5200.)*sin(vRest.y*5200.);alb=mix(alb,vec3(.022,.023,.026)*(1.+.25*t+.5*cinta),boxer);}} /* bóxer liso: es parte del cuerpo, no se quita */
  alb*=mix(1.,cavity,.45);alb=clamp(alb,.002,.92);
  /* ---- surface response ---- */
- float shine=uS0.w,wet=max(wetLid*.9,max(sock,inner*.3));float rough=head?mix(.50,.35,oil):.50;rough=mix(rough,.44,M1.b);rough=mix(rough,.40,lid*.5);rough=mix(rough,mix(.47,.22,uS3.z),lips);rough=mix(rough,.24,wet*.8);rough=mix(rough,.26,nail);rough=mix(rough,.58,root.a*.8);
+ float shine=uS0.w,wet=max(wetLid*.9,max(sock,inner*.3));float rough=head?mix(.50,.35,oil):.50;rough=mix(rough,.44,M1.b);rough=mix(rough,.40,lid*.5);rough=mix(rough,mix(.47,.22,uS3.z),lips);rough=mix(rough,.24,wet*.8);rough=mix(rough,.24,nail);rough=mix(rough,.85,boxer);rough=mix(rough,.58,root.a*.8);
  rough=clamp(rough-(shine-1.)*.13*skinny*(.55+.45*oil)+(n2-.5)*.05*skinny,.14,.72);
  float a1=sqrt(min(sq(rough*rough)+var,.55)),a2=sqrt(min(sq(rough*rough*.38)+var*.5,.55)),rA=sqrt(a1),rB=sqrt(a2),mixB=.18+.20*oil+.25*max(lips*.7,wet);float F0=mix(.028,.036,oil)*mix(1.,1.35,uS3.z*lips);float level=mix(.80,1.,max(oil,max(lips,wet)))*(shine<1.?mix(.35,1.,shine):1.);
  float NoV=saturate(dot(Ns,V))+1e-3,NoVg=saturate(dot(Ng,V));vec2 e1=envBRDF(rA,NoV),e2=envBRDF(rB,NoV);
@@ -244,8 +248,8 @@ function fineTextures(gl, fine, lines, lips) {
 
 export async function create(engine) {
   const gl = engine.gl, H = engine.human, url = engine.base + 'tex/skin_'; engine.addDefaults({ skin: DEF });
-  const [verts, m1, m2, wrk, body, ...F] = await Promise.all([imageTexture(gl, url + 'verts.png', { filter: 'nearest', aniso: 0 }), imageTexture(gl, url + 'masks.png', { aniso: 2 }), imageTexture(gl, url + 'masks2.png', { aniso: 2 }), imageTexture(gl, url + 'wrinkles.png', { aniso: 0 }), imageTexture(gl, url + 'body.png', { aniso: 2 }), ...['fine.webp', 'lines.png', 'lips.webp'].map(n => imageTexture(gl, url + n, { filter: 'nearest', aniso: 0 }))]);
-  const flat = { alb: solid(gl, [196, 150, 126, 255]), rel: solid(gl, [128, 128, 128, 255]) }, none = solid(gl, [0, 0, 0, 0]), T = { tVerts: verts, ...fineTextures(gl, ...F), tM1: m1, tM2: m2, tWrk: wrk, tBody: body, tAlb: flat.alb, tDet: null, tUnder: none, tInk: none, uInk: 0, uInkBox: [0, 0, 1, 1] }, ink = createInk(engine);
+  const [verts, m1, m2, wrk, body, piel, ...F] = await Promise.all([imageTexture(gl, url + 'verts.png', { filter: 'nearest', aniso: 0 }), imageTexture(gl, url + 'masks.png', { aniso: 2 }), imageTexture(gl, url + 'masks2.png', { aniso: 2 }), imageTexture(gl, url + 'wrinkles.png', { aniso: 0 }), imageTexture(gl, url + 'body.png', { aniso: 4 }), imageTexture(gl, url + 'piel.webp', { aniso: 4 }), ...['fine.webp', 'lines.png', 'lips.webp'].map(n => imageTexture(gl, url + n, { filter: 'nearest', aniso: 0 }))]);
+  const flat = { alb: solid(gl, [196, 150, 126, 255]), rel: solid(gl, [128, 128, 128, 255]) }, none = solid(gl, [0, 0, 0, 0]), T = { tVerts: verts, ...fineTextures(gl, ...F), tM1: m1, tM2: m2, tWrk: wrk, tBody: body, tPiel: piel, uPiel: 1, tAlb: flat.alb, tDet: null, tUnder: none, tInk: none, uInk: 0, uInkBox: [0, 0, 1, 1] }, ink = createInk(engine);
   const pDetail = new Program(gl, 'skin detail', FULL_VS, FS_DETAIL), pProbe = new Program(gl, 'skin probe', FULL_VS, FS_PROBE), probe = target(gl, 16, 1, ['RGBA32F']); let det = null, pOwn = null, own = null;
   const look = { mean: [.5, .3, .22], lip: [.4, .18, .16], plain: 0, melanin: .2 };
   /** Turns a relief picture into slopes with a mip chain. */
@@ -283,7 +287,7 @@ export async function create(engine) {
   const material = engine.addMaterial(new MeshMaterial(engine, { name: 'skin', vertex: VS, fragment: FS, uniforms, draw: (e, p, pass) => { parts(e, p); if (pass === 'SHADE' && e.params.layers.wire > .003) drawWire(e); } }));
   const range = (key, label, min, max, group, hint, step = .01) => ({ tab: 'Skin', group, key: 'skin.' + key, label, type: 'range', min, max, step, hint });
   const self = {
-    material, look, ink, textures: T, lineGain: 1.4, foldGain: 1.4,
+    material, look, ink, textures: T, async cerca() { if (self._c) return; self._c = 1; const [a, b] = await Promise.all([imageTexture(gl, url + 'body_4k.png', { aniso: 8 }), imageTexture(gl, url + 'piel_4k.webp', { aniso: 8 })]); freeTex(gl, T.tBody); freeTex(gl, T.tPiel); T.tBody = a; T.tPiel = b; }, /* manos, pies y piel finos: sólo si alguien se acerca */ lineGain: 1.4, foldGain: 1.4,
     setPerson(p) { T.tAlb = p?.tex?.albedo || flat.alb; detail(p?.tex?.relief || flat.rel, p?.local); smileLines(p?.local && p.tex?.relief); probeSkin(T.tAlb); },
     update(e) { const s = clamp(P().softness, 0, 3); if (self._s !== s) { self._s = s; e.params.sss = s; } ink.update(); T.tInk = ink.tex || none; T.uInk = ink.tex ? 1 : 0; T.uInkBox = ink.box; },
     controls: [

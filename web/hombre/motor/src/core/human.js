@@ -27,8 +27,8 @@ void main(){ ivec2 t=ivec2(gl_FragCoord.xy); vec4 r=texelFetch(tRest,t,0),p=vec4
 }`;
 const FS_NRM = `uniform sampler2D tPos; uniform usampler2D tRing; out vec4 o;
 vec3 g(uint i){ return texelFetch(tPos,ivec2(int(i&511u),int(i>>9)),0).xyz; }
-void main(){ ivec2 t=ivec2(gl_FragCoord.xy); vec3 p=texelFetch(tPos,t,0).xyz; uvec4 r=texelFetch(tRing,t,0); vec3 q[8];
- for(int k=0;k<4;k++){ q[2*k]=g(r[k]&65535u)-p; q[2*k+1]=g(r[k]>>16)-p; }
+void main(){ ivec2 t=ivec2(gl_FragCoord.xy); int yo=t.y*512+t.x; vec3 p=texelFetch(tPos,t,0).xyz; uvec4 r=texelFetch(tRing,t,0); vec3 q[8];
+ for(int k=0;k<4;k++){ q[2*k]=g(uint(yo+(int(r[k]<<16)>>16)))-p; q[2*k+1]=g(uint(yo+(int(r[k])>>16)))-p; }
  vec3 n=vec3(0); for(int k=0;k<8;k++) n+=cross(q[k],q[(k+1)&7]); float l=length(n); o=vec4(l>0.?n/l:vec3(0,0,1),l); }`;
 
 export class Human {
@@ -61,7 +61,7 @@ export class Human {
   _static(off, n, idx, wgt, ring) {
     const gl = this.gl; const up = (t, fmt, type, src, C) => { const y0 = off >> 9, y1 = (off + n - 1) >> 9; const key = '_s' + fmt + type; const full = this[key] ||= new C(this.capacity * 4); full.set(src, off * 4); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y0, W, y1 - y0 + 1, gl[fmt], gl[type], full.subarray(y0 * W * 4, (y1 + 1) * W * 4)); };
     gl.activeTexture(gl.TEXTURE0); up(this.tIdx, 'RGBA_INTEGER', 'UNSIGNED_BYTE', idx, Uint8Array); up(this.tWgt, 'RGBA', 'UNSIGNED_BYTE', wgt, Uint8Array); if (!ring) return;
-    const r = new Uint32Array(n * 4); for (let i = 0; i < n * 4; i++) r[i] = ((ring[2 * i] + (this._ringBase | 0)) | ((ring[2 * i + 1] + (this._ringBase | 0)) << 16)) >>> 0;
+    const r = new Uint32Array(n * 4); for (let i = 0; i < n * 4; i++) { const m = (this._ringBase | 0) - off - (i >> 2); r[i] = ((ring[2 * i] + m & 65535) | (ring[2 * i + 1] + m & 65535) << 16) >>> 0; } /* vecinos contados desde uno mismo: así caben más de 65536 puntos */
     up(this.tRing, 'RGBA_INTEGER', 'UNSIGNED_INT', r, Uint32Array);
   }
   _vao() {
@@ -74,7 +74,7 @@ export class Human {
   }
   /** Appends a garment. g: {n, base Float32Array(3n) fitted to the template, skinIdx, skinWgt (4n), ring (8n, local indices), bindIdx Uint16(4n) body vertices, bindWgt Float32(4n)}. Returns its first geometry index. */
   addGeometry(g) {
-    if (this.a.oldBase && !(g.meta?.stance >= this.meta.stance)) g.standing ||= this._restand(g); const off = this.nGeo; if (off + g.n > 65536) throw new Error('vertex budget exceeded'); this._ringBase = off; this._static(off, g.n, g.skinIdx, g.skinWgt, g.ring); this._ringBase = 0;
+    if (this.a.oldBase && !(g.meta?.stance >= this.meta.stance)) g.standing ||= this._restand(g); const off = this.nGeo; if (off + g.n > this.capacity) throw new Error('vertex budget exceeded'); this._ringBase = off; this._static(off, g.n, g.skinIdx, g.skinWgt, g.ring); this._ringBase = 0;
     this.nGeo += g.n; g.base = g.standing || g.base; g.off = off; g.on = true; g.seen = null; this.extras.push(g); /* the garment itself, not a copy: what was worked out for it stays with it when it is put on again */ this.dirtyShape = true; return off;
   }
   /** Moves a garment that was made on an earlier stance to the present one: every vertex turns and travels with the skin it is bound to, then neighbours even out. `turn` (half the way from a woman's to a man's drape) takes in how the figure slider moves the skin now. */
@@ -128,7 +128,7 @@ export class Human {
       for (let i = 0; i < g.n; i++) for (let k = 0; k < 3; k++) { let d = 0; for (let c = 0; c < 4; c++) { const b = g.bindIdx[i * 4 + c] * 3 + k; d += g.bindWgt[i * 4 + c] * (rest[b] - this.template[b]); } rest[(g.off + i) * 3 + k] = g.base[i * 3 + k] + d; }
       g.afterShape?.(this, g); if (g.def?.heel) (g.flat ||= new Float32Array(g.n * 3)).set(rest.subarray(g.off * 3, (g.off + g.n) * 3)); // as it is before the foot turns
     }
-    const shoe = this.extras.find(g => g.def?.heel); this.drop = shoe ? this.heel.stand(shoe) : 0;
+    const shoe = this.extras.find(g => g.def?.heel); this.drop = shoe ? this.heel.stand(shoe) : this.meta.cuerpo?.suelo || 0;
     for (let i = 0; i < this.nGeo; i++) { this.cur[i * 4] = rest[i * 3]; this.cur[i * 4 + 1] = rest[i * 3 + 1]; this.cur[i * 4 + 2] = rest[i * 3 + 2]; }
     const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tRest.tex); const h = Math.ceil(this.nGeo / W); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, h, gl.RGBA, gl.FLOAT, this.cur.subarray(0, h * W * 4));
     this.dirtyShape = false; this.shapeVersion = (this.shapeVersion | 0) + 1; this._lids();
