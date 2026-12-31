@@ -1,0 +1,111 @@
+{
+ "id": "m1",
+ "nombre": "M1",
+ "edad": 29,
+ "web": "mujer",
+ "ropa": [
+  "shirt",
+  "tee",
+  "turtleneck",
+  "hoodie",
+  "singlet",
+  "gown",
+  "minidress",
+  "jeans",
+  "chinos",
+  "shorts",
+  "sneakers",
+  "pumps"
+ ],
+ "vestidos": true,
+ "params": {
+  "hair": {
+   "style": "longwavy",
+   "length": 1,
+   "volume": 0.28,
+   "frizz": 0.1,
+   "part": 0.25,
+   "hairline": 0.08,
+   "temples": 0.45,
+   "density": 1.25,
+   "melanin": 0.56,
+   "redness": 0.38,
+   "shine": 0.5,
+   "roughness": 0.42,
+   "ears": 0,
+   "variation": 0.6
+  },
+  "beard": {
+   "style": "none"
+  },
+  "brows": {
+   "thickness": 0.42,
+   "density": 0.24,
+   "shade": 0.3,
+   "height": 0.2,
+   "arch": 0.4
+  },
+  "lashes": {
+   "density": 1.0,
+   "length": 1.1,
+   "thickness": 0.95,
+   "curl": 0.7,
+   "clump": 0.5,
+   "lower": 0.8
+  },
+  "eyes": {
+   "color": "green",
+   "wetness": 0.75,
+   "redness": 0.05,
+   "catchlight": 0.7
+  },
+  "skin": {
+   "shine": 0.55,
+   "pores": 1.0,
+   "relief": 0.9,
+   "warmth": -0.35,
+   "lipTint": 0.35,
+   "lipColor": "#c4524e",
+   "redness": 0.05
+  },
+  "face": {
+   "eyeSize": 0.5,
+   "eyeTilt": 0.2,
+   "upperLip": 0.45,
+   "lowerLip": 0.42,
+   "mouthWidth": 0.05,
+   "noseWidth": -0.4,
+   "noseTip": -0.4,
+   "noseLength": -0.3,
+   "noseTurn": 0.4,
+   "jawWidth": -0.35,
+   "chinWidth": -0.25,
+   "cheekbones": 0.25,
+   "cheeks": 0.1,
+   "faceWidth": -0.1,
+   "masculine": -0.35,
+   "browRidge": -0.3,
+   "earSize": -0.3,
+   "chinHeight": -0.1
+  },
+  "body": {
+   "height": 0.2,
+   "weight": -0.32,
+   "muscle": 0.15,
+   "figure": -1,
+   "bust": 0.3,
+   "shoulders": -0.05,
+   "chest": 0,
+   "waist": -0.65,
+   "hips": 0.2,
+   "arms": -0.15,
+   "legs": 0
+  },
+  "clothes": {
+   "top": "shirt",
+   "topColor": "#e9e6df",
+   "bottom": "jeans",
+   "shoes": "pumps"
+  }
+ }
+}

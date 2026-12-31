@@ -9,3 +9,5 @@
   Access-Control-Allow-Origin: https://isla.capitaltorreon.com
 /hombre/motor/assets/*
   Cache-Control: public, max-age=86400
+/mujer/motor/assets/*
+  Cache-Control: public, max-age=86400

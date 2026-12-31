@@ -1,8 +1,7 @@
-// RLR · H1 de cerca: cámara, luz, caras y ropa sobre el motor de photohuman (motor/, MIT) — Ricardo López Reyero
+// RLR · Una persona de cerca (H1 y M1 usan esta misma página; quién es viene en <script id="quien"> de su index.html): cámara, luz, caras y ropa sobre el motor de photohuman (motor/, MIT) — Ricardo López Reyero
 // En la dirección: ?vista=ojos&luz=dura abre así; ?cuadros=1 enseña los cuadros por segundo; ?movil=1 fuerza la versión reducida.
-import { Engine } from './motor/src/core/renderer.js';
-import { assemble } from './motor/src/assemble.js';
-import { Quality } from './motor/src/ui/quality.js';
+const YO = JSON.parse(document.querySelector('#quien').textContent), trae = f => import(new URL('motor/src/' + f, document.baseURI));
+const [{ Engine }, { assemble }, { Quality }] = await Promise.all(['core/renderer.js', 'assemble.js', 'ui/quality.js'].map(trae));
 const _RLR = 'Ricardo López Reyero', $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), lienzo = $('#lienzo'), rad = Math.PI / 180;
 const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 
@@ -10,13 +9,13 @@ const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .74, 0], yaw: 20, pitch: 1, dist: 6, fov: 23.5 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
 const L = (on, yaw, pitch, power, size, warm) => ({ on, yaw, pitch, power, size, warm });
 const LUCES = { estudio: { envIntensity: .25, key: L(true, 48, 36, 2.4, 14, 0), rim: L(true, 205, 25, 1.6, 8, -.1) }, pareja: { envIntensity: 1, key: L(false, 48, 36, 2.4, 14, 0), rim: L(false, 205, 25, 1.6, 8, -.1) }, dura: { envIntensity: .12, key: L(true, -75, 20, 2.6, 5, .3), rim: L(true, 140, 20, 1.6, 6, -.4) } };
-const ROPA = { playera: ['tee', '#1d1f24', 'jeans'], camisa: ['shirt', '#e9e6df', 'chinos'], sudadera: ['hoodie', '#5b6168', 'jeans'], camiseta: ['singlet', '#f1efe9', 'shorts'], sincamisa: ['none', '#f1efe9', 'shorts', 'none', '#23262b'] }; // sin camisa: siempre con short; el cuerpo trae además un bóxer liso
+const ROPA = Object.fromEntries(Object.entries(YO.ropa).map(([k, v]) => [k, v.slice(1)])), nombres = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[0]])); // sin camisa (sólo H1): siempre con short; el cuerpo trae además un bóxer liso
 
 const E = new Engine(lienzo, { base: 'motor/assets/' }), falla = t => { $('#carga').classList.remove('ya'); $('#dice').textContent = t; };
 const avanza = f => { $('#barra').style.transform = `scaleX(${f})`; };
 lienzo.addEventListener('webglcontextlost', e => { e.preventDefault(); falla('El navegador soltó la imagen. Recarga la página.'); });
 const orden = ['people', 'skin', 'eyes', 'hair', 'clothes', 'acting', 'person'];
-await assemble(E, { person: MOVIL ? 'h1_movil' : 'h1', only: orden.slice(0, 6), onProgress: n => avanza(Math.min(.55, n / 1.8e7)), onStage: k => avanza(.55 + .4 * orden.indexOf(k) / 6) }).catch(e => { falla(/webgl2|float/.test(e.message) ? 'Este navegador no puede dibujar a H1. Prueba con la versión más nueva de Chrome, Edge o Safari.' : 'No llegó una parte. Revisa tu conexión y recarga.'); throw e; });
+await assemble(E, { person: YO.id + (MOVIL ? '_movil' : ''), only: orden.slice(0, 6), onProgress: n => avanza(Math.min(.55, n / 1.8e7)), onStage: k => avanza(.55 + .4 * orden.indexOf(k) / 6) }).catch(e => { falla(/webgl2|float/.test(e.message) ? 'Este navegador no puede dibujar a ' + YO.nombre + '. Prueba con la versión más nueva de Chrome, Edge o Safari.' : 'No llegó una parte. Revisa tu conexión y recarga.'); throw e; });
 Object.assign(E.params, { env: 'softbox', backdrop: 'color', backdropColor: [.05, .055, .065], bloom: 0, grain: .02, vignette: .12, aperture: 5.6 }); await E.env.set('softbox');
 
 // ---- cámara: arrastrar gira, rueda o dos dedos acercan; todo llega con suavidad
@@ -39,14 +38,15 @@ const luz = n => { const v = LUCES[n]; E.params.envIntensity = v.envIntensity; O
 const capas = { ...E.params.layers }, gris = si => Object.assign(E.params.layers, capas, si ? { skin: 9, eyes: 9, hair: 0 } : {});
 const viste = n => { const [top, topColor, bottom, shoes = 'sneakers', bottomColor = bottom === 'jeans' ? '#1b2233' : '#23262b'] = ROPA[n]; Object.assign(E.params.clothes, { top, topColor, bottom, shoes, bottomColor }); };
 // la piel fina del cuerpo (6 MB) sólo se baja al acercarse a él, y no en celular
-const fino = () => { if (!MOVIL && !globalThis.PAUSA) E.skin.cerca().catch(() => {}); };
+const fino = () => { if (!MOVIL && !globalThis.PAUSA) E.skin.cerca?.().catch(() => {}); };
 // Pies: se quita los tenis; Espalda y Sin camisa: con short, siempre
-const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === 'sincamisa') TEMAS.Ropa.hoy = 'sincamisa'; viste(n === 'espalda' ? 'sincamisa' : TEMAS.Ropa.hoy); if (n === 'pies') E.params.clothes.shoes = 'none'; if (/manos|pies/.test(n)) fino(); };
+const mira = (n, ya) => { pon(n === 'sincamisa' ? 'cuerpo' : n, ya); if (n === 'sincamisa') TEMAS.Ropa.hoy = 'sincamisa'; viste(n === 'espalda' && ROPA.sincamisa ? 'sincamisa' : TEMAS.Ropa.hoy); if (n === 'pies') E.params.clothes.shoes = 'none'; if (/manos|pies/.test(n)) fino(); };
 const TEMAS = {
-  Vista: { hoy: 'cara', op: { cara: 'Cara', ojos: 'Ojos', perfil: 'Perfil', medio: 'Medio', cuerpo: 'Cuerpo', espalda: 'Espalda', manos: 'Manos', pies: 'Pies', sincamisa: 'Sin camisa' }, pon: n => mira(n) },
+  Vista: { hoy: 'cara', op: { cara: 'Cara', ojos: 'Ojos', perfil: 'Perfil', medio: 'Medio', cuerpo: 'Cuerpo', espalda: 'Espalda', manos: 'Manos', ...YO.vistas }, pon: n => mira(n) },
   Luz: { hoy: 'estudio', op: { estudio: 'Estudio', pareja: 'Pareja', dura: 'De lado' }, pon: luz },
-  Cara: { hoy: 'Neutral', op: { Neutral: 'Tranquilo', Smile: 'Sonríe', Laugh: 'Se ríe', Surprise: 'Sorpresa', Doubt: 'Duda', Sad: 'Triste', Angry: 'Enojo' }, pon: n => { E.params.acting.feeling = n; E.params.acting.strength = n === 'Smile' ? .7 : .85; } },
-  Ropa: { hoy: 'playera', op: { playera: 'Playera', camisa: 'Camisa', sudadera: 'Sudadera', camiseta: 'Camiseta y short', sincamisa: 'Sin camisa' }, pon: viste },
+  Cara: { hoy: 'Neutral', op: { Neutral: YO.tranquilo, Smile: 'Sonríe', Laugh: 'Se ríe', Surprise: 'Sorpresa', Doubt: 'Duda', Sad: 'Triste', Angry: 'Enojo' }, pon: n => { E.params.acting.feeling = n; E.params.acting.strength = n === 'Smile' ? .7 : .85; } },
+  Ropa: { hoy: Object.keys(ROPA)[0], op: nombres(YO.ropa), pon: viste },
+  ...YO.pelo && { Pelo: { hoy: Object.keys(YO.pelo)[0], op: nombres(YO.pelo), pon: n => { Object.assign(E.params.hair, YO.pelo[n][1]); } } },
   Forma: { hoy: 'piel', op: { piel: 'Con piel', gris: 'Sólo la forma, en gris' }, pon: n => gris(n === 'gris') },
 };
 const boton = (t, on, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', on); b.onclick = f; return b; };
@@ -55,7 +55,7 @@ const pinta = () => {
   $('#temas').replaceChildren(...Object.keys(TEMAS).map(n => boton(n, n === tema, () => { tema = n; pinta(); })));
   const T = TEMAS[tema]; $('#fichas').setAttribute('aria-label', tema); $('#fichas').replaceChildren(...Object.entries(T.op).map(([k, t]) => boton(t, k === T.hoy, () => { T.hoy = k; T.pon(k); for (const b of $('#fichas').children) b.setAttribute('aria-pressed', b.textContent === t); })));
 };
-for (const [n, q] of [['Vista', 'vista'], ['Luz', 'luz'], ['Cara', 'cara'], ['Ropa', 'ropa'], ['Forma', 'forma']]) { const T = TEMAS[n], v = Q.get(q); if (T.op[v]) T.hoy = v; if (n !== 'Vista') T.pon(T.hoy); }
+for (const [n, q] of [['Vista', 'vista'], ['Luz', 'luz'], ['Cara', 'cara'], ['Ropa', 'ropa'], ['Pelo', 'pelo'], ['Forma', 'forma']]) { const T = TEMAS[n], v = Q.get(q); if (!T) continue; if (T.op[v]) T.hoy = v; if (n !== 'Vista') T.pon(T.hoy); }
 mira(TEMAS.Vista.hoy, true);
 pinta();
 
@@ -83,4 +83,4 @@ const ciclo = ahora => {
   nitidez.tick(ahora); if (++n > 8 && peinado && !globalThis.LISTO) { globalThis.LISTO = true; abierto = ahora; avanza(1); $('#carga').classList.add('ya'); }
   if (cuadros && ahora - dicho > 500) { dicho = ahora; cuadros.textContent = `${Math.round(nitidez.fps)} cuadros · ${lienzo.width}×${lienzo.height} · nivel ${nitidez.level}`; }
 };
-Object.assign(globalThis, { H1: { E, nitidez, pon, luz, gris, viste, TEMAS, meta, va } }); requestAnimationFrame(ciclo);
+Object.assign(globalThis, { YO: { E, nitidez, pon, luz, gris, viste, TEMAS, meta, va } }); requestAnimationFrame(ciclo);
