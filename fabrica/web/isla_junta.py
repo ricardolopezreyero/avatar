@@ -1,7 +1,8 @@
 # RLR · Junta a todos los que ya se hicieron para la isla: la lista y sus figuras de lejos, de 20 en 20 — Ricardo López Reyero
 #   lo corre: python3 isla.py junta SALIDA/ ISLA      lee vNN.json y vNN.npz; escribe gente.json y lejos.0.glb, lejos.1.glb…
-# En cada paquete van cinco mujeres y cinco hombres de visita, y otro tanto del equipo: un celular baja sólo los primeros y ya tiene de todos.
-import json, struct, sys
+# La isla baja cada día unos distintos (paquetesDeHoy, en su gente/generador.js); el catálogo siempre los enseña a todos.
+import hashlib, json, struct, sys
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 _RLR = "Ricardo López Reyero"; POR_ROL = 5
@@ -25,7 +26,17 @@ def paquete(f, ids, SAL):
 
 
 def junta(SAL):
-    fichas = sorted((json.loads(x.read_text()) for g in ('v[56]*.json', 'h[0-9]*.json') for x in SAL.glob(g)), key=lambda x: (x['sexo'], x['id'][:2] != 'v6', int(x['id'][2:] if x['sexo'] == 'f' else x['id'][1:]))); van = {}; P = {}
-    for x in fichas: q = x['rol'] + ' ' + x['sexo']; x['lejos'] = van.get(q, 0) // POR_ROL; van[q] = van.get(q, 0) + 1; P.setdefault(x['lejos'], []).append(x['id'])
-    for k, ids in P.items(): f = SAL / f'lejos.{k}.glb'; paquete(f, ids, SAL); print(f.name, len(ids), 'figuras', f.stat().st_size // 1024, 'KB')
-    (SAL / 'gente.json').write_text(json.dumps(dict(autor='RLR · Ricardo López Reyero', formato=2, paquetes=len(P), personas=fichas), ensure_ascii=False, separators=(',', ':'))); print('gente.json', van)
+    """En los primeros paquetes, el equipo con algunas visitas (5 y 5 de cada rol); en los demás, sólo visitas: 10 mujeres y 10 hombres. Las visitas van revueltas, para que en cada paquete haya de todas las series."""
+    fichas = [json.loads(x.read_text()) for g in ('v[56]*.json', 'h[0-9]*.json') for x in SAL.glob(g)]; se = SAL / 'senas.json'; se = json.loads(se.read_text()) if se.exists() else {}      # señas de las que se hicieron antes de que hubiera filtros
+    for x in fichas: x.update({k: v for k, v in se.get(x['id'], {}).items() if k not in x})
+    az = lambda x: hashlib.md5(x['id'].encode()).hexdigest(); P = {}; cola = {(r, s): sorted((x for x in fichas if x['rol'] == r and x['sexo'] == s), key=az) for r in ('staff', 'huesped') for s in 'fm'}; k = 0
+    while any(cola.values()):
+        con = bool(cola['staff', 'f'] or cola['staff', 'm'])
+        for q, l in cola.items():
+            for x in l[:POR_ROL if con else 2 * POR_ROL]: x['lejos'] = k; P.setdefault(k, []).append(x['id'])
+            del l[:POR_ROL if con else 2 * POR_ROL]
+        k += 1
+    with ThreadPoolExecutor(16) as T: list(T.map(lambda z: paquete(SAL / f'lejos.{z[0]}.glb', z[1], SAL), P.items()))
+    for v in SAL.glob('lejos.*.glb'): (int(v.name.split('.')[1]) in P) or v.unlink()
+    fichas.sort(key=lambda x: (x['sexo'], x['id'][0], int(x['id'][1:]))); van = {r + ' ' + s: sum(x['rol'] == r and x['sexo'] == s for x in fichas) for r in ('staff', 'huesped') for s in 'fm'}
+    (SAL / 'gente.json').write_text(json.dumps(dict(autor='RLR · Ricardo López Reyero', formato=2, paquetes=len(P), personas=fichas), ensure_ascii=False, separators=(',', ':'))); print('gente.json', len(fichas), 'personas en', len(P), 'paquetes', van, 'KB', (SAL / 'gente.json').stat().st_size // 1024)

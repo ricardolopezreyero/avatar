@@ -52,16 +52,21 @@ def tono(MO, vieja, nueva):
 
 
 def iris():
+    if 'ojo_dibujo' in F['web']: import iris as ir; Image.fromarray(ir.iris(F['version'], F['web']['ojo_dibujo'])).save(SAL + '/t/iris.webp', quality=95); return      # el suyo, fibra por fibra
     a = np.asarray(Image.open(MO + '/t/iris.webp').convert('RGB'), float) / 255; g = a.mean(2); d = np.hypot(*(np.mgrid[0:len(g), 0:len(g)] / len(g) - .5)); k = (d < .44) & (d > .2); g = np.clip((g / np.median(g[k])), 0, 2.4)[..., None]
     c0, c1 = np.array(F['web']['iris']) / 255., np.array(F['web']['iris_centro']) / 255.; m = (np.clip((.24 - d) / .12, 0, 1) ** 1.5)[..., None] * .55; Image.fromarray((255 * np.clip((c0 * (1 - m) + c1 * m) * g ** .8, 0, 1)).astype('u1')).save(SAL + '/t/iris.webp', quality=93)
 
 
-def cuerpo(): subprocess.run([py, AQ + '/cinco.py', PZ, U + '/gestos', MO + '/posturas', PZ + '/pelo.npz', SAL], check=True, env=dict(os.environ, CLON='1'))
+def cuerpo(): subprocess.run([py, AQ + '/cinco.py', PZ, U + '/gestos', MO + '/posturas', PELO, SAL], check=True, env=dict(os.environ, CLON='1'))
 
 
+TARJ = 'receta' in F and F['receta']['de'] != 'P'; PELO = PZ + ('/tarjetas.npz' if TARJ else '/pelo.npz')
 misma_malla()
 for n in ('cuerpo.glb', 'pelo0.glb', 'pelo1.glb', 'cara_pelo.glb'): shutil.copy(MO + '/' + n, PZ)
 def medio():
+    if TARJ:
+        import cien_peinados as cp, peina; r = np.random.default_rng(3); c, b = (lee(f'{PZ}/{q}.glb')[1][0] for q in ('cara', 'cuerpo')); c = lee(MO + '/cara.glb')[1][0]; np.savez(PELO, **cp.malla(F['receta'], F['peinados'], peina.Bulto([(q['POSITION'].astype(float), q['I'].reshape(-1, 3)) for q in (c, b)], r)))
+        shutil.copy(f"{F['peinados']}/pelo/ok/{F['receta']['de']}.webp", SAL + '/t/pelo.webp'); return cuerpo()
     subprocess.run([py, AQ + '/peina.py', PZ, PZ + '/pelo.npz', FICHA], check=True); cuerpo()
 with ThreadPoolExecutor(3) as T: a, b, c = T.submit(piel), T.submit(medio), T.submit(iris); tono = a.result(); b.result(); c.result()
-json.dump(dict(autor='RLR · Ricardo López Reyero', version=F['version'], nombre=F['nombre'], tono_cuerpo=tono, raya=-1 if F.get('peinado', {}).get('espejo') else 1, **{k: F['web'][k] for k in ('pelo', 'ojo') if k in F['web']}), open(SAL + '/ella.json', 'w'), ensure_ascii=False, indent=1); shutil.rmtree(PZ); print('lista en %.0f s' % (time.time() - t0), 'tono del cuerpo', tono)
+json.dump(dict(autor='RLR · Ricardo López Reyero', version=F['version'], nombre=F['nombre'], tono_cuerpo=tono, figura=F.get('figura', ''), **({'senas': F['senas']} if 'senas' in F else {}), raya=-1 if F.get('peinado', {}).get('espejo') else 1, **{k: F['web'][k] for k in ('pelo', 'ojo') if k in F['web']}), open(SAL + '/ella.json', 'w'), ensure_ascii=False, indent=1); shutil.rmtree(PZ); print('lista en %.0f s' % (time.time() - t0), 'tono del cuerpo', tono)

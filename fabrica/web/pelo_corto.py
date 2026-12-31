@@ -12,7 +12,7 @@ def islas(p):
 
 
 def tarjetas(f, cara, antes=None, G9=10, ncl=110):
-    p = lee(f)[1][0]; V, N, T, uv, I = p['POSITION'].astype(float), p['NORMAL'][:, :3].astype(float), p['TANGENT'].astype(float), p['TEXCOORD_0'].astype(float), p['I'].reshape(-1, 3); n, l = islas(p)
+    p = dict(np.load(f)) if f.endswith('.npz') else lee(f)[1][0]; V, N, T, uv, I = p['POSITION'].astype(float), p['NORMAL'][:, :3].astype(float), p['TANGENT'].astype(float), p['TEXCOORD_0'].astype(float), p['I'].reshape(-1, 3); n, l = islas(p)
     if os.environ.get('ESPEJO') == '1': V, N, T, I = V * [-1, 1, 1], N * [-1, 1, 1], T * [-1, 1, 1, -1], I[:, ::-1]      # el mismo corte, peinado para el otro lado
     if antes is not None and len(antes) == len(cara['p']):      # si la cabeza cambió de forma, el peinado se va con ella
         d, q = cKDTree(antes).query(V, 24); w = 1 / (d + .004) ** 2; w /= w.sum(1, keepdims=True); V = V + ((cara['p'] - antes)[q] * w[..., None]).sum(1)
@@ -26,7 +26,8 @@ def tarjetas(f, cara, antes=None, G9=10, ncl=110):
     while len(e) < ncl: e.append(int(d.argmax())); d = np.minimum(d, np.linalg.norm(z - z[e[-1]], axis=1))
     dg, kg = cKDTree(z[e]).query(z, 2); w = dg[:, 1] / (dg.sum(1) + 1e-9); g = np.c_[kg[l, 0], kg[l, 1], w[l], u].astype('f4')
     # el cuero: la piel donde nacen varias hebras (así la orilla del pelo se desvanece sola en vez de quedar como pintada)
-    r = H[~alreves & (np.linalg.norm(H[:, -1] - H[:, 0], axis=1) > .013), 0]; c = cKDTree(r).query_ball_point(cara['p'], .0075, return_length=True); cu = np.clip((c - 5) / 14, 0, 1); k = cKDTree(cara['p']); cu = np.array([cu[q].mean() for q in k.query_ball_point(cara['p'], .007)]) * .85 * (1 - .75 * np.clip((cara['p'][:, 2] - .02) / .03, 0, 1)); return V, N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9), uv, T, g, orden(I, V), H[e], ncl, G9, cu
+    r = H[~alreves & (np.linalg.norm(H[:, -1] - H[:, 0], axis=1) > .013), 0]; tupe = 'ralo' in p and not p['ralo']; c = cKDTree(r).query_ball_point(cara['p'], .010 if tupe else .0075, return_length=True); cu = np.clip((c - 1) / 5, 0, 1) if tupe else np.clip((c - 5) / 14, 0, 1);      # en los de mujer el cuero va bien cubierto; entre trenzas sí se ve
+    k = cKDTree(cara['p']); cu = np.array([cu[q].mean() for q in k.query_ball_point(cara['p'], .007)]) * .85 * (1 - .75 * np.clip((cara['p'][:, 2] - .02) / .03, 0, 1)); return V, N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9), uv, T, g, orden(I, V), H[e], ncl, G9, cu
 
 
 def orden(I, V):
@@ -36,7 +37,7 @@ def orden(I, V):
 
 def textura(atr, f, sal):
     from PIL import Image, ImageFilter
-    a = np.asarray(Image.open(atr).convert('RGBA'), float) / 255; L = a.shape[0]; p = lee(f)[1][0]; uv = p['TEXCOORD_0']; n, l = islas(p); u0, u1 = np.full((n, 2), 9.), np.full((n, 2), -9.); np.minimum.at(u0, l, uv); np.maximum.at(u1, l, uv)
+    a = np.asarray(Image.open(atr).convert('RGBA'), float) / 255; L = a.shape[0]; p = dict(np.load(f)) if f.endswith('.npz') else lee(f)[1][0]; uv = p['TEXCOORD_0']; n, l = islas(p); u0, u1 = np.full((n, 2), 9.), np.full((n, 2), -9.); np.minimum.at(u0, l, uv); np.maximum.at(u1, l, uv)
     caja = np.unique(np.c_[u0, u1].round(2), axis=0); G = np.zeros((L, L)); B = np.full((L, L), .5); rg = np.random.default_rng(3)
     for x0, y0, x1, y1 in caja[np.argsort(-(caja[:, 3] - caja[:, 1]) * (caja[:, 2] - caja[:, 0]))]:
         i, j = slice(int(y0 * L), int(np.ceil(y1 * L))), slice(int(x0 * L), int(np.ceil(x1 * L))); h = i.stop - i.start; G[i, j] = np.linspace(0, 1, h)[:, None]

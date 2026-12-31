@@ -278,7 +278,8 @@ for q in list(FORMAS):
     if q in R or q == 'piel_cuerpo': FORMAS[q] = [(k + 52, *r) for k, *r in FORMAS[q]]
 
 # ---------- pelo en tarjetas que siguen a hebras guía ----------
-if HOMBRE: import pelo_corto; PO, NO, UV, TA, GI, FP, GU_, ncl, G9, CUERO = pelo_corto.tarjetas(PEI, MA['piel_cara'], crudo[0])
+TARJ = HOMBRE or PEI.endswith('tarjetas.npz')      # peinado de tarjetas (los de Unreal) o de hebras (peina.py)
+if TARJ: import pelo_corto; PO, NO, UV, TA, GI, FP, GU_, ncl, G9, CUERO = pelo_corto.tarjetas(PEI, MA['piel_cara'], crudo[0])
 else:
     z = np.load(PEI); GU = z['guias'].astype(float); FU = z['fuera'].astype(float); capa = z['capa']; suel = z['suelto']; rg = np.random.default_rng(5); ns = 22; t0 = 43 * np.linspace(0, 1, ns) ** 1.18; a0 = np.floor(t0).astype(int).clip(0, 42); fr = (t0 - a0)[None, :, None]
     L = GU[:, a0] * (1 - fr) + GU[:, a0 + 1] * fr; N = FU[:, a0] * (1 - fr) + FU[:, a0 + 1] * fr; tg = np.gradient(L, axis=1); tg /= np.linalg.norm(tg, axis=2, keepdims=True) + 1e-9; N -= tg * (N * tg).sum(2, keepdims=True); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
@@ -307,7 +308,7 @@ def mete(q, n, m):
     q.pon(n + '.p', m['p'].astype('f4')); nn = m['n'] / (np.linalg.norm(m['n'], axis=1, keepdims=True) + 1e-9); q.pon(n + '.n', np.round(nn * 32767).astype('i2')); q.pon(n + '.uv', m['uv'].astype('f4')); q.pon(n + '.i', m['i'] if len(m['p']) > 65535 else m['i'].astype('u2')); q.pon(n + '.j', m['j']); q.pon(n + '.w', m['w'])
     if m['t'] is not None: q.pon(n + '.t', np.round(m['t'] * 127).astype('i1'))
     if n == 'piel_cara':  # el cuero cabelludo se pinta del tono del pelo
-        if HOMBRE: q.pon(n + '.cu', np.round(255 * CUERO).astype('u1'))
+        if TARJ: q.pon(n + '.cu', np.round(255 * CUERO).astype('u1'))
         else: import peina; CV, _, _, CB = peina.cuero(D); q.pon(n + '.cu', np.round(255 * suave(.62, 1., CB[cKDTree(CV).query(m['p'])[1]])).astype('u1'))
     F = FORMAS.get(n, []); L = []
     if F:
@@ -332,4 +333,4 @@ for c, L_ in ({} if CLON else CONJ).items():
             if HOMBRE and c == 'gym' and n == 'piel_cuerpo': m = MA[n]['p']; T = MA[n]['i'].reshape(-1, 3); ce = m[T].mean(1); ver = np.unique(np.vstack([ver, T[np.linalg.norm(np.c_[abs(ce[:, 0]) - .185, de_ella(ce[:, 1]) - 1.30, ce[:, 2] + .01], axis=1) < .068]]), axis=0)      # en la camiseta de tirantes la axila sigue completa hacia adentro
             q.pon('ver.' + n, ver.astype('u2').ravel())
     q.cierra(f'{SAL}/ropa_{c}.bin', dict(mallas=me))
-q = Paquete(); q.pon('p', PO.reshape(-1, 3).astype('f4')); q.pon('n', np.round(NO.reshape(-1, 3) * 32767).astype('i2')); q.pon('uv', UV.reshape(-1, 2).astype('f4')); q.pon('t', np.round(TA.reshape(-1, 4) * 127).astype('i1')); q.pon('g', GI.reshape(-1, 4)); q.pon('i', FP.astype('u4')); q.pon('guia', GU_.astype('f4')); q.cierra(SAL + '/pelo.bin', dict(guias=ncl, puntos=G9))
+q = Paquete(); q.pon('p', PO.reshape(-1, 3).astype('f4')); q.pon('n', np.round(NO.reshape(-1, 3) * 32767).astype('i2')); q.pon('uv', UV.reshape(-1, 2).astype('f4')); q.pon('t', np.round(TA.reshape(-1, 4) * 127).astype('i1')); q.pon('g', GI.reshape(-1, 4)); q.pon('i', FP.astype('u4')); q.pon('guia', GU_.astype('f4')); q.cierra(SAL + '/pelo.bin', dict(guias=ncl, puntos=G9, **(dict(tarjetas=True) if TARJ else {})))

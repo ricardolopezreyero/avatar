@@ -323,6 +323,23 @@ Para rehacerla: `python3 fabrica/web/tres.py PIEZAS web/cuatro/datos/una.glb` y 
 3. `fabrica/web/tres.py` arma todo: cara, cuerpo, pelo (`ondas.py`) y la ropa (`ropero.py`), cortada con código a la medida del cuerpo.
 4. `web/tres/persona.js` tiene los colores, las telas y la lista de conjuntos. Para agregar uno: la prenda en `tres.py` y su renglón en `persona.js`.
 
+## Producir cientos: 300 mujeres (M2 a M301) y 300 hombres (H101 a H400)
+
+Cada quien sale de un retrato inventado (de más de sesenta países; nadie es una persona real y todos son adultos) y lleva cinco cosas suyas: la cara con sus 52 gestos, su piel, **su iris** (dibujado fibra por fibra, trece colores), **uno de cien peinados** (cien de mujer y otros cien de hombre) y una de cuatro figuras. Todos son para escoger en la isla.
+
+| Paso | Archivo |
+|---|---|
+| 1. Retratos (3 s cada uno) | `fabrica/mujer/serie/retratos.py` · `fabrica/hombre/serie/retratos300.py` |
+| 2. De retrato a cara en 3D, en varios navegadores a la vez | `fabrica/serie/reparte.sh` |
+| 3. Más carácter a cada cara, para que no parezcan hermanos | `fabrica/hombre/serie/caracter.py` |
+| 4. Los peinados salen de Unreal una vez y se acomodan a la cabeza; las recetas dicen lado, largo, cuerpo y onda | `peinados.py`, `peinados300.py` · `fabrica/web/cien_peinados.py` |
+| 5. Las fichas (peinado, colores, ojos, maquillaje o barba, figura) | `fabrica/mujer/serie/fichas.py` · `fabrica/hombre/serie/fichas300.py` |
+| 6. De la ficha a sus archivos para la isla | `fabrica/mujer/serie/una.sh` · `fabrica/hombre/serie/uno.sh` |
+| 7. Todas, de muchas en muchas | `fabrica/serie/hornea.sh` |
+| 8. Su foto para el catálogo y la carpeta completa con sus paquetes | `fabrica/serie/minis.sh`, `fabrica/serie/junta.sh` |
+
+Las cabezas, los peinados y los gestos vienen de MetaHuman: no se guardan en este repositorio, sólo en el sitio.
+
 ## Producir en serie (de la 5.7 a la 5.100)
 
     python3 fabrica/unreal/nueva/cien.py fabrica/personas SALIDA/ 7 100      # inventa las fichas, todas distintas

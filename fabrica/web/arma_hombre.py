@@ -10,7 +10,9 @@ from scipy.ndimage import gaussian_filter
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ); os.environ['HOMBRE'] = '1'
 from comun import lee, de_ella
 _RLR = "Ricardo López Reyero"; t0 = time.time(); FICHA, MO, ELLA, DA, SAL = sys.argv[1:6]; F = json.load(open(FICHA)); PZ = SAL + '/.piezas'; os.makedirs(PZ, exist_ok=True); os.makedirs(SAL + '/t', exist_ok=True); py = sys.executable
-lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); corre = lambda *a: subprocess.run([py, *a], check=True); SERIE = 'molde' in F; PELO = F['peinado']['malla'] if SERIE else glob.glob(MO + '/Hair_*_LOD0.glb')[0]; os.environ['ESPEJO'] = str(int(SERIE and F['peinado']['espejo']))
+lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); corre = lambda *a: subprocess.run([py, *a], check=True); SERIE = 'molde' in F; PELO = F['peinado'].get('malla') if SERIE else glob.glob(MO + '/Hair_*_LOD0.glb')[0]; os.environ['ESPEJO'] = str(int(SERIE and F['peinado']['espejo']))
+if 'receta' in F:      # uno de los cien peinados: se hace aquí mismo, para que lo largo caiga sobre sus hombros
+    import cien_peinados as cp, peina; PELO = PZ + '/tarjetas.npz'; os.environ['ESPEJO'] = '0'; np.savez(PELO, **cp.malla(F['receta'], F['peinados'], peina.Bulto([(q['POSITION'].astype(float), q['I'].reshape(-1, 3)) for q in (lee(f'{MO}/ue/{n}.glb')[1][0] for n in ('cara', 'cuerpo'))], np.random.default_rng(3))))
 CARA = F['cara'] if SERIE else MO      # de dónde sale su forma y su piel
 for n in ('cara', 'cuerpo'): shutil.copy(f'{MO}/ue/{n}.glb', PZ)
 if os.path.exists(CARA + '/forma.npz'): shutil.copy(CARA + '/forma.npz', PZ)      # la hace amolda.py
@@ -54,11 +56,13 @@ def varia(L):
 
 
 def ojos():
+    if 'ojo_dibujo' in F['web']: import iris as ir; return Image.fromarray(ir.iris(F['version'], F['web']['ojo_dibujo'])).save(SAL + '/t/iris.webp', quality=95)      # el suyo, fibra por fibra
     a = np.asarray(Image.open(DA + '/t/iris.webp').convert('RGB'), float) / 255; g = a.mean(2); d = np.hypot(*(np.mgrid[0:len(g), 0:len(g)] / len(g) - .5)); k = (d < .44) & (d > .2); g = np.clip((g / np.median(g[k])), 0, 2.4)[..., None]; c0, c1 = np.array(F['web']['iris']) / 255., np.array(F['web']['iris_centro']) / 255.; m = (np.clip((.24 - d) / .12, 0, 1) ** 1.5)[..., None] * .55
     guarda(Image.fromarray((255 * np.clip((c0 * (1 - m) + c1 * m) * g ** .8, 0, 1)).astype('u1')), 'iris', 93)
 
 
 def otras():
+    if 'receta' in F: return shutil.copy(f"{F['peinados']}/pelo/ok/{F['receta']['de']}.webp", SAL + '/t/pelo.webp')
     if SERIE: return corre(AQ + '/pelo_corto.py', F['peinado']['foto'], PELO, SAL + '/t/pelo.webp')
     for n, o, q in (('cara_bc', 'cara_c', 93), ('cara_n', 'cara_n', 90), ('cara_srmf', 'cara_r', 82)): guarda(foto(n), o, q)
     for n in ('esclera', 'dientes_c', 'dientes_n', 'micro_n', 'tela_n', 'pestanas'): shutil.copy(f'{DA}/t/{n}.webp', f'{SAL}/t/')
@@ -76,4 +80,4 @@ if not SERIE and os.path.exists(MO + '/cara_piel_sola.png'):      # el cuello: l
     from scipy.spatial import cKDTree
     q = np.asarray(Image.open(MO + '/cara_piel_sola.png').convert('RGB').resize((2048, 2048)), float) / 255; k, B = lee(PZ + '/cara.glb')[1][0], lee(PZ + '/cuerpo.glb')[1][0]; bajo = k['POSITION'][:, 1] < 1.50; junto = cKDTree(k['POSITION'][bajo]).query(B['POSITION'])[0] < .03; px = lambda im, uv: lin(im[(uv[:, 1] % 1 * (len(im) - 1)).astype(int), (uv[:, 0] % 1 * (len(im) - 1)).astype(int)]); g = np.median(px(b, B['TEXCOORD_0'][junto]), 0) / np.median(px(q, k['TEXCOORD_0'][bajo]), 0); v = lin(q) * g * [1.08 / 1.09, 1.02 / 1.03, 1]; guarda(Image.fromarray((255 * np.clip(np.where(v <= .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055), 0, 1)).astype('u1')), 'cara_c', 93); print('cuello', g.round(3))
 de = lambda n: np.asarray(Image.open(f'{DA}/t/{n}.webp').convert('RGB'), float) / 255; tono = (par(PZ + '/cara.glb', c, PZ + '/cuerpo.glb', b, de_ella) / par(ELLA + '/cara.glb', de('cara_u'), ELLA + '/cuerpo.glb', de('cuerpo_c'), lambda q: q)).round(3).tolist(); print('tono del cuerpo', tono)
-json.dump(dict(autor='RLR · Ricardo López Reyero', version=F['version'], nombre=F['nombre'], sexo='hombre', tono_cuerpo=tono, **{k: F['web'][k] for k in ('pelo', 'ojo') if k in F['web']}), open(SAL + '/ella.json', 'w'), ensure_ascii=False, indent=1); shutil.rmtree(PZ); [os.remove(f) for f in glob.glob(SAL + '/ropa_*.bin') if SERIE]; print('listo en %.0f s' % (time.time() - t0))
+json.dump(dict(autor='RLR · Ricardo López Reyero', version=F['version'], nombre=F['nombre'], sexo='hombre', tono_cuerpo=tono, figura=F.get('figura', ''), **({'senas': F['senas']} if 'senas' in F else {}), **{k: F['web'][k] for k in ('pelo', 'ojo') if k in F['web']}), open(SAL + '/ella.json', 'w'), ensure_ascii=False, indent=1); shutil.rmtree(PZ); [os.remove(f) for f in glob.glob(SAL + '/ropa_*.bin') if SERIE]; print('listo en %.0f s' % (time.time() - t0))

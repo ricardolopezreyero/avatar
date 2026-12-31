@@ -17,7 +17,7 @@ from PIL import Image
 _RLR = "Ricardo López Reyero"
 if sys.argv[1] == 'junta': sys.path.insert(0, sys.argv[3] + '/herramientas/estudio'); import isla_junta; isla_junta.junta(Path(sys.argv[2])); sys.exit()
 COMUN = sys.argv[1][:5] == 'comun'; HOMBRE = sys.argv[1][0] == 'H' or sys.argv[1] == 'comun_h'; VER, DATOS, ISLA, SAL = ('H1' if HOMBRE else '5.1') if COMUN else sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
-if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = NUM > 50       # los hombres: h1 a h50 de visita; de h51 en adelante trabajan aquí y llevan uniforme
+if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = 50 < NUM <= 100       # los hombres: h1 a h50 y de h101 en adelante, de visita; de h51 a h100 trabajan aquí y llevan uniforme
 elif VER[0] == 'M': NUM = int(VER[1:]); ID = f'v6{NUM}'; EQUIPO = False      # las hechas desde un retrato (M1, M2…): v61, v62…; son para escoger
 else: ID = 'v' + VER.replace('.', ''); NUM = int(VER.split('.')[1]); EQUIPO = NUM > 50
 _H = '_h' if HOMBRE else ''; SAL.mkdir(parents=True, exist_ok=True)
@@ -177,13 +177,13 @@ F = 1536; foto, molde = lin(T('cara_u', F)), lin(T('cara_c', F)); y = grande(alt
 cuello = medio(foto, anillo); gan = np.array(ella['tono_cuerpo']) * TONO_51 if HOMBRE else cuello / medio(molde, anillo); base = lin(np.array([0xb7, 0x8b, 0x71]) / 255.) * gan; tela_en = lambda c: cv2.GaussianBlur(cv2.dilate((c[..., 2] > c[..., 0] * .92).astype(np.float32), np.ones((3, 3), np.uint8), iterations=max(1, len(c) // 160)), (0, 0), len(c) / 400)[..., None]
 sin_ropa = lambda c: (lambda m: c * (1 - m) + base / gan * m)(tela_en(c))
 raiz, punta = np.array(ella['pelo']['raiz']), np.array(ella['pelo']['punta']); tono = np.clip(.45 * raiz + .35 * punta, 0, 1)
-k = suave(*((1.514, 1.557) if HOMBRE else (1.50, 1.545)), y)[..., None]; cara = foto * k + sin_ropa(molde) * gan * (1 - k); gz = grande(suave(.35, 1, cue) if HOMBRE else np.maximum(suave(.35, 1, cue), suave(1.703, 1.722, alto)), F)[..., None]
-x, zz = grande(MAP[..., 0], F), grande(MAP[..., 2], F); raya = np.abs(x * ella.get('raya', 1) - .010 - .015 * (.02 - np.clip(zz, -.05, .09))); raya = 0 * raya if HOMBRE else (1 - suave(.0008, .0030, raya)) * (y > 1.66) * (zz > -.05)
+k = suave(*((1.514, 1.557) if HOMBRE else (1.50, 1.545)), y)[..., None]; cara = foto * k + sin_ropa(molde) * gan * (1 - k); gz = grande(suave(.35, 1, cue) if HOMBRE or JP.get('tarjetas') else np.maximum(suave(.35, 1, cue), suave(1.703, 1.722, alto)), F)[..., None]
+x, zz = grande(MAP[..., 0], F), grande(MAP[..., 2], F); raya = np.abs(x * ella.get('raya', 1) - .010 - .015 * (.02 - np.clip(zz, -.05, .09))); raya = 0 * raya if HOMBRE or JP.get('tarjetas') else (1 - suave(.0008, .0030, raya)) * (y > 1.66) * (zz > -.05)
 cara = cara * (1 - gz) + (tono * (1 - .5 * raya[..., None]) + cuello * .75 * .5 * raya[..., None]) * gz
 nor = lambda n, l, m: (lambda c: np.stack([c[..., 0], 1 - c[..., 1], c[..., 2]], -1) * (1 - m) + np.array([.5, .5, 1.]) * m)(T(n, l))                                  # mis relieves vienen con el verde al revés
 rug = T('cara_r', 512); orm_cara = np.stack([grande(np.squeeze(gz).astype(np.float32), 512) * .85, np.clip(rug[..., 1] + .06, .42, .9), np.zeros((512, 512), np.float32)], -1)
 Bc = sin_ropa(lin(T('cuerpo_c', 1024))); rb = T('cuerpo_r', 256); orm_cuerpo = np.stack([0 * rb[..., 1], np.clip(rb[..., 1] * .5 + .28, .46, .8), 0 * rb[..., 1]], -1)
-O = 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); _an = ir[(r > IR * .45) & (r < IR * .8)].mean(0); _g = _an @ [.21, .72, .07]; _sat = 1 - _an.min() / _an.max(); ir = _g + (ir - _g) * (1 - .5 * float(suave(.62, .95, _sat) * suave(.10, .20, _g))); ir *= min(1, .08 / _g); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None];   # ni fosforescente ni más claro que un ojo de verdad: el ámbar y el verde muy vivos se apagan
+O = 768 if ella.get('senas') else 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); _an = ir[(r > IR * .45) & (r < IR * .8)].mean(0); _g = _an @ [.21, .72, .07]; _sat = 1 - _an.min() / _an.max(); ir = _g + (ir - _g) * (1 - (0 if ella.get('senas') else .5) * float(suave(.62, .95, _sat) * suave(.10, .20, _g))); ir *= min(1, (.15 if ella.get('senas') else .08) / _g); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None];   # ni fosforescente ni más claro que un ojo de verdad: el ámbar y el verde muy vivos se apagan
 bo = (1 - suave(IR * .90, IR * 1.07, r))[..., None]; ojo = e * (1 - bo) + ir * bo
 at = T('pelo', 1024); pel = (raiz + (punta - raiz) * suave(0, .55, at[..., 1])[..., None]) * (1 + (at[..., 2:3] - .5) * ella['pelo'].get('vari', .85)); PELO = np.concatenate([srgb(np.clip(pel, 0, 1)), at[..., :1]], -1)
 pt = T('pestanas', 1024)[..., :1]; PEST = np.concatenate([np.tile(np.array([.05, .032, .024], np.float32), (1024, 1024, 1)), suave(.05, .5, pt)], -1)
@@ -238,9 +238,10 @@ def cuelga(p):
 
 
 # ── El pelo: menos mechones, más anchos y con menos dobleces; cuelga de la cabeza, el cuello y la espalda ──
+TARJ = bool(HOMBRE or JP.get('tarjetas'))                                             # peinado de tarjetas sueltas (los de Unreal), no de hebras
 hp, hn, ht = H['p'].reshape(-1, 3).astype(float), H['n'].reshape(-1, 3) / 32767., H['t'].reshape(-1, 4) / 127.; huv = H['uv'].reshape(-1, 2); N = JP['puntos']; hi = H['i'].reshape(-1, 3); print('pelo:', len(hp), 'puntos, guías de', N)
 todo = hp
-if not HOMBRE:
+if not TARJ:
     _, veces = np.unique(np.cumsum(np.r_[0, np.diff(hi.min(1)) > 2]), return_counts=True); m = int(np.median(veces)) // 2 + 1  # escalones de cada mechón (dos puntos por escalón)
     E = m; nm = len(hp) // (E * 2); print('mechones', nm, 'de', E, 'escalones'); assert nm * E * 2 == len(hp)
     hp, hn, huv = (a.reshape(nm, E, 2, -1) for a in (hp, hn, huv)); az = np.random.default_rng(7).random(nm); todo = hp.mean(2).reshape(-1, 3); CRUDO = hp, hn, huv
@@ -271,12 +272,31 @@ def pelo_corto(parte, tope, ancho):
     I = adelgaza(q, hi[az[l[hi[:, 0]]] < parte].astype(np.int64), tope, hn, huv * .5, False); u, r = np.unique(I, return_inverse=True); remata(q[u], hn[u], huv[u], ht[u, :3], r.reshape(-1, 3))
 
 
-def hace(grado, con_cabeza, ropa):
+# ── Figuras: el mismo cuerpo con otra silueta. Se mueven igual la piel y la ropa, así nada atraviesa nada ──
+#   cadera, cintura y busto (o pecho): cuánto se ensancha · atras: glúteo · pierna: muslo.  '' es la de siempre
+FIGURAS = dict(f={'': None, 'b': dict(cadera=.060, cintura=-.045, busto=.10, atras=.11, pierna=.030), 'c': dict(cadera=-.010, cintura=-.035, busto=.0, atras=.07, pierna=.020, espalda=.035), 'd': dict(cadera=-.050, cintura=-.050, busto=-.06, atras=-.02, pierna=-.045)},
+               m={'': None, 'b': dict(cadera=.0, cintura=-.01, busto=.09, atras=.05, pierna=.045, espalda=.050), 'c': dict(cadera=-.035, cintura=-.050, busto=-.03, atras=.0, pierna=-.045, espalda=-.015), 'd': dict(cadera=.0, cintura=-.045, busto=.05, atras=.04, pierna=.0, espalda=.030)})
+FIG = '' if COMUN else ella.get('figura', '')
+
+
+def figura(piezas, cual):
+    d = FIGURAS['m' if HOMBRE else 'f'][cual]
+    if not d: return piezas
+    piso_ = min(q['p'][:, 1].min() for _, q, _ in piezas); tronco = [k for k, n in enumerate(nom) if n in ('pelvis', 'columna', 'columna1', 'columna2') or n[:5] == 'muslo']; ca = lambda y, c, s: np.exp(-((y - c) / s) ** 2)
+    for i, (m, a, t) in enumerate(piezas):
+        if m not in ('cuerpo', 'camisa', 'pantalon', 'vivo', 'bordado', 'placa'): continue
+        p = a['p'].copy(); w = (a['w'] * np.isin(a['j'], tronco)).sum(1); y = de_ella(p[:, 1] - piso_); x, z = p[:, 0], p[:, 2]
+        kx = d['cadera'] * ca(y, .93, .13) + d['cintura'] * ca(y, 1.09, .085) + d['pierna'] * ca(y, .70, .15) + d.get('espalda', 0) * ca(y, 1.29, .10) + .35 * d['busto'] * ca(y, 1.25, .07); kz = np.where(z > 0, d['busto'] * ca(y, 1.25, .075) + .5 * d['cintura'] * ca(y, 1.09, .085), d['atras'] * ca(y, .92, .085) + .5 * d['cintura'] * ca(y, 1.09, .085)) + .5 * d['pierna'] * ca(y, .70, .15)
+        p[:, 0] += x * kx * w; p[:, 2] += z * kz * w; a = dict(a, p=p); piezas[i] = (m, a, t)
+    return piezas
+
+
+def hace(grado, con_cabeza, ropa, fig=''):
     """Arma una lista de piezas. grado: plena | ligera · ropa: None | 'cuerpo' | 'uniforme'"""
     global PIEZAS, TOPE
     PIEZAS, TOPE = [], TOPES[grado]
-    if con_cabeza: cabeza(); pelo_corto(*((.80, 22000, 1.15) if grado == 'plena' else (.34, 6000, 1.8))) if HOMBRE else pelo_largo(*((.70, 11, 1.25) if grado == 'plena' else (.24, 7, 2.1)))
-    if ropa: vestida(ropa == 'uniforme')
+    if con_cabeza: cabeza(); pelo_corto(*((.80, 22000, 1.15) if grado == 'plena' else (.34, 6000, 1.8))) if TARJ else pelo_largo(*((.70, 11, 1.25) if grado == 'plena' else (.24, 7, 2.1)))
+    if ropa: vestida(ropa == 'uniforme'); figura(PIEZAS, fig or FIG)
     return PIEZAS
 
 
@@ -312,6 +332,15 @@ DE_ABAJO = '#26262b #eeeae0 #34465c #dfe1e0 #413a45 #6f7f8a #f3f0e8 #4a5a4c #505
 FIJA = {1: ('#f3f0e8', '#2b3a55')} if HOMBRE else {1: ('#e2d9c8', '#34465c'), 2: ('#9dbbae', '#26262b'), 3: ('#cf6f86', '#efe9dd'), 4: ('#2a2b30', '#dfe1e0'), 5: ('#93b6cc', '#ece6da'), 6: ('#f3f0e8', '#26262b')}
 
 
+DE_ARRIBA2 = DE_ARRIBA + '#1f3d3a #e8b4a0 #3b2c4d #f1d9b5 #5a7d9a #a34a28 #d8e2dc #6b2d5c #c5d86d #2e4057 #ef8a7b #7fb7be #474350 #f7c59f #355e3b #b5838d #e0fbfc #8d6a9f #c44536 #98c1d9 #54494b #f2e9e4 #4a7c59 #d1495b #edae49 #00798c #30638e #aab7c4'.split()
+DE_ABAJO2 = DE_ABAJO + '#1d2a3a #cfc6b4 #5b4636 #3a3a3a #7a8b99 #b9b4a8'.split()
+
+
+def ropa_serie(k):
+    """Para las series largas: 53 de arriba × 16 de abajo, con contraste, sin repetir pareja."""
+    claro = lambda h: np.dot(rgb(h)[:3], [.21, .72, .07]) ** (1 / 2.2); T_ = [(a, b) for a in DE_ARRIBA2 for b in DE_ABAJO2 if abs(claro(a) - claro(b)) > .16]; return T_[(k * 233) % len(T_)]
+
+
 def ropa_de(n):
     """La misma ropa para todas las visitas, en colores que no se repiten (ninguno parecido a la piel): 25 de arriba × 10 de abajo, siempre con contraste entre las dos."""
     if n in FIJA: return FIJA[n]
@@ -321,7 +350,7 @@ def ropa_de(n):
     return par
 
 
-CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_de(100 + NUM if VER[0] == 'M' else NUM); VIVO = '#a8834a'
+CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_serie(NUM) if VER[0] == 'M' and NUM > 1 or NUM > 100 else ropa_de(100 + NUM if VER[0] == 'M' else NUM); VIVO = '#a8834a'
 MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), cara_lig=('cabeza', 'cara_lig', 'cara_n_lig', 'cara_o_lig', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df'), vivo=('vivo', 'blanca', None, None, VIVO), bordado=('bordado', 'bordado', None, None, VIVO), placa=('placa', 'blanca', None, None, None))
 TODA = hace('plena', not COMUN, 'uniforme' if EQUIPO else 'cuerpo')                        # completa: da las medidas y la figura de lejos
 piso = min(a['p'][:, 1].min() for m, a, _ in TODA); baja = np.array([0, piso, 0])
@@ -428,7 +457,7 @@ def guarda(n, piezas, ligera=False):
 
 f22 = SAL / (ID + '.22.glb')
 if not COMUN: tri = guarda(ID, hace('plena', True, None)), guarda(ID + '.ligera', hace('ligera', True, None), True)
-else: tri = {n: [guarda(n + _H, hace('plena', False, n)), guarda(n + _H + '.ligera', hace('ligera', False, n), True)] for n in ('cuerpo', 'uniforme')}
+else: tri = {n: [guarda(n + _H, hace('plena', False, n)), guarda(n + _H + '.ligera', hace('ligera', False, n), True)] for n in ('cuerpo', 'uniforme')}; [guarda(f'cuerpo{_H}_{q}' + s_, hace(g_, False, 'cuerpo', q), bool(s_)) for q in 'bcd' for g_, s_ in (('plena', ''), ('ligera', '.ligera'))]
 escribe(f22, False, list(franja_aparte(TODA)))
 ip, ik = nom.index('muslo_i'), nom.index('pierna_i'); pan = next(a for m, a, _ in TODA if m == 'pantalon'); me = PM[ip] * .42 + PM[ik] * .58; s_ = np.abs(pan['p'] - baja - me) < [.05, .03, .3]; apoyo = float((pan['p'] - baja - me)[s_.all(1), 2].max()) + .028; alto_ = float(max(a['p'][:, 1].max() for m, a, _ in TODA) - piso)
 
@@ -459,5 +488,5 @@ def melena(j, B):
 mul.TRIS = (2600, 1000); mul.abre = lambda ruta: melena(*glb.abre(ruta))
 j2, B2, niv, datos, huesos, padres = mul.cuerpo(f22); f22.unlink(); assert huesos == nom
 np.savez_compressed(SAL / (ID + '.npz'), **{f'{q}{k}': v for k, (Q_, i) in enumerate(niv) for q, v in dict(p=Q_['p'].astype('f4'), n=Q_['n'].astype('f4'), c=Q_['c'].astype('f4'), z=Q_['z'].astype('u1'), b=Q_['b'].astype('u1'), w=Q_['w'].astype('f4'), i=i).items()}); print('lejos', [len(i) // 3 for _, i in niv])
-ficha = dict(id=ID, archivo=ID + '.glb', sexo='m' if HOMBRE else 'f', rol='staff' if EQUIPO else 'huesped', altura=round(alto_, 3), piel=[round(float(v), 3) for v in gan], tintables=dict(camisa=CAMISA, pantalon=PANT), uniforme=EQUIPO, ropa=('uniforme' if EQUIPO else 'cuerpo') + _H, triangulos=tri[0], triangulos_ligera=tri[1])
+ficha = dict(id=ID, archivo=ID + '.glb', sexo='m' if HOMBRE else 'f', rol='staff' if EQUIPO else 'huesped', altura=round(alto_, 3), piel=[round(float(v), 3) for v in gan], tintables=dict(camisa=CAMISA, pantalon=PANT), uniforme=EQUIPO, ropa=('uniforme' if EQUIPO else 'cuerpo') + _H + ('_' + FIG if FIG else ''), **ella.get('senas', {}), triangulos=tri[0], triangulos_ligera=tri[1])
 (SAL / (ID + '.json')).write_text(json.dumps(ficha, ensure_ascii=False, separators=(',', ':')))
