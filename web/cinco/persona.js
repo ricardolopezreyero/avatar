@@ -7,7 +7,7 @@ const _RLR = 'Ricardo López Reyero', TL = new THREE.TextureLoader(), guardado =
 const NEGRO = '#17181b', PELO = { raiz: [.0055, .0030, .0020], punta: [.066, .034, .018], vari: .8 };
 /** Las mujeres que hay. La primera es el molde; las demás sólo guardan lo que es suyo en su carpeta (la hace fabrica/web/clona.py). El molde de hombre vive en `hombre/` (fabrica/web/arma_hombre.py). */
 export const PERSONAS = [{ id: '5.1', nombre: 'V5.1' }, { id: '5.2', nombre: 'V5.2', carpeta: 'v52/', inicio: true }, { id: '5.3', nombre: 'V5.3', carpeta: 'v53/' },
-  { id: '5.4', nombre: 'V5.4', carpeta: 'v54/' }, { id: '5.5', nombre: 'V5.5', carpeta: 'v55/' }, { id: '5.6', nombre: 'V5.6', carpeta: 'v56/' }, { id: 'M1', nombre: 'M1', carpeta: 'm1/', cerca: '/mujer/' }, { id: '7.1', nombre: 'V7.1', carpeta: 'v7/', cerca: '/siete/' }, { id: 'H1', nombre: 'H1', molde: 'hombre/', cerca: '/hombre/' }];
+  { id: '5.4', nombre: 'V5.4', carpeta: 'v54/' }, { id: '5.5', nombre: 'V5.5', carpeta: 'v55/' }, { id: '5.6', nombre: 'V5.6', carpeta: 'v56/' }, { id: 'M1', nombre: 'M1', carpeta: 'm1/', cerca: '/mujer/' }, { id: '7.1', nombre: 'V7.1', carpeta: 'v7/', cerca: '/siete/', suyo: ['pelo'] }, { id: 'H1', nombre: 'H1', molde: 'hombre/', cerca: '/hombre/' }];
 /** Lo que él trae puesto de color; ellas van de negro. */
 const TELAS = { playera: '#d9d6cf', pantalon: '#2a3446', gym_camiseta: '#3a4149', gym_short: '#1d2026', tenis: '#e4e1da', tenis_suela: '#f2f0ea' };
 const CUERO = [.125, .082, .060], IRIS = [1.38, .82, .56];
@@ -17,7 +17,7 @@ export const CONJUNTOS = [
 const comparte = {}, SUYAS = ['cara_u', 'iris'];
 /** Baja a una mujer: lo suyo de su carpeta y lo de todas una sola vez. */
 async function baja(raiz, quien, R, avance) {
-  const base = raiz + (quien.molde || ''), suya = base + (quien.carpeta || ''), T = (n, color) => { const d = SUYAS.includes(n) ? suya : base; return comparte[d + n] ||= textura(d, n, color); }, textura = async (d, n, color) => { const t = await TL.loadAsync(d + 't/' + n + '.webp'); t.flipY = false; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = THREE.RepeatWrapping; avance(); return t; };
+  const base = raiz + (quien.molde || ''), suya = base + (quien.carpeta || ''), T = (n, color) => { const d = SUYAS.includes(n) || quien.suyo?.includes(n) ? suya : base; return comparte[d + n] ||= textura(d, n, color); }, textura = async (d, n, color) => { const t = await TL.loadAsync(d + 't/' + n + '.webp'); t.flipY = false; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = THREE.RepeatWrapping; avance(); return t; };
   const n = [['cara_c', 1], ['cara_n'], ['cara_r'], ['cara_u'], ['cuerpo_c', 1], ['cuerpo_n'], ['cuerpo_r'], ['iris', 1], ['esclera', 1], ['dientes_c', 1], ['dientes_n'], ['pelo'], ['pestanas'], ['micro_n', 0, 1], ['tela_n', 0, 1]], t = await Promise.all(n.map(q => T(...q)));
   const [cuerpo, pelo] = await Promise.all(['ella.bin', 'pelo.bin'].map(async f => { const r = await abre(suya + f); avance(); return r; })), ella = quien.carpeta || quien.molde ? await (await fetch(suya + 'ella.json')).json() : {}; return { ella, t: Object.fromEntries(n.map((q, i) => [q[0], t[i]])), cuerpo, pelo };
 }
