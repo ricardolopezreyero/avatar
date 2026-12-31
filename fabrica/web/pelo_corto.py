@@ -13,6 +13,7 @@ def islas(p):
 
 def tarjetas(f, cara, antes=None, G9=10, ncl=110):
     p = lee(f)[1][0]; V, N, T, uv, I = p['POSITION'].astype(float), p['NORMAL'][:, :3].astype(float), p['TANGENT'].astype(float), p['TEXCOORD_0'].astype(float), p['I'].reshape(-1, 3); n, l = islas(p)
+    if os.environ.get('ESPEJO') == '1': V, N, T, I = V * [-1, 1, 1], N * [-1, 1, 1], T * [-1, 1, 1, -1], I[:, ::-1]      # el mismo corte, peinado para el otro lado
     if antes is not None and len(antes) == len(cara['p']):      # si la cabeza cambió de forma, el peinado se va con ella
         d, q = cKDTree(antes).query(V, 24); w = 1 / (d + .004) ** 2; w /= w.sum(1, keepdims=True); V = V + ((cara['p'] - antes)[q] * w[..., None]).sum(1)
     v0, v1 = np.full(n, 9.), np.full(n, -9.); np.minimum.at(v0, l, uv[:, 1]); np.maximum.at(v1, l, uv[:, 1]); u = (uv[:, 1] - v0[l]) / np.maximum(v1 - v0, 1e-6)[l]

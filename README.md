@@ -244,6 +244,21 @@ Sin `forma.npz`, el torso se corrige en `torso_de_hombre()` (`cinco.py`): costil
 
 Pendiente: en «Saludar con beso en la mejilla» se queda a 6 cm.
 
+### La serie de hombres: H2 a H100
+
+Con H1 son cien: de H1 a H50 para escoger y de H51 a H100 los que trabajan en la isla. Todos comparten su cuerpo, sus gestos y su ropa; de cada quien son la cara, la piel, los ojos, la barba y el peinado. Los retratos de los que salen son inventados: ninguno es nadie.
+
+| Paso | Con qué |
+|---|---|
+| 1. Retratos inventados (FLUX.2 klein, 3 s cada uno) | `fabrica/hombre/serie/retratos.py` |
+| 2. De retrato a cara en 3D y su piel (photohuman) | `fabrica/hombre/serie/personas.cjs` |
+| 3. Que no parezcan hermanos: la forma se aleja del promedio y se quedan los 99 más distintos | `caracter.py`, `escoge.py` |
+| 4. Los peinados: se sacan de Unreal y se ponen en la cabeza de H1 | `peinados.py`, `acomoda_pelo.py` |
+| 5. Quién es cada uno | `fichas.py` |
+| 6. Uno tras otro, hasta sus archivos de la isla (80 s cada uno, catorce a la vez) | `uno.sh CARPETA H2` |
+
+Retratos, peinados y archivos de cada hombre se quedan en la computadora de trabajo y en el sitio, no en este repositorio (licencia de MetaHuman).
+
 ### Clonar y mejorar: hacer la siguiente mujer
 
 Todas comparten cuerpo, huesos, ropa, posturas y movimientos. De cada una sólo se guarda lo suyo: cara, piel, ojos, pelo y gestos. Por eso

@@ -1,10 +1,10 @@
 # RLR · Junta a todos los que ya se hicieron para la isla: la lista y sus figuras de lejos, de 20 en 20 — Ricardo López Reyero
 #   lo corre: python3 isla.py junta SALIDA/ ISLA      lee vNN.json y vNN.npz; escribe gente.json y lejos.0.glb, lejos.1.glb…
-# En cada paquete van las mismas de visita que de servicio, y hasta diez hombres: un celular baja sólo los primeros y ya tiene de las dos.
+# En cada paquete van cinco mujeres y cinco hombres de visita, y otro tanto del equipo: un celular baja sólo los primeros y ya tiene de todos.
 import json, struct, sys
 import numpy as np
 
-_RLR = "Ricardo López Reyero"; POR_ROL = 10
+_RLR = "Ricardo López Reyero"; POR_ROL = 5
 
 
 def paquete(f, ids, SAL):

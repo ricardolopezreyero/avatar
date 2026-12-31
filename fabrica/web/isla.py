@@ -40,7 +40,7 @@ def rlr5(f):
 MIA = DATOS if ID in ('v51', 'h1') else DATOS / ID                                      # la 5.1 y el H1 son los moldes: están en la raíz
 J, P = rlr5(MIA / 'ella.bin'); JR, R = rlr5(DATOS / 'ropa_diario.bin'); JP, H = rlr5(MIA / 'pelo.bin'); ella = json.loads((MIA / 'ella.json').read_text()) if (MIA / 'ella.json').exists() else dict(pelo=dict(raiz=[.0055, .0030, .0020], punta=[.066, .034, .018], vari=.8), ojo=dict(tinte=[1.38, .82, .56]))   # la 5.1 trae sus colores en web/cinco/persona.js
 hu, pa, q0 = J['huesos'], J['padre'], np.array(J['reposo'], float)[:, :3]; G = J['gestos']
-T = lambda n, lado=None: (lambda im: np.asarray(im if not lado else im.resize((lado, lado), Image.LANCZOS), np.float32) / 255)(Image.open((MIA / 't' if n in ('cara_u', 'iris') else DATOS / 't') / (n + '.webp')).convert('RGB'))
+T = lambda n, lado=None: (lambda im: np.asarray(im if not lado else im.resize((lado, lado), Image.LANCZOS), np.float32) / 255)(Image.open((MIA / 't' if n in ('cara_u', 'iris') or n == 'pelo' and (MIA / 't/pelo.webp').exists() else DATOS / 't') / (n + '.webp')).convert('RGB'))
 
 # ── El esqueleto de la isla ──
 jr, Br = glb.abre(GENTE / (REF + '.glb')); sk = jr['skins'][0]; ju = sk['joints']; nom = [jr['nodes'][k]['name'] for k in ju]; pad = {h: k for k, n in enumerate(jr['nodes']) for h in n.get('children', [])}; padre = [ju.index(pad[k]) if pad.get(k) in ju else -1 for k in ju]
@@ -315,7 +315,7 @@ def ropa_de(n):
     """La misma ropa para todas las visitas, en colores que no se repiten (ninguno parecido a la piel): 25 de arriba × 10 de abajo, siempre con contraste entre las dos."""
     if n in FIJA: return FIJA[n]
     claro = lambda h: np.dot(rgb(h)[:3], [.21, .72, .07]) ** (1 / 2.2); usadas = set(FIJA.values()); az_ = np.random.default_rng(50)
-    for k in range(7, n + 1):
+    for k in range(2 if HOMBRE else 7, n + 1):
         c = DE_ARRIBA[(k * 7) % 25]; l = [p for p in DE_ABAJO if abs(claro(p) - claro(c)) > .18 and (c, p) not in usadas]; par = c, l[int(az_.integers(len(l)))]; usadas.add(par)
     return par
 
