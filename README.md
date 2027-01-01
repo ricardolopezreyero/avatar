@@ -364,6 +364,10 @@ Lo mismo, con lo aprendido en la 7.1: la piel sale del mismo retrato y se limpia
     python3 ../../hombre/serie/caracter.py CARPETA 1.15
     PELOS=… python3 fichas.py m|h CARPETA SALIDA     # lee buenas.txt: los retratos ya revisados
     bash hornea.sh 22 CARPETA…                       # todas, de 22 en 22; `una.sh CARPETA 7.2` hace sólo una
+    ISLA=… bash junta.sh PUBLICADA SALIDA MUJERES HOMBRES   # lo ya publicado más lo nuevo, con su lista y sus paquetes de lejos
+    bash fotos.sh CARPETA SALIDA ISLA 10                    # la foto de cada quien; sólo las que falten. Después, otra vez junta.sh
+
+Los peinados de hombre y de mujer están en carpetas distintas (`PELOS`): con la equivocada el pelo queda caído. Al final se revisan todas las fotos a ojo; si alguien parpadeó, se borra su foto y se repite.
 
 Las cabezas, los peinados y los gestos vienen de MetaHuman: no se guardan en este repositorio, sólo en el sitio.
 
