@@ -72,8 +72,8 @@ class Entera(Piel):
 
 
 P = Entera(); cad = Cadera(P); V = P.V; X, Y, Z = V.T; Y = de_ella(Y); x = abs(X); mg = P.manga(V); frente = suave(-.055, .03, Z)
-def escote(a, df, db, y0=1.432, potencia=2.):
-    h = db + (df - db) * frente; q = np.maximum(y0 - Y, 0) / h; d = ((x / a) ** potencia + q ** potencia) ** (1 / potencia); return np.where(Y > 1.47, -.05, (d - 1) * a)
+def escote(a, df, db, y0=1.432, potencia=2., tope=1.47):
+    h = db + (df - db) * frente; q = np.maximum(y0 - Y, 0) / h; d = ((x / a) ** potencia + q ** potencia) ** (1 / potencia); return np.where(Y > tope, -.05, (d - 1) * a)      # tope: de ahí para arriba ya es cuello
 manga = lambda largo: np.where((x > .10) & (P.brazo > .03), largo - mg, .1)
 def sisa(xa=.128, yb=1.315): return np.minimum(np.where(Y > yb, xa + .03 * suave(1.40, 1.32, Y) - x, .1), np.where(P.brazo > .45, -.02, .1))
 talle = lambda q: (lambda W: .0015 + (q - .0015) * suave(1.135, 1.17, W[:, 1])); entra = lambda q: (lambda t: .0036 + (q - .0036) * suave(0, .12, t)); todo = lambda *f: np.minimum.reduce(f); R = {}
@@ -87,7 +87,7 @@ if HOMBRE and not CLON:
     ten = lambda u: np.interp(u, [0, .1, .25, .42, .55, 1], [.088, .084, .080, .094, .108, .108]); L = [zapato(P, l, .006, .020, ten, .010) for l in (1, -1)]; R['tenis'] = pega(L[0][0], L[1][0]); R['tenis_suela'] = pega(L[0][1], L[1][1])
 elif not CLON:
     # playera suelta y pantalón: lo de todos los días, hecho para moverse
-    R['playera'] = tela(P, todo(escote(.083, .072, .028), manga(.165), Y - .988), lambda W: .0042 + .0085 * suave(1.20, 1.02, W[:, 1]), 34, 0, .0026, puente=7)
+    R['playera'] = tela(P, todo(escote(.083, .072, .028, tope=1.53), manga(.165), Y - .988), lambda W: .0042 + .0085 * suave(1.20, 1.02, W[:, 1]), 34, 0, .0026, puente=7)
     R['pantalon'] = tela(P, todo(1.045 - Y, Y - .075, sin_brazo), lambda W: .0032 + .0045 * suave(.62, .30, W[:, 1]), 16, 0, .0026, puente=2)
     R['gym_top'] = tela(P, todo(escote(.068, .105, .10), sisa(.112), Y - 1.205), .0028, 10, 0, puente=2); R['gym_malla'] = tela(P, todo(1.085 - Y, Y - .115, sin_brazo), .0024, 6, 0, puente=1)
     R['azul_top'] = tela(P, todo(escote(.083, .075, .03), manga(.155), Y - 1.10), talle(.0032), 26, 0, puente=6); R['azul_falda'] = falda(P, cad, 1.150, .56, lambda t: -.004 * suave(.45, 1, t), entra(.0075), filas=70)
