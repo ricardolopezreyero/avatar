@@ -355,6 +355,16 @@ Cada quien sale de un retrato inventado (de más de sesenta países; nadie es un
 | 7. Todas, de muchas en muchas | `fabrica/serie/hornea.sh` |
 | 8. Su foto para el catálogo y la carpeta completa con sus paquetes | `fabrica/serie/minis.sh`, `fabrica/serie/junta.sh` |
 
+### Versión 7 en serie: 300 mujeres (7.2 a 7.301) y 300 hombres (H401 a H700, que se llaman 7.1 a 7.300)
+
+Lo mismo, con lo aprendido en la 7.1: la piel sale del mismo retrato y se limpia (`fabrica/mujer/siete/limpia7.py`: sin manchas ni luz pintada, la ceja del color de su pelo) y conserva su rojo (`SIETE=1` en `amolda_piel.py`). Todo está en `fabrica/serie/siete/`:
+
+    python3 retratos.py m|h CARPETA DESDE HASTA      # un retrato inventado por renglón; siempre adultos, nadie es una persona real
+    bash ../reparte.sh CARPETA 10 2                  # de retrato a cara en 3D
+    python3 ../../hombre/serie/caracter.py CARPETA 1.15
+    PELOS=… python3 fichas.py m|h CARPETA SALIDA     # lee buenas.txt: los retratos ya revisados
+    bash hornea.sh 22 CARPETA…                       # todas, de 22 en 22; `una.sh CARPETA 7.2` hace sólo una
+
 Las cabezas, los peinados y los gestos vienen de MetaHuman: no se guardan en este repositorio, sólo en el sitio.
 
 ## Producir en serie (de la 5.7 a la 5.100)

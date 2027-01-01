@@ -1,6 +1,7 @@
 # RLR · Pasa la piel de la cara aprobada (/hombre/) a la malla que hace gestos, y el tono del cuerpo — Ricardo López Reyero
 """python3 amolda_piel.py UE amolda_cara.npz PERSONA COLOR.jpg BARBA.png(cara_bc horneada de antes) SALIDA.png [cuánta barba, 0 a 1]
-Con el último número es uno de la serie: conserva su propio color de piel, con el mismo ajuste de luz que se midió en H1 (a las pieles claras, un poco más cálido: si no, salen rosadas)."""
+Con el último número es uno de la serie: conserva su propio color de piel, con el mismo ajuste de luz que se midió en H1 (a las pieles claras, un poco más cálido: si no, salen rosadas).
+Con SIETE=1 (versión 7) la piel conserva más de su rojo: en la isla se veía ceniza."""
 _RLR = "Ricardo López Reyero"
 import os, sys, numpy as np
 from PIL import Image
@@ -40,6 +41,6 @@ lum = lambda x: x @ [.3, .59, .11]; q = L / 750; yy, xx = np.mgrid[0:L, 0:L] / q
 mk = caja(135, 625, 285, 612, 45) * el(375, 438, 72, 24) * el(375, 372, 78, 22) * np.maximum(caja(135, 625, 395, 612, 30), np.maximum(caja(135, 255, 285, 612, 30), caja(495, 625, 285, 612, 30))); ref = .53; r = np.clip(b / ref, .28, 1.02); r = r ** .8; k = 1 - mk * (1 - r) * .85 * CUANTA; tinte = np.array([1., 1.03, 1.06]); O = R * (k[..., None] ** (1 / tinte))
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 # el tono: el de su cara, a la luz de esta página (la foto de antes ya estaba probada aquí)
-pom = (np.minimum(np.hypot(xx - 255, yy - 345), np.hypot(xx - 495, yy - 345)) < 26) | (np.hypot(xx - 375, yy - 175) < 40); cl = np.clip((np.median(O[pom], 0)[2] * 255 - 95) / 30, 0, 1); ga = np.array([.72, .839, 1.052]) * (1 - cl) + np.array([.75, .925, .93]) * cl if SERIE else np.median(lin(B[pom]), 0) / np.median(lin(O[pom]), 0); print('cambio de tono', ga.round(3)); O = srgb(lin(O) * ga ** .85); 
+pom = (np.minimum(np.hypot(xx - 255, yy - 345), np.hypot(xx - 495, yy - 345)) < 26) | (np.hypot(xx - 375, yy - 175) < 40); cl = np.clip((np.median(O[pom], 0)[2] * 255 - 95) / 30, 0, 1); ga = (np.array([.81, .855, .98]) * (1 - cl) + np.array([.825, .915, .915]) * cl - (np.array([.035, 0, -.01]) if os.environ['SIETE'] == 'h' else 0) if os.environ.get('SIETE') else np.array([.72, .839, 1.052]) * (1 - cl) + np.array([.75, .925, .93]) * cl) if SERIE else np.median(lin(B[pom]), 0) / np.median(lin(O[pom]), 0); print('cambio de tono', ga.round(3)); O = srgb(lin(O) * ga ** .85); 
 # las cejas, oscuras pero no pintadas
-ce = np.clip((np.median(lum(O[pom])) * .62 - gaussian_filter(lum(O), 1.2)) / .12, 0, 1) * caja(215, 535, 205, 275, 12); O = O + (ce * .22)[..., None] * (np.median(O[pom], 0) * .75 - O); Image.fromarray((O.clip(0, 1) * 255).astype('u1')).save(SAL); Image.fromarray((np.hstack([O, B]).clip(0, 1) * 255).astype('u1')).resize((1500, 750)).save('w.png')
+ce = np.clip((np.median(lum(O[pom])) * .62 - gaussian_filter(lum(O), 1.2)) / .12, 0, 1) * caja(215, 535, 205, 275, 12); O = O + (ce * (.0 if os.environ.get('SIETE') == 'h' else .22))[..., None] * (np.median(O[pom], 0) * .75 - O); Image.fromarray((O.clip(0, 1) * 255).astype('u1')).save(SAL); Image.fromarray((np.hstack([O, B]).clip(0, 1) * 255).astype('u1')).resize((1500, 750)).save('w.png')

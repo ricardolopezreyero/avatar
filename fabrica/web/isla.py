@@ -2,6 +2,7 @@
 #   python3 isla.py comun DATOS ISLA SALIDA/    lo que comparten todas (una vez): cuerpo.glb y uniforme.glb, cada uno con su versión ligera, y comun.json (huesos y clips)
 #   python3 isla.py 5.6   DATOS ISLA SALIDA/    lo de cada una: v56.glb (cabeza y pelo, de cerca) · v56.ligera.glb (lo mismo, con la quinta parte) · v56.json y v56.npz (ficha y figura de lejos)
 #   python3 isla.py comun_h …  ·  isla.py H1 …     lo mismo para los hombres: comun_h.json, cuerpo_h.glb, uniforme_h.glb y h1.glb (su molde está en DATOS/hombre; de H51 en adelante, uniforme)
+#   python3 isla.py 7.2 …  ·  isla.py H401 …       los de la versión 7: v72.glb, h401.glb; su ficha dice "version": 7
 #   python3 isla.py junta SALIDA/ ISLA          gente.json (la lista) y lejos.0.glb, lejos.1.glb… (las figuras de lejos, de 20 en 20)
 #     DATOS   la carpeta web/cinco/datos (lo de todas en la raíz, lo suyo en v56/)      ISLA   la carpeta del repositorio de la isla
 # Todas tienen el mismo cuerpo, así que se baja y se guarda una sola vez; cada una trae sólo su cabeza y el tono de su piel. 5.1 a 5.50 son para
@@ -17,9 +18,9 @@ from PIL import Image
 _RLR = "Ricardo López Reyero"
 if sys.argv[1] == 'junta': sys.path.insert(0, sys.argv[3] + '/herramientas/estudio'); import isla_junta; isla_junta.junta(Path(sys.argv[2])); sys.exit()
 COMUN = sys.argv[1][:5] == 'comun'; HOMBRE = sys.argv[1][0] == 'H' or sys.argv[1] == 'comun_h'; VER, DATOS, ISLA, SAL = ('H1' if HOMBRE else '5.1') if COMUN else sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
-if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = 50 < NUM <= 100       # los hombres: h1 a h50 y de h101 en adelante, de visita; de h51 a h100 trabajan aquí y llevan uniforme
-elif VER[0] == 'M': NUM = int(VER[1:]); ID = f'v6{NUM}'; EQUIPO = False      # las hechas desde un retrato (M1, M2…): v61, v62…; son para escoger
-else: ID = 'v' + VER.replace('.', ''); NUM = int(VER.split('.')[1]); EQUIPO = NUM > 50
+if HOMBRE: os.environ['HOMBRE'] = '1'; DATOS = DATOS / 'hombre'; ID = VER.lower(); NUM = int(VER[1:]); EQUIPO = 50 < NUM <= 100; SIETE = NUM > 400       # los hombres: h1 a h50 y de h101 en adelante, de visita; de h51 a h100 trabajan aquí y llevan uniforme
+elif VER[0] == 'M': NUM = int(VER[1:]); ID = f'v6{NUM}'; EQUIPO = SIETE = False      # las hechas desde un retrato (M1, M2…): v61, v62…; son para escoger
+else: ID = 'v' + VER.replace('.', ''); NUM = int(VER.split('.')[1]); SIETE = VER[0] == '7'; EQUIPO = NUM > 50 and not SIETE      # la versión 7 (7.1 en adelante; los hombres, de H401 en adelante) es toda para escoger
 _H = '_h' if HOMBRE else ''; SAL.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ISLA / 'herramientas/estudio')); import glb; import multitud as mul
 from comun import de_ella, a_el                                                         # las alturas de aquí abajo están escritas sobre el molde de mujer: de_ella traduce las de él
@@ -176,14 +177,14 @@ TONO_51 = np.array([.855, .812, .709])                                          
 F = 1536; foto, molde = lin(T('cara_u', F)), lin(T('cara_c', F)); y = grande(alto, F); anillo = (y > 1.535) & (y < 1.56) & (np.abs(grande(MAP[..., 0], F)) < .06); medio = lambda im, s: np.median(im[s], 0)
 cuello = medio(foto, anillo); gan = np.array(ella['tono_cuerpo']) * TONO_51 if HOMBRE else cuello / medio(molde, anillo); base = lin(np.array([0xb7, 0x8b, 0x71]) / 255.) * gan; tela_en = lambda c: cv2.GaussianBlur(cv2.dilate((c[..., 2] > c[..., 0] * .92).astype(np.float32), np.ones((3, 3), np.uint8), iterations=max(1, len(c) // 160)), (0, 0), len(c) / 400)[..., None]
 sin_ropa = lambda c: (lambda m: c * (1 - m) + base / gan * m)(tela_en(c))
-raiz, punta = np.array(ella['pelo']['raiz']), np.array(ella['pelo']['punta']); tono = np.clip(.45 * raiz + .35 * punta, 0, 1)
+raiz, punta = np.array(ella['pelo']['raiz']), np.array(ella['pelo']['punta']); tono = np.clip(.45 * raiz + .35 * punta, 0, 1); tono = np.clip(.3 * raiz + .62 * punta, 0, 1) if SIETE and punta.sum() > .5 else tono      # a las rubias se les veía la raya oscura
 k = suave(*((1.514, 1.557) if HOMBRE else (1.50, 1.545)), y)[..., None]; cara = foto * k + sin_ropa(molde) * gan * (1 - k); gz = grande(suave(.35, 1, cue) if HOMBRE or JP.get('tarjetas') else np.maximum(suave(.35, 1, cue), suave(1.703, 1.722, alto)), F)[..., None]
 x, zz = grande(MAP[..., 0], F), grande(MAP[..., 2], F); raya = np.abs(x * ella.get('raya', 1) - .010 - .015 * (.02 - np.clip(zz, -.05, .09))); raya = 0 * raya if HOMBRE or JP.get('tarjetas') else (1 - suave(.0008, .0030, raya)) * (y > 1.66) * (zz > -.05)
 cara = cara * (1 - gz) + (tono * (1 - .5 * raya[..., None]) + cuello * .75 * .5 * raya[..., None]) * gz
 nor = lambda n, l, m: (lambda c: np.stack([c[..., 0], 1 - c[..., 1], c[..., 2]], -1) * (1 - m) + np.array([.5, .5, 1.]) * m)(T(n, l))                                  # mis relieves vienen con el verde al revés
 rug = T('cara_r', 512); orm_cara = np.stack([grande(np.squeeze(gz).astype(np.float32), 512) * .85, np.clip(rug[..., 1] + .06, .42, .9), np.zeros((512, 512), np.float32)], -1)
 Bc = sin_ropa(lin(T('cuerpo_c', 1024))); rb = T('cuerpo_r', 256); orm_cuerpo = np.stack([0 * rb[..., 1], np.clip(rb[..., 1] * .5 + .28, .46, .8), 0 * rb[..., 1]], -1)
-O = 768 if ella.get('senas') else 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); _an = ir[(r > IR * .45) & (r < IR * .8)].mean(0); _g = _an @ [.21, .72, .07]; _sat = 1 - _an.min() / _an.max(); ir = _g + (ir - _g) * (1 - (0 if ella.get('senas') else .5) * float(suave(.62, .95, _sat) * suave(.10, .20, _g))); ir *= min(1, (.15 if ella.get('senas') else .08) / _g); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None];   # ni fosforescente ni más claro que un ojo de verdad: el ámbar y el verde muy vivos se apagan
+O = 768 if ella.get('senas') else 512; e = lin(T('esclera', O)) * .92; e = e.mean(-1, keepdims=True) * .45 + e * .55; yy, xx = np.mgrid[0:O, 0:O]; c = np.stack([xx, yy], -1) / O + .5 / O - .5; r = np.linalg.norm(c, axis=-1); IR = .158; qi = c / IR * .455 + .5; ir = lin(cv2.remap(T('iris', O), (qi[..., 0] * O).astype(np.float32), (qi[..., 1] * O).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)) * 1.7 * np.array(ella['ojo']['tinte']); _an = ir[(r > IR * .45) & (r < IR * .8)].mean(0); _g = _an @ [.21, .72, .07]; _sat = 1 - _an.min() / _an.max(); ir = _g + (ir - _g) * (1 - (0 if ella.get('senas') else .5) * float(suave(.62, .95, _sat) * suave(.10, .20, _g))); ir *= min(1, (.105 if SIETE and HOMBRE else .15 if ella.get('senas') else .08) / _g); ir *= (1 - .78 * suave(.78, 1., r / IR))[..., None];   # ni fosforescente ni más claro que un ojo de verdad: el ámbar y el verde muy vivos se apagan
 bo = (1 - suave(IR * .90, IR * 1.07, r))[..., None]; ojo = e * (1 - bo) + ir * bo
 at = T('pelo', 1024); pel = (raiz + (punta - raiz) * suave(0, .55, at[..., 1])[..., None]) * (1 + (at[..., 2:3] - .5) * ella['pelo'].get('vari', .85)); PELO = np.concatenate([srgb(np.clip(pel, 0, 1)), at[..., :1]], -1)
 pt = T('pestanas', 1024)[..., :1]; PEST = np.concatenate([np.tile(np.array([.05, .032, .024], np.float32), (1024, 1024, 1)), suave(.05, .5, pt)], -1)
@@ -350,7 +351,7 @@ def ropa_de(n):
     return par
 
 
-CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_serie(NUM) if VER[0] == 'M' and NUM > 1 or NUM > 100 else ropa_de(100 + NUM if VER[0] == 'M' else NUM); VIVO = '#a8834a'
+CAMISA, PANT = ('#f3f0e8', '#26262b') if EQUIPO or COMUN else ropa_serie(700 + NUM) if SIETE and NUM > 1 else ropa_serie(NUM) if VER[0] == 'M' and NUM > 1 or NUM > 100 else ropa_de(100 + NUM if VER[0] == 'M' else NUM); VIVO = '#a8834a'
 MAT = dict(ojo=('cabeza', 'ojo', None, 'blanda', None), cara=('cabeza', 'cara', 'cara_n', 'cara_o', None), dientes=('cabeza', 'dientes', None, 'blanda', None), cara_lig=('cabeza', 'cara_lig', 'cara_n_lig', 'cara_o_lig', None), pestanas=('pelo', 'pestanas', None, None, None), pelo=('pelo', 'pelo', None, None, None), cuerpo=('cuerpo', 'cuerpo', 'cuerpo_n', 'cuerpo_o', None), camisa=('camisa', 'blanca', None, None, CAMISA), pantalon=('pantalon', 'blanca', None, None, PANT), tenis=('cuerpo', 'blanca', None, 'blanda', '#e9e6df'), vivo=('vivo', 'blanca', None, None, VIVO), bordado=('bordado', 'bordado', None, None, VIVO), placa=('placa', 'blanca', None, None, None))
 TODA = hace('plena', not COMUN, 'uniforme' if EQUIPO else 'cuerpo')                        # completa: da las medidas y la figura de lejos
 piso = min(a['p'][:, 1].min() for m, a, _ in TODA); baja = np.array([0, piso, 0])
@@ -488,5 +489,5 @@ def melena(j, B):
 mul.TRIS = (2600, 1000); mul.abre = lambda ruta: melena(*glb.abre(ruta))
 j2, B2, niv, datos, huesos, padres = mul.cuerpo(f22); f22.unlink(); assert huesos == nom
 np.savez_compressed(SAL / (ID + '.npz'), **{f'{q}{k}': v for k, (Q_, i) in enumerate(niv) for q, v in dict(p=Q_['p'].astype('f4'), n=Q_['n'].astype('f4'), c=Q_['c'].astype('f4'), z=Q_['z'].astype('u1'), b=Q_['b'].astype('u1'), w=Q_['w'].astype('f4'), i=i).items()}); print('lejos', [len(i) // 3 for _, i in niv])
-ficha = dict(id=ID, archivo=ID + '.glb', sexo='m' if HOMBRE else 'f', rol='staff' if EQUIPO else 'huesped', altura=round(alto_, 3), piel=[round(float(v), 3) for v in gan], tintables=dict(camisa=CAMISA, pantalon=PANT), uniforme=EQUIPO, ropa=('uniforme' if EQUIPO else 'cuerpo') + _H + ('_' + FIG if FIG else ''), **ella.get('senas', {}), triangulos=tri[0], triangulos_ligera=tri[1])
+ficha = dict(id=ID, archivo=ID + '.glb', sexo='m' if HOMBRE else 'f', rol='staff' if EQUIPO else 'huesped', altura=round(alto_, 3), piel=[round(float(v), 3) for v in gan], tintables=dict(camisa=CAMISA, pantalon=PANT), uniforme=EQUIPO, ropa=('uniforme' if EQUIPO else 'cuerpo') + _H + ('_' + FIG if FIG else ''), **ella.get('senas', {}), **(dict(version=7) if SIETE else {}), triangulos=tri[0], triangulos_ligera=tri[1])
 (SAL / (ID + '.json')).write_text(json.dumps(ficha, ensure_ascii=False, separators=(',', ':')))
