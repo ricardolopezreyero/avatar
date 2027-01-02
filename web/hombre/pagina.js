@@ -6,7 +6,7 @@ const _RLR = 'Ricardo López Reyero', $ = s => document.querySelector(s), Q = ne
 const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 
 // lente de 85 mm (12 / tan(fov/2) ≈ 85 → 16°); de cerca se cierra el lente, no se acerca la cámara: así la cara no se deforma
-const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .74, 0], yaw: 20, pitch: 1, dist: 6, fov: 23.5 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
+const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 8, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 4, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 8, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .74, 0], yaw: 10, pitch: 1, dist: 6, fov: 23.5 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
 // más alta o más bajo que el molde (YO.alto, en metros): la cámara sube con la cara
 const ALTO = YO.alto || 0; for (const n in VISTAS) { const t = VISTAS[n].t; t[1] += ALTO * Math.min(1, t[1] / 1.645); } VISTAS.cuerpo.fov *= 1 + ALTO / 1.7;
 const L = (on, yaw, pitch, power, size, warm) => ({ on, yaw, pitch, power, size, warm });
@@ -20,6 +20,8 @@ lienzo.addEventListener('webglcontextlost', e => { e.preventDefault(); falla('El
 const orden = ['people', 'skin', 'eyes', 'hair', 'clothes', 'acting', 'person'];
 await assemble(E, { person: YO.id + (MOVIL ? '_movil' : ''), only: orden.slice(0, 6), onProgress: n => avanza(Math.min(.55, n / 1.8e7)), onStage: k => avanza(.55 + .4 * orden.indexOf(k) / 6) }).catch(e => { falla(/webgl2|float/.test(e.message) ? 'Este navegador no puede dibujar a ' + YO.nombre + '. Prueba con la versión más nueva de Chrome, Edge o Safari.' : 'No llegó una parte. Revisa tu conexión y recarga.'); throw e; });
 Object.assign(E.params, { env: 'softbox', backdrop: 'color', backdropColor: [.05, .055, .065], bloom: 0, grain: .02, vignette: .12, aperture: 5.6 }); await E.env.set('softbox');
+// Ve siempre a los ojos de quien lo está diseñando: nunca voltea a otro lado, tampoco con las caras de duda o enojo. Sigue parpadeando y sigue pasando de un ojo al otro, que es lo que lo hace verse vivo
+const ACTUA = E.modules.find(m => m.gazer); ACTUA.gazer.patience = Infinity; for (const c of Object.values(ACTUA.feel)) delete c.look;
 
 // ---- cámara: arrastrar gira, rueda o dos dedos acercan; todo llega con suavidad
 const meta = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }, va = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }; let vista = '', forma = 1;

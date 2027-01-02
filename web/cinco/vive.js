@@ -15,11 +15,11 @@ export const HABITOS = {
 const saca = (L, no) => { const M = L.filter(x => !no.includes(x[0])), S = M.reduce((s, x) => s + x.at(-1), 0); let r = Math.random() * S; return M.find(x => (r -= x.at(-1)) <= 0) || M[0]; };
 
 export class Vive {
-  constructor(m, cam, haz) { Object.assign(this, { m, cam, haz }); this.prendida = true; this.pose = azar(5, 9); this.cara = 3; this.ojos = 0; this.maña = azar(9, 16); this.viejas = ['quieta']; this.gestos = []; this.registro = []; }
+  constructor(m, cam, haz) { Object.assign(this, { m, cam, haz }); this.prendida = true; this.pose = azar(5, 9); this.cara = 3; this.maña = azar(9, 16); this.viejas = ['quieta']; this.gestos = []; this.registro = []; }
   /** libre: nadie le pidió nada. */
   paso(dt, libre) {
-    const m = this.m; if (!this.prendida) return; this.ojos -= dt;
-    if (libre && this.ojos < 0) { const r = Math.random(); this.ojos = azar(.6, 3) * (r < .62 ? 1.7 : 1); this.a = r < .62 ? null : [azar(-2.2, 2.2), azar(.9, 2.0), 2.6]; } if (libre) { if (!this.a) m.vida.mirar.copy(this.cam.position); else { const c = m.B[1].position, y = this.cam.position, g = Math.atan2(y.x - c.x, y.z - c.z), [x, h, z] = this.a; m.vida.mirar.set(c.x + Math.cos(g) * x + Math.sin(g) * z, h, c.z - Math.sin(g) * x + Math.cos(g) * z); } }
+    const m = this.m; if (!this.prendida) return;
+    if (libre) m.vida.mirar.copy(this.cam.position);      // sin nada que hacer, ve siempre a los ojos de quien la está diseñando: nunca de lado
     this.sesgo ||= [0, 0, 0]; this.va ||= [0, 0, 0]; if (!libre) return; for (let i = 0; i < 3; i++) { this.sesgo[i] += (this.va[i] - this.sesgo[i]) * (1 - Math.exp(-dt * .9)); } m.torsoMeta = [...this.sesgo]; this.giro -= dt; if (!(this.giro > 0)) { this.giro = azar(3.5, 9); this.va = [azar(-1.5, 3.5), azar(-7, 7), azar(-3, 3)]; for (const l of ['l', 'r']) if (Math.random() < .4) m.ponMano(l, Math.random() < .5 ? 'suelta' : 'relajada', azar(.6, 1.2)); }
     this.pose -= dt; this.cara -= dt; this.maña -= dt;
     if (this.pose < 0) { const [n] = saca(POSES, this.viejas.slice(-1)), D = m.bib.clips[n].dura; const v = D < 8 ? azar(.13, .2) : azar(.22, .3);  // lento: una persona parada pasa el peso una o dos veces por minuto

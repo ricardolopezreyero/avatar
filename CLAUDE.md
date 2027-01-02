@@ -13,6 +13,8 @@ Estudio de avatares 3D en el navegador (three.js, sin compilar), para avatar.cap
 7. El repositorio es público: ni llaves, ni `.env`, ni correos.
 8. Todo lo que se baje: licencia verificada y anotada en `CREDITOS.md`.
 9. Si algo cuesta dinero, primero se dice cuánto.
+10. **Mira a los ojos.** Mientras se diseña o se ve de cerca a un avatar, ve de frente a quien lo está viendo: nunca de lado. Lo vigila `fabrica/mirada.cjs`.
+11. **Sin tallas.** La ropa se acopla sola y perfecta a cualquier cuerpo —más busto, más alto, más chaparro—: nunca chica, nunca grande. En la Isla lo hace `web/mundo/js/gente/medida.js`.
 
 ## Estilo
 - Español en nombres, comentarios y textos. Cada archivo empieza con `RLR · Avatar — Ricardo López Reyero` y dice para qué sirve y cómo se corre.
