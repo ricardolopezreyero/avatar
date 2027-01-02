@@ -10,9 +10,10 @@ V = [('1', 'Versión 1', '29 de diciembre de 2026', 'La primera: hecha desde cer
      ('5-hombre-de-cerca', 'El hombre, de cerca', '31 de diciembre de 2026', 'Cara, piel, barba y cuerpo nuevos, para verlo de cerca.', '/hombre/', 'Verlo en 3D'),
      ('6', 'Versión 6', '31 de diciembre de 2026', 'Mujer nueva, con todo lo aprendido en el hombre.', '/mujer/', 'Verla en 3D'),
      ('7', 'Versión 7', '1 de enero de 2027', 'Otro rostro, mejor pelo y mejores ojos. De aquí salieron 300 mujeres y 300 hombres.', '/siete/', 'Verla en 3D'),
-     ('8-mujer', 'Versión 8', '1 de enero de 2027', 'La actual. Pelo cabello por cabello, ojos y piel más finos, y ya la usan todas las personas de la Isla.', 'https://isla.capitaltorreon.com/', 'Verla en la Isla'),
-     ('8-hombre', 'Versión 8, hombre', '1 de enero de 2027', 'El hombre con el acabado de la 8.', 'https://isla.capitaltorreon.com/', 'Verlo en la Isla')]
-T = [('1', '55', '6', '9.5 MB'), ('2', 'No se mueve', 'No', '14.3 MB'), ('3', 'No se mueve', 'No', '20.0 MB'), ('4', 'No se mueve', 'No', '26.5 MB'), ('5', '83', '52', '27.7 MB'), ('6', '83', '52', '22.6 MB'), ('7', '83', '52', '23.6 MB'), ('8', '82', '52', '2 MB por persona')]
+     ('8-mujer', 'Versión 8', '1 de enero de 2027', 'La ligera, para la Isla: pesa poco y la usan todas las personas de allá.', 'https://isla.capitaltorreon.com/', 'Verla en la Isla'),
+     ('8-hombre', 'Versión 8, hombre', '1 de enero de 2027', 'El hombre con el acabado de la 8.', 'https://isla.capitaltorreon.com/', 'Verlo en la Isla'),
+     ('9', 'Versión 9', '1 de enero de 2027', 'La nueva. Parte de la 6: cuerpo más alto y estilizado, cara más fina, pelo castaño con puntas claras y ropa que le ajusta.', '/nueve/', 'Verla en 3D')]
+T = [('1', '55', '6', '9.5 MB'), ('2', 'No se mueve', 'No', '14.3 MB'), ('3', 'No se mueve', 'No', '20.0 MB'), ('4', 'No se mueve', 'No', '26.5 MB'), ('5', '83', '52', '27.7 MB'), ('6', '83', '52', '22.6 MB'), ('7', '83', '52', '23.6 MB'), ('8', '82', '52', '2 MB por persona'), ('9', '16, de cerca', '68', '24.5 MB')]
 foto = lambda a, alt, w, h, i: f'<img src="/historial/fotos/{a}.webp" width="{w}" height="{h}" alt="{alt}"{"" if i < 1 else " loading=lazy"}>'
 baja = lambda a: f'<a class="b" href="/historial/fotos/{a}.jpg" download="{a}.jpg">Descargar imagen</a>'
 S = ''.join(f'''
@@ -31,8 +32,8 @@ article,section{{padding:40px 0;border-top:1px solid #46525b}}header+main>:first
 .r{{overflow-x:auto;margin-top:18px}}.r img{{min-width:900px;margin:0}}table{{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}}th,td{{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid #46525b}}thead th{{color:#b9c3ca;font-weight:500}}h3{{font-size:20px;margin:32px 0 0}}#h img{{max-width:640px}}
 </style></head><body><header><a href="/">← Avatar</a><h1>Historial</h1><p>Todas las versiones, de la primera a la última. <a href="#comparacion">Ir a la comparación</a></p></header><main>{S}
 <section id="comparacion"><h2>Comparación</h2><p>La misma vista de cada versión: de cerca arriba, de cuerpo entero abajo.</p>
-<h3>Mujeres</h3><div class="r" tabindex="0" role="region" aria-label="Comparación de mujeres">{foto("avatar-comparacion-mujeres", "Las ocho versiones de mujer, una junto a otra", 3840, 1350, 9)}</div><p class="bs">{baja("avatar-comparacion-mujeres")}</p>
+<h3>Mujeres</h3><div class="r" tabindex="0" role="region" aria-label="Comparación de mujeres">{foto("avatar-comparacion-mujeres", "Las nueve versiones de mujer, una junto a otra", 4320, 1350, 9)}</div><p class="bs">{baja("avatar-comparacion-mujeres")}</p>
 <h3>Hombres</h3><div id="h">{foto("avatar-comparacion-hombres", "Las tres versiones de hombre, una junto a otra", 1440, 1350, 9)}</div><p class="bs">{baja("avatar-comparacion-hombres")}</p>
 <h3>En números</h3><div class="r" tabindex="0" role="region" aria-label="Comparación en números"><table><thead><tr><th scope="col">Versión</th><th scope="col">Huesos</th><th scope="col">Gestos de cara</th><th scope="col">Lo que se baja</th></tr></thead><tbody>{F}</tbody></table></div>
-<p class="d">De la 1 a la 7 es lo que baja su página completa. La 8 es ligera para que quepan muchas personas a la vez en la Isla; por eso, muy de cerca, la 6 y la 7 todavía enseñan más detalle de piel.</p></section></main></body></html>
+<p class="d">Lo que se baja es su página completa; en la 8, sólo la persona, porque es ligera para que quepan muchas a la vez en la Isla. Los huesos y gestos de la 6 y la 7 son los de su versión que camina. La 9 por ahora sólo está de cerca: respira, parpadea y te mira, pero todavía no camina.</p></section></main></body></html>
 ''')

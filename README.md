@@ -262,6 +262,17 @@ Para rehacer la que se mueve: `mueve.py` con `siete/persona` y `siete/elegido.js
 
 Para verla dentro de Unreal, con su misma cara: `fabrica/unreal/siete/`, en este orden: `meta.py`, `amolda.py`, `mezcla_piel.py`, `viste.py` (sus ajustes van en `viste.json`), `luz.py`. Si la vista se queda en un cuadro viejo: `despierta.py` y `redibuja.sh`. `arma.py` junta las tres fotos (Unreal, página de cerca, isla) con su peso. Los archivos de Epic no van en el repositorio.
 
+### Versión 9 de mujer (1 de enero de 2027)
+
+Parte de lo que más gustó de la 6 (cuerpo, ropa y luz). Está de cerca en `/nueve/`; todavía no camina ni está en la isla.
+
+| Qué | Dónde |
+|---|---|
+| Quién es: cara, cuerpo, pelo y maquillaje | `fabrica/mujer/nueve/elegido.json` · su cara y su piel, en `fabrica/mujer/nueve/persona/` |
+| Ponerla en su página (el motor es el de `/siete/`, sin cambios) | `python3 fabrica/mujer/nueve/persona9.py fabrica/mujer/nueve/persona fabrica/mujer/nueve/elegido.json web/nueve` |
+| Conjuntos, peinados y luz; `alto` sube la cámara porque es más alta | `web/nueve/index.html`, bloque `quien` |
+| Probar ajustes de cara y cuerpo sin rearmarla | `fabrica/mujer/nueve/prueba9.cjs` |
+
 ### M1, la mujer hecha desde un retrato
 
 Nace como H1: un retrato inventado (ninguna persona real) → cara en 3D → piel limpia. Tiene página de cerca en `/mujer/` y también camina, gesticula y entra a la isla (`v61`, la primera de la lista para escoger).

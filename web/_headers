@@ -15,3 +15,5 @@
   Cache-Control: public, max-age=86400
 /historial/fotos/*
   Cache-Control: public, max-age=3600
+/nueve/motor/assets/*
+  Cache-Control: public, max-age=86400

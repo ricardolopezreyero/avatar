@@ -7,6 +7,8 @@ const MOVIL = Q.has('movil') || matchMedia('(pointer: coarse)').matches;
 
 // lente de 85 mm (12 / tan(fov/2) ≈ 85 → 16°); de cerca se cierra el lente, no se acerca la cámara: así la cara no se deforma
 const VISTAS = { cara: { t: [0, 1.645, .05], yaw: 22, pitch: 1, dist: 1.5, fov: 11.5 }, ojos: { t: [0, 1.68, .08], yaw: 14, pitch: 1, dist: 1.5, fov: 6 }, perfil: { t: [0, 1.62, .02], yaw: 84, pitch: 1, dist: 1.8, fov: 12.5 }, medio: { t: [0, 1.42, .02], yaw: 18, pitch: 1, dist: 2.6, fov: 18 }, cuerpo: { t: [0, .74, 0], yaw: 20, pitch: 1, dist: 6, fov: 23.5 }, espalda: { t: [0, 1.2, 0], yaw: 196, pitch: 2, dist: 3.4, fov: 20 }, manos: { t: [.262, .765, .07], yaw: 62, pitch: 4, dist: 1.6, fov: 9.5 }, pies: { t: [.02, .02, .03], yaw: 28, pitch: 24, dist: 2, fov: 12 } };
+// más alta o más bajo que el molde (YO.alto, en metros): la cámara sube con la cara
+const ALTO = YO.alto || 0; for (const n in VISTAS) { const t = VISTAS[n].t; t[1] += ALTO * Math.min(1, t[1] / 1.645); } VISTAS.cuerpo.fov *= 1 + ALTO / 1.7;
 const L = (on, yaw, pitch, power, size, warm) => ({ on, yaw, pitch, power, size, warm });
 const LUCES = { estudio: { envIntensity: .25, key: L(true, 48, 36, 2.4, 14, 0), rim: L(true, 205, 25, 1.6, 8, -.1) }, pareja: { envIntensity: 1, key: L(false, 48, 36, 2.4, 14, 0), rim: L(false, 205, 25, 1.6, 8, -.1) }, dura: { envIntensity: .12, key: L(true, -75, 20, 2.6, 5, .3), rim: L(true, 140, 20, 1.6, 6, -.4) } };
 if (YO.luz) LUCES.estudio = { envIntensity: YO.luz[0], key: L(true, ...YO.luz[1]), rim: L(true, ...YO.luz[2]) };
@@ -23,7 +25,7 @@ Object.assign(E.params, { env: 'softbox', backdrop: 'color', backdropColor: [.05
 const meta = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }, va = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 1, fov: 11 }; let vista = '', forma = 1;
 const pon = (n, ya) => { const v = VISTAS[n]; vista = n; Object.assign(meta, v, { t: v.t.slice() }); if (ya) Object.assign(va, v, { t: v.t.slice() }); };
 const camara = dt => { const k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) va.t[i] += (meta.t[i] - va.t[i]) * k; for (const c of ['yaw', 'pitch', 'dist', 'fov']) va[c] += (meta[c] - va[c]) * k; const C = E.camera; for (let i = 0; i < 3; i++) C.target[i] = va.t[i]; C.yaw = va.yaw; C.pitch = va.pitch; C.dist = va.dist; C.fov = Math.min(40, 2 * Math.atan(Math.tan(va.fov * rad / 2) * Math.max(1, (va.fov * va.dist > 60 ? .44 : .62) / forma)) / rad); };
-const acerca = f => { meta.fov = Math.max(4, Math.min(24, meta.fov * f)); const cuerpo = Math.max(0, Math.min(1, (meta.fov * meta.dist - 20) / 90)); if (/^(cara|ojos|perfil|medio)$/.test(vista)) { meta.t[1] = 1.67 - cuerpo * .5; } };
+const acerca = f => { meta.fov = Math.max(4, Math.min(24, meta.fov * f)); const cuerpo = Math.max(0, Math.min(1, (meta.fov * meta.dist - 20) / 90)); if (/^(cara|ojos|perfil|medio)$/.test(vista)) { meta.t[1] = 1.67 + ALTO - cuerpo * .5; } };
 const dedos = new Map(); let abre = 0;
 lienzo.addEventListener('pointerdown', e => { lienzo.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); abre = 0; });
 lienzo.addEventListener('pointermove', e => {
