@@ -1,7 +1,7 @@
 // RLR · Lo que hace cuando nadie le pide nada: cambia el peso, voltea, se acomoda el pelo — Ricardo López Reyero
 const _RLR = 'Ricardo López Reyero', azar = (a, b) => a + Math.random() * (b - a), q = (t, o = {}) => ({ t, ...o });
 const POSES = [['quieta', 5], ['quieta_b', 5], ['esperar_coqueta', 1.5]], CARAS = [['neutra', 2, 4], ['alegre', 1, 4], ['alegre', 2, 2], ['pensativa', 1, 1.5], ['ternura', 1, 1], ['cansada', 1, .5]];
-const B = (dura, brazo, mas = {}) => ({ habito: true, dura, brazo, ...mas }), toca = (a, t0, t1, k) => [q(.05), q(t0, { a, ...k }), q(t1, { a, ...k, mano: undefined }), q(t1 + .9)];
+const B = (dura, brazo, mas = {}) => ({ habito: true, dura, brazo, mirada: [q(0, { a: 'camara' }), q(dura, { a: 'camara' })], ...mas }), toca = (a, t0, t1, k) => [q(.05), q(t0, { a, ...k }), q(t1, { a, ...k, mano: undefined }), q(t1 + .9)];
 /** Hábitos chicos: duran poco y no la mueven de su lugar. */
 export const HABITOS = {
   'Se acomoda el pelo': B(3.6, { r: [q(.05), q(1.0, { a: 'pelo_r', mas: [.05, -.03, .035], e: 'yemas', g: [.35, .85, -.4, .8, -.1, .2], mano: 'relajada', codo: 25 }), q(2.1, { a: 'oreja_r', mas: [.0, -.05, -.03], e: 'yemas', g: [.3, .75, -.6, .8, -.1, .2], codo: 30 }), q(3.2)] }, { torso: [q(0, { g: [0, 0, 0] }), q(1.2, { g: [0, 0, -3] }), q(3, { g: [0, 0, 0] })] }),
@@ -25,6 +25,6 @@ export class Vive {
     if (this.pose < 0) { const [n] = saca(POSES, this.viejas.slice(-1)), D = m.bib.clips[n].dura; const v = D < 8 ? azar(.13, .2) : azar(.22, .3);  // lento: una persona parada pasa el peso una o dos veces por minuto
       this.pose = Math.min(azar(16, 30), D / v * .95); this.viejas.push(n); m.base(n, { funde: 1.1, desde: azar(0, D * .9), v }); this.registro.push(n); }
     if (this.cara < 0) { this.cara = azar(4, 13); const [n, k] = saca(CARAS, []); m.ponCara(n, k, azar(.5, .9)); }
-    if (this.maña < 0) { this.maña = azar(14, 32); const N = Object.keys(HABITOS).filter(n => !this.gestos.slice(-3).includes(n)), n = N[Math.random() * N.length | 0]; this.gestos.push(n); this.registro.push(n); this.haz(HABITOS[n]); }
+    if (this.maña < 0) { this.maña = azar(14, 32); /* verse las uñas sólo si se lo piden: por su cuenta no quita la vista */ const N = Object.keys(HABITOS).filter(n => n !== 'Se ve las uñas' && !this.gestos.slice(-3).includes(n)), n = N[Math.random() * N.length | 0]; this.gestos.push(n); this.registro.push(n); this.haz(HABITOS[n]); }
   }
 }
