@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- RLR · Avatar que se gira en el navegador — Ricardo López Reyero -->
+<html lang="es"><head><meta charset="utf-8"><title>Avatar V3 · CapitalTorreon</title><meta name="robots" content="noindex">
+<meta name="claude:search" content="Visor 3D de la V3: avatar original de cuerpo completo, castaña, con ropero de cinco conjuntos y conjunto deportivo base. Se gira con el dedo o el ratón.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#cfd3d6;color-scheme:light;font:16px/1.4 system-ui,sans-serif;color:#16202a}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#ffffffd9;border-radius:26px;box-shadow:0 2px 14px #0002;max-width:96vw;overflow-x:auto}
+button{border:0;background:none;color:inherit;font:inherit;min-height:44px;padding:0 15px;border-radius:22px;cursor:pointer;white-space:nowrap}button:hover{background:#0000000f}button[aria-pressed=true]{background:#16202a;color:#fff}button:focus-visible{outline:3px solid #3b82c4;outline-offset:2px}
+#carga{position:fixed;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#cfd3d6;transition:opacity .5s}#carga i{display:block;width:220px;height:4px;background:#0002;border-radius:2px;overflow:hidden}#carga b{display:block;height:100%;width:0;background:#16202a;transition:width .2s}
+@media(max-width:620px){nav{flex-wrap:wrap;justify-content:center;width:min(96vw,390px)}button{padding:0 14px;font-size:15px}}
+#ropero{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}@media(max-width:620px){nav,#ropero{flex-wrap:nowrap;justify-content:flex-start;width:max-content;max-width:96vw}button{padding:0 11px}}
+.version{position:fixed;bottom:auto;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:4px;border-radius:26px;background:#ffffffd9;box-shadow:0 2px 14px #0002;font:16px/1 system-ui,sans-serif}.version a{display:grid;place-items:center;min-width:56px;min-height:40px;padding:0 14px;border-radius:20px;color:#16202a;text-decoration:none}.version a[aria-current]{background:#16202a;color:#fff}.version a:focus-visible{outline:3px solid #3b82c4;outline-offset:2px}
+</style></head><body>
+<canvas id="lienzo" aria-label="Avatar en 3D. Arrastra para girarla, usa la rueda o dos dedos para acercarte."></canvas>
+<nav class="version" aria-label="Historial"><a href="/historial/">← Historial</a></nav>
+<nav id="ropero" aria-label="Ropa"></nav>
+<nav id="vistas" aria-label="Vistas"><button data-v="cuerpo" aria-pressed="true">Cuerpo</button><button data-v="medio">Medio</button><button data-v="rostro">Rostro</button><button data-v="manos">Manos</button><button data-v="pies">Pies</button><button id="gira" aria-pressed="false">Girar</button></nav>
+<div id="carga"><span id="dice">Cargando avatar…</span><i><b id="barra"></b></i></div>
+<script type="importmap">{"imports":{"three":"/lib/three/build/three.module.js","three/addons/":"/lib/three/addons/"}}</script>
+<script src="../tres/persona.js"></script>
+<script type="module" src="../una/visor.js"></script></body></html>

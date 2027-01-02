@@ -6,6 +6,7 @@ y vive aparte para poder llevar la calidad al punto que se busca; después se co
 
 | Qué | Dónde |
 |---|---|
+| El historial | [`web/historial/`](web/historial/index.html): todas las versiones, de la 1 a la 8, con su foto para descargar, su página en 3D y la comparación. Las fotos salen con `fabrica/historial/viejas.cjs`, `ocho.cjs` y `arma.py`; la página la escribe `pagina.py` y la revisa `prueba.cjs`. |
 | La página | [`web/index.html`](web/index.html) es la **V5**: mujeres con 83 huesos, 52 gestos y movimiento propio. Arriba se escoge quién: **V5.1** (el molde), **V5.2** (nació de ella, mejorada) **V5.3** (hija de la 5.2) o **V5.4 a V5.6** (nacen de la 5.2 con otro parentesco, piel, pelo y ojos). **H1** es el primer hombre, con su propio molde. El motor está en `web/cinco/` y los movimientos en `web/movimientos/`. De la V1 a la V4 sólo queda la foto (`web/antes/`) |
 | La fábrica | [`fabrica/`](fabrica/): de una **receta** (números) sale el avatar completo en ~20 segundos |
 | Las recetas | [`fabrica/recetas.py`](fabrica/recetas.py) |

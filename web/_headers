@@ -13,3 +13,5 @@
   Cache-Control: public, max-age=86400
 /siete/motor/assets/*
   Cache-Control: public, max-age=86400
+/historial/fotos/*
+  Cache-Control: public, max-age=3600
